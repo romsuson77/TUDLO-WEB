@@ -1039,7 +1039,7 @@ function scrTitle(){P=null;const profs=Object.entries(STORE.profiles).filter(([i
    <div class="crests">${CRESTS.map(c=>`<button class="${c===newCrest?'on':''}" onclick="newCrest='${c}';document.querySelectorAll('.crests button').forEach(b=>b.classList.toggle('on',b.textContent==='${c}'))">${c}</button>`).join('')}</div>
    <div class="center" style="margin-top:14px"><button class="btn" onclick="createProfile()">🏰 Found my Kingdom</button></div>
    ${MEMONLY?'<p class="muted center">Note: this browser is not allowing saving, so progress lasts only while this page is open.</p>':''}
-  </div><p class="center acr">${ED.foot}</p><p class="center" style="color:#9fb0d8;font-size:12px;margin:2px 0 0">TUDLO v10.2 · 8 Dec 2026 · ⚡ Lighter updates</p>`)}
+  </div><p class="center acr">${ED.foot}</p><p class="center" style="color:#9fb0d8;font-size:12px;margin:2px 0 0">TUDLO v10.2.1 · 8 Dec 2026 · 🏫 GURO link</p>`)}
 function createProfile(){const n=($('#pname').value||'').trim();if(!n){$('#pname').focus();toast('✍️ Type your name first, Commander!');return}
   const id='p'+Date.now();STORE.profiles[id]=newProfile(n,newCrest);STORE.current=id;P=STORE.profiles[id];if(newMode!=='g6'){P.young=true;P.yk.grade=newGrade;P.intro=true;P.assess={done:true,skipped:true,res:{}};save();scrYoung();return}save();scrKingdom()}
 function pickProfile(id){STORE.current=id;P=STORE.profiles[id];migrate();save();P.young?scrYoung():scrKingdom()}
@@ -5906,7 +5906,7 @@ REV[21].brain=brainSets(12);
 //@@END young27.js
 // ================= v8.8 — ✨ AI question generator (Gemini through the TUDLO Class server; the API key never ships in the app) =================
 // Elementary: grown-ups only (behind the grown-up gate). High / Senior / TUDLO+: students can use it. Daily limit is set on the server.
-const AI_URL=(()=>{try{return localStorage.getItem('tudlo_ai_url')||'https://tudlo-class.madyaw.com'}catch(e){return 'https://tudlo-class.madyaw.com'}})();
+const AI_URL=(()=>{try{return localStorage.getItem('tudlo_ai_url')||'https://guro.madyaw.com'}catch(e){return 'https://guro.madyaw.com'}})();
 async function aiFetch(level,subject,topic,n,lang){let r;try{r=await fetch(AI_URL+'/api/ai/gen',{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({level,subject,topic,n,lang})})}catch(e){throw new Error('No internet, or AI questions are not set up yet.')}
   const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'AI questions are not available right now.');
   return (j.items||[]).map(([q,ch,a,why])=>['✨ '+esc(q),ch.map(esc),0,esc(why||'')+' <small class="muted">(AI-made — if it looks wrong, ask your teacher)</small>'])}
