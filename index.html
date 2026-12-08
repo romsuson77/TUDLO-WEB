@@ -1039,7 +1039,7 @@ function scrTitle(){P=null;const profs=Object.entries(STORE.profiles).filter(([i
    <div class="crests">${CRESTS.map(c=>`<button class="${c===newCrest?'on':''}" onclick="newCrest='${c}';document.querySelectorAll('.crests button').forEach(b=>b.classList.toggle('on',b.textContent==='${c}'))">${c}</button>`).join('')}</div>
    <div class="center" style="margin-top:14px"><button class="btn" onclick="createProfile()">🏰 Found my Kingdom</button></div>
    ${MEMONLY?'<p class="muted center">Note: this browser is not allowing saving, so progress lasts only while this page is open.</p>':''}
-  </div><p class="center acr">${ED.foot}</p><p class="center" style="color:#9fb0d8;font-size:12px;margin:2px 0 0">TUDLO v10.5 · 8 Dec 2026 · 📚 Grade 4–6: 15+ questions per level</p>`)}
+  </div><p class="center acr">${ED.foot}</p><p class="center" style="color:#9fb0d8;font-size:12px;margin:2px 0 0">TUDLO v10.6 · 8 Dec 2026 · 🏆 Win-2 Battle for 2–30 players</p>`)}
 function createProfile(){const n=($('#pname').value||'').trim();if(!n){$('#pname').focus();toast('✍️ Type your name first, Commander!');return}
   const id='p'+Date.now();STORE.profiles[id]=newProfile(n,newCrest);STORE.current=id;P=STORE.profiles[id];if(newMode!=='g6'){P.young=true;P.yk.grade=newGrade;P.intro=true;P.assess={done:true,skipped:true,res:{}};save();scrYoung();return}save();scrKingdom()}
 function pickProfile(id){STORE.current=id;P=STORE.profiles[id];migrate();save();P.young?scrYoung():scrKingdom()}
@@ -6797,90 +6797,132 @@ async function honorSend(){const A=parentAcc();const v=id=>(document.getElementB
 {const _cp40=createProfile;createProfile=function(){if(SEL_G!=null&&SEL_G!=='old'){newGrade=+SEL_G;if(+SEL_G!==6)newMode='young'}return _cp40.apply(this,arguments)}}
 (function(){const st=document.createElement('style');st.textContent='#app .tag,#app .acr,#app p.white,#app div[style*="ffe9a8"]{text-shadow:0 1px 3px rgba(0,0,0,.75),0 0 8px rgba(0,0,0,.45)}';document.head.appendChild(st)})();
 
-// ================= v10.3 — 🥊 1 vs 1 · Best of 3 (online, one room code for many series) =================
-// Host shares ONE room code. Each round = 10 new questions (same set for both players, new set every round).
-// First to win 2 rounds wins the series. Then "New best of 3" starts again in the same room: no new code needed.
-const DUEL_N=10;
-function duelHost(){lbHostOnline();if(LB&&LB.online){LB.duel={w:[0,0],round:1,hist:[],series:[0,0],champ:null};LB.n=DUEL_N;window.lbn=DUEL_N;lbHostView()}}
-function duelJoin(){onlJoinView();const h=document.querySelector('.card h2');if(h)h.textContent='🥊 Join a 1 vs 1 battle'}
-function duelState(){const D=LB&&LB.duel;return D?{t:'series',w:D.w,round:D.round,hist:D.hist,series:D.series,champ:D.champ,names:(LB.players||[]).map(p=>p.name)}:null}
-function duelSend(){if(LB&&LB.role==='host'&&LB.duel)NB().send('*',JSON.stringify(duelState()))}
-function duelDots(w){return [0,1].map(i=>i<w?'🟢':'⚪').join('')}
-function duelBoard(){const L=LB,D=L&&L.duel;if(!D)return'';const names=(D.names||L.players.map(p=>p.name));
-  return `<div style="display:flex;gap:8px;align-items:stretch;margin:8px 0">${[0,1].map(i=>`<div style="flex:1;background:${D.champ===i?'#fff3c4':'#fff'};border-radius:14px;padding:8px;text-align:center;border:3px solid ${i===L.myIdx?'#3b7dd8':'#eadfc8'}">
-    <div style="font-weight:900;overflow:hidden;white-space:nowrap;text-overflow:ellipsis">${i===0?'👑':'🙋'} ${esc(names[i]||'…')}${i===L.myIdx?' (you)':''}</div>
-    <div style="font-size:34px;font-weight:900">${D.w[i]}</div><div>${duelDots(D.w[i])}</div></div>`).join('<div style="align-self:center;font-weight:900">VS</div>')}</div>
-   ${D.hist.length?`<div class="muted" style="font-size:13px;text-align:center">${D.hist.map((h,k)=>`Round ${k+1}: <b>${esc(names[h.win]||'?')}</b> (${h.ok[0]}–${h.ok[1]})`).join(' · ')}</div>`:''}
-   ${(D.series[0]+D.series[1])?`<div class="muted" style="font-size:12px;text-align:center;margin-top:4px">Series won today — ${esc(names[0]||'')}: ${D.series[0]} · ${esc(names[1]||'')}: ${D.series[1]}</div>`:''}`}
-function duelScreen(){const L=LB,D=L&&L.duel;if(!D)return;const names=D.names||L.players.map(p=>p.name);const host=L.role==='host';const last=D.hist[D.hist.length-1];
-  const head=D.champ!=null?`<h2 style="margin:0">🏆 ${esc(names[D.champ]||'')} wins the best of 3!</h2><p class="muted" style="margin:4px 0">${D.w[0]}–${D.w[1]}</p>`
-    :`<h2 style="margin:0">🥊 Round ${D.hist.length} goes to ${esc(names[last?last.win:0]||'')}</h2><p class="muted" style="margin:4px 0">First to win 2 rounds wins.</p>`;
-  const btn=host?(D.champ!=null?`<button class="btn green" onclick="duelNewSeries()">🔁 New best of 3 (same room)</button>`:`<button class="btn green" onclick="duelNext()">▶ Start round ${D.round}</button>`)
-    :`<p class="center muted">${D.champ!=null?'Waiting for the host to start a new best of 3…':'Waiting for the host to start round '+D.round+'…'}</p>`;
-  screen(`<div class="kid">${ytop()}<div class="card center">${head}${duelBoard()}
-    ${L.results?`<details style="text-align:left;margin:6px 0"><summary>Round details</summary>${btRank(L.results).map(p=>`<div>${esc(p.name)}: ${p.ok==null?'—':p.ok+'/'+p.n} ${p.ms!=null?'· '+btFmt(p.ms):''}</div>`).join('')}</details>`:''}
-    <p class="muted" style="font-size:13px">Room code <b style="letter-spacing:3px">${esc(L.room||'')}</b> stays the same.</p>
-    ${btn}<button class="btn sec" style="margin-top:8px" onclick="btHome()">🚪 Leave the room</button></div></div>`)}
-// host: score the round when both are done
-function duelScore(){const L=LB,D=L&&L.duel;if(!D||!L.results||D.scored===L.seed)return;D.scored=L.seed;
-  const ok=[0,1].map(i=>{const p=L.results.find(x=>x.idx===i);return p&&p.ok!=null?p.ok:0});
-  const R=btRank(L.results.filter(p=>p.ok!=null&&!p.left));const win=R.length?R[0].idx:0;
-  D.w[win]++;D.hist.push({win,ok});D.round++;if(D.w[win]>=2){D.champ=win;D.series[win]++}
-  D.names=L.players.map(p=>p.name);duelSend();duelReward();duelScreen()}
-function duelReward(){const D=LB&&LB.duel;if(!D||D.champ==null||D.paid===D.hist.length+'/'+D.series.join(''))return;D.paid=D.hist.length+'/'+D.series.join('');if(D.champ===LB.myIdx){gain({gold:20});confetti(80);toast('🏆 Best of 3 champion! +20 gold');save()}}
-function duelGone(){const L=LB;if(!L)return false;if(L.players.length<2||L.players.some(p=>p.left)){L.players=L.players.filter(p=>!p.left).map((x,i)=>Object.assign(x,{idx:i}));Object.assign(L.duel,{w:[0,0],round:1,hist:[],champ:null,scored:null,series:[0,0],names:null});L.started=false;L.results=null;toast('Your opponent left the room. Share the same code to play again.');lbHostView();return true}return false}
-function duelNext(){const L=LB;if(!L||L.role!=='host')return;if(duelGone())return;
-  L.started=false;L.results=null;duelSend();lbStart()}
-function duelNewSeries(){const L=LB,D=L&&L.duel;if(!D)return;if(duelGone())return;Object.assign(D,{w:[0,0],round:1,hist:[],champ:null,scored:null});L.started=false;L.results=null;
-  L.players.forEach(p=>{p.done=false;p.left=false;p.i=0;p.ok=0;p.ms=null});duelSend();lbBroadcastLobby();lbHostView()}
+// ================= v10.3 → v10.6 — 🏆 Win-2 Battle (2 to 30 players, ONE room code for the whole session) =================
+// • Each round = 10 questions. Round winner = most correct (faster time breaks a tie).
+// • First player to win 2 rounds is the champion. Everyone else is ranked by total correct, then total time.
+//   Safety cap: a series ends after 5 rounds; then most round wins → most correct → fastest is champion.
+// • The host chooses how many winners to show (1, 3, 5 or 10) and can change the topic before any round.
+// • The same room code is used for every round and every new series. A player who leaves can type the same
+//   code again: they wait and join at the next round (same name = same score).
+// • 2 players get the same 10 questions; 3+ players get different questions of the same topic (no copying).
+const SER_N=10,SER_MAXR=5,SER_MAX=30,SER_TOPS=[1,3,5,10];
+function serKey(n){return String(n||'').trim().toLowerCase()}
+function serHost(){lbHostOnline();if(LB&&LB.online){LB.ser={st:{},rounds:0,hist:[],champ:null,top:3,tally:{},host:P.name};LB.wait=[];LB.n=SER_N;window.lbn=SER_N;lbHostView()}}
+function serJoin(){onlJoinView();const h=document.querySelector('.card h2');if(h)h.textContent='🏆 Join a Win-2 battle'}
+// standings: champion first, then most correct, then fastest (before a champion: round wins first)
+function serStand(S){const a=Object.entries(S.st).map(([k,v])=>Object.assign({k},v));
+  a.sort((x,y)=>S.champ!=null?((y.k===S.champ)-(x.k===S.champ)||y.ok-x.ok||x.ms-y.ms):(y.w-x.w||y.ok-x.ok||x.ms-y.ms));return a}
+function serState(extra){const L=LB,S=L.ser;return Object.assign({t:'series',rounds:S.rounds,hist:S.hist,champ:S.champ,top:S.top,host:S.host,room:L.room,src:L.src,
+  stand:serStand(S).map(x=>({k:x.k,name:x.name,w:x.w,ok:x.ok,ms:x.ms,r:x.r})),tally:S.tally,wait:(L.wait||[]).map(w=>w.name),players:L.players.filter(p=>!p.left).map(p=>p.name)},extra||{})}
+function serSend(to,extra){const L=LB;if(!L||L.role!=='host'||!L.ser)return;NB().send(to||'*',JSON.stringify(serState(extra)))}
+const SER_MED=['🥇','🥈','🥉'];
+function serBoard(V,meName){const me=serKey(meName);const rows=V.stand||[];if(!rows.length)return'';const top=V.top||3;
+  const show=rows.slice(0,Math.max(10,top));const mi=rows.findIndex(r=>r.k===me);if(mi>=show.length)show.push(rows[mi]);
+  return `<table style="width:100%;border-collapse:collapse;font-size:14px;margin:6px 0"><tr style="text-align:left;color:#7a6a50"><th>#</th><th>Player</th><th>Wins</th><th>Correct</th><th>Time</th></tr>
+   ${show.map(r=>{const i=rows.indexOf(r);const win=V.champ!=null&&i<top;return `<tr style="background:${r.k===me?'#e8f1ff':(win?'#fff3c4':'transparent')};border-top:1px solid #eadfc8">
+     <td style="padding:4px">${win?(SER_MED[i]||'🏅'):(i+1)}</td><td style="padding:4px;font-weight:${r.k===me?900:600}">${esc(r.name)}${r.k===serKey(V.host)?' 👑':''}${r.k===me?' (you)':''}</td>
+     <td>${'🟢'.repeat(Math.min(r.w,5))||'—'}</td><td>${r.ok}</td><td>${btFmt(r.ms)}</td></tr>`}).join('')}</table>`}
+function serHead(V){return `<p class="muted" style="margin:2px 0 6px;font-size:13px">👑 Hosted by <b>${esc(V.host||'')}</b> · Room code <b style="letter-spacing:3px">${esc(V.room||'')}</b> — the same code for every round</p>`}
+function serScreen(){const L=LB;if(!L||!L.ser)return;const V=L.role==='host'?serState():L.ser;const host=L.role==='host';const last=V.hist[V.hist.length-1];
+  const title=V.champ!=null?`<h2 style="margin:0">🏆 ${esc((V.stand[0]||{}).name||'')} is the champion!</h2><p class="muted" style="margin:4px 0">${V.rounds} round${V.rounds>1?'s':''} · top ${Math.min(V.top,V.stand.length)} winner${V.top>1?'s':''} shown</p>`
+    :`<h2 style="margin:0">🥊 Round ${V.rounds} goes to ${esc(last?last.win:'')}</h2><p class="muted" style="margin:4px 0">First to win <b>2 rounds</b> is the champion (max ${SER_MAXR} rounds).</p>`;
+  const wait=(V.wait||[]).length?`<p class="muted" style="font-size:13px">⏳ Waiting to join next round: ${V.wait.map(esc).join(', ')}</p>`:'';
+  const ctl=host?`<label style="display:block;margin-top:8px"><b>Topic for the next round</b> <small class="muted">(you may change it)</small></label>${btPicker('lbsrc',L.src).replace('<select','<select onchange="LB.src=this.value"')}
+     <label style="display:block;margin-top:8px"><b>Winners to show</b></label><div class="row" style="gap:6px">${SER_TOPS.map(t=>`<button class="btn ${L.ser.top===t?'green':'sec'} sm" style="flex:1" onclick="serTop(${t})">Top ${t}</button>`).join('')}</div>
+     ${V.champ!=null?`<button class="btn green" style="margin-top:10px" onclick="serNewSeries()">🔁 New series — same code</button>`:`<button class="btn green" style="margin-top:10px" onclick="serNext()">▶ Start round ${V.rounds+1}</button>`}`
+    :`<p class="center muted">${V.champ!=null?'Waiting for the host to start a new series…':'Waiting for the host to start round '+(V.rounds+1)+'…'}</p>`;
+  screen(`<div class="kid">${ytop()}<div class="card">${title}${serHead(V)}${serBoard(V,P.name)}${wait}
+    ${V.hist.length?`<details style="margin:4px 0"><summary class="muted">Rounds</summary>${V.hist.map((h,i)=>`<div style="font-size:13px">Round ${i+1} · ${esc(h.topic)}: <b>${esc(h.win)}</b></div>`).join('')}</details>`:''}
+    ${ctl}<button class="btn sec" style="margin-top:8px" onclick="btHome()">🚪 Leave the room</button></div></div>`)}
+function serTop(t){const L=LB;if(!L||!L.ser)return;L.ser.top=t;serSend();if(L.started||L.ser.rounds)serScreen();else lbHostView()}
+// host: score the round when everyone has finished (or left)
+function serScore(){const L=LB,S=L&&L.ser;if(!S||!L.results||S.scored===L.seed)return;S.scored=L.seed;
+  const fin=L.results.filter(p=>p.ok!=null&&!p.left);const R=btRank(fin);if(!R.length){serScreen();return}
+  for(const p of fin){const k=serKey(p.name);const s=S.st[k]=S.st[k]||{name:p.name,w:0,ok:0,ms:0,r:0};s.name=p.name;s.ok+=p.ok;s.ms+=p.ms;s.r++}
+  const wk=serKey(R[0].name);S.st[wk].w++;S.rounds++;S.hist.push({win:R[0].name,topic:btSrcName(L.src)});
+  if(S.st[wk].w>=2||S.rounds>=SER_MAXR){const best=Object.entries(S.st).sort((a,b)=>b[1].w-a[1].w||b[1].ok-a[1].ok||a[1].ms-b[1].ms)[0];S.champ=S.st[wk].w>=2?wk:best[0];S.tally[S.champ]=(S.tally[S.champ]||0)+1}
+  serSend();serReward(serState());serScreen()}
+function serReward(V){const L=LB;if(!L||!V||V.champ==null)return;const id=V.rounds+'/'+V.champ;if(L._paid===id)return;L._paid=id;
+  const i=V.stand.findIndex(r=>r.k===serKey(P.name));if(i<0)return;if(i===0){gain({gold:20});confetti(80);toast('🏆 Champion! +20 gold')}else if(i<V.top){gain({gold:10});confetti(40);toast(`🏅 You are a winner (#${i+1})! +10 gold`)}save()}
+// host: next round — players who left are removed, players waiting join now
+function serRoster(){const L=LB;const keep=L.players.filter(p=>!p.left);for(const w of (L.wait||[])){if(keep.length>=SER_MAX)break;if(!keep.some(p=>p.id===w.id))keep.push({id:w.id,name:w.name})}
+  L.wait=[];L.players=keep.map((p,i)=>Object.assign(p,{idx:i,done:false,left:false,i:0,ok:0,ms:null}))}
+function serNext(){const L=LB;if(!L||L.role!=='host')return;serRoster();if(L.players.length<2){L.started=false;L.results=null;toast('Waiting for at least 1 more player. Share the same code.');lbHostView();return}
+  const sel=document.getElementById('lbsrc');if(sel)L.src=sel.value;L.started=false;L.results=null;lbBroadcastLobby();lbStart()}
+function serNewSeries(){const L=LB,S=L&&L.ser;if(!S)return;Object.assign(S,{st:{},rounds:0,hist:[],champ:null,scored:null});const sel=document.getElementById('lbsrc');if(sel)L.src=sel.value;
+  serRoster();L.started=false;L.results=null;lbBroadcastLobby();serSend();lbHostView()}
+function serWaitView(){const L=LB;const V=L.ser||{};screen(`<div class="kid">${ytop()}<div class="card center"><h2 style="margin:0">⏳ You're in!</h2>${serHead(Object.assign({room:L.room,host:L.hostName},V))}
+  <p>A round is going on now. <b>Wait here</b> — you will join the <b>next round</b> automatically.</p>${V.stand&&V.stand.length?serBoard(V,P.name):''}
+  <button class="btn sec" onclick="btHome()">🚪 Leave</button></div></div>`)}
 // ---- hooks into the shared live-battle flow ----
 {const _nb=window.__nb;window.__nb=function(ev){try{if(typeof ev==='string')ev=JSON.parse(ev)}catch(e){return}const L=LB;
-  if(L&&L.duel&&L.role==='host'&&ev.e==='connected'){
-    if(L.players.some(p=>p.left)&&!BP){L.players=L.players.filter(p=>!p.left).map((x,i)=>Object.assign(x,{idx:i}));Object.assign(L.duel,{w:[0,0],round:1,hist:[],champ:null,scored:null,series:[0,0],names:null});L.started=false;L.results=null}
-    if(L.players.length>=2||L.started){NB().drop(ev.id);return}}
-  if(L&&L.role==='guest'&&ev.e==='msg'&&ev.data){const m=ev.data;
-    if(m.t==='series'){const fresh=!L.duel||(m.hist.length===0&&L.duel.hist&&L.duel.hist.length);L.duel=Object.assign(L.duel||{},m);
-      if(L.duel.hist.length===0){L.started=false;L.results=null;if(fresh&&!BP)lbGuestView();return}
-      if(!BP){duelReward();duelScreen()}return}
-    if(m.t==='start'&&L.duel){L.results=null}
-    if(m.t==='results'&&L.duel){L.results=m.players;return}}
-  const r=_nb.apply(this,arguments);
-  if(L&&L.duel&&L.role==='host'&&ev.e==='disconnected'&&LB===L&&!L.started&&!BP){toast('Your opponent left. Share the same room code to play again.')}
-  return r}}
-// host: when both finished, score the round instead of the plain results table
-{const _ce=lbCheckEnd;lbCheckEnd=function(){const L=LB;if(!L||!L.duel)return _ce.apply(this,arguments);
-  if(L.role!=='host')return;
+  if(L&&L.ser&&L.role==='host'){
+    if(ev.e==='connected'){const live=L.players.filter(p=>!p.left).length+(L.wait||[]).length;if(live>=SER_MAX){NB().drop(ev.id);return}
+      let name=String(ev.name||'Player');const used=new Set(L.players.filter(p=>!p.left).map(p=>serKey(p.name)).concat((L.wait||[]).map(w=>serKey(w.name))));
+      if(used.has(serKey(name))){let n=2;while(used.has(serKey(name+' '+n)))n++;name=name+' '+n}
+      if(L.started){L.wait.push({id:ev.id,name});NB().send(ev.id,JSON.stringify(serState({youWait:true,youName:name})));toast('⏳ '+name+' is waiting for the next round');if(!BP&&L.results)serScreen();else if(!BP)lbCheckEnd();return}
+      L.players.push({id:ev.id,name,idx:L.players.length});lbBroadcastLobby();serSend(ev.id,{youName:name});lbHostView();return}
+    if(ev.e==='msg'&&ev.data&&ev.data.t==='hello')return; // keep the name given on joining (duplicates get a number)
+    if(ev.e==='disconnected'&&(L.wait||[]).some(w=>w.id===ev.id)){L.wait=L.wait.filter(w=>w.id!==ev.id);if(!BP&&L.results)serScreen();return}}
+  if(L&&L.role==='guest'){
+    if(ev.e==='connected'&&ev.name){L.hostName=ev.name;setTimeout(()=>toast('✅ Joined '+ev.name+'\'s battle'),300)}
+    if(ev.e==='msg'&&ev.data){const m=ev.data;
+      if(m.t==='series'){L.ser=m;L.hostName=m.host;if(m.youName&&m.youName!==P.name)toast('Your name in this room: '+m.youName);
+        if(m.youWait){L.waiting=true;if(!BP)serWaitView();return}
+        if(L.waiting)return;
+        if(m.rounds===0&&m.champ==null){L.started=false;L.results=null;if(!BP)lbGuestView();return}
+        if(!BP){serReward(m);serScreen()}return}
+      if(m.t==='lobby'&&L.waiting){L.players=m.players;L.src=m.src;return}
+      if(m.t==='start'){L.waiting=false;L.results=null}
+      if(m.t==='results'&&L.ser){L.results=m.players;return}}}
+  return _nb.apply(this,arguments)}}
+// host: when all finished, score the round instead of the plain results table
+{const _ce=lbCheckEnd;lbCheckEnd=function(){const L=LB;if(!L||!L.ser)return _ce.apply(this,arguments);if(L.role!=='host')return;
   if(L.players.every(p=>p.done||p.left)){const list=L.players.map(p=>({name:p.name,idx:p.idx,ok:p.done?p.ok:null,n:p.n,ms:p.done?p.ms:null,left:!!p.left}));L.results=list;
-    NB().send('*',JSON.stringify({t:'results',players:list}));if(!BP)duelScore();else L._pend=true}
-  else if(L.players[0].done&&!BP){screen(`<div class="kid"><div class="card center"><h2>🏁 ${L.players[0].ok}/${L.n} in ${btFmt(L.players[0].ms)}</h2><p>Waiting for your opponent…</p>${btRaceHtml(L.players.map(p=>({name:p.name,i:p.i,n:p.n,done:p.done})))}</div></div>`)}}}
-// duel: both players get the SAME 10 questions in a round (new seed = new questions every round)
-{const _go=lbGo;lbGo=function(){const L=LB;if(!L||!L.duel)return _go.apply(this,arguments);const real=L.myIdx;L.myIdx=0;
-  const _b=btBuild;btBuild=function(src,n,seed){return _b(src,n,seed,0)};try{L.myIdx=real;return _go.apply(this,arguments)}finally{btBuild=_b}}}
-// guest: after finishing, show the series board while waiting
-{const _fin=btFinish;btFinish=function(){const L=LB;const r=_fin.apply(this,arguments);try{if(L&&L.duel&&LB===L){if(L.role==='host'&&L._pend){L._pend=false;duelScore()}
-  else if(L.role==='guest'&&L.duel.hist&&L.results){/* series message will redraw */}}}catch(e){}return r}}
-// lobby screens in duel mode
-{const _hv=lbHostView;lbHostView=function(){_hv.apply(this,arguments);const L=LB;if(!L||!L.duel||L.started)return;const c=document.querySelector('.card');if(!c)return;
-  c.querySelector('h2').textContent='🥊 1 vs 1 · Best of 3';
-  const labs=[...c.querySelectorAll('label')];const q=labs.find(x=>/Questions/.test(x.textContent));if(q){const nx=q.nextElementSibling;if(nx)nx.remove();q.outerHTML='<p class="muted" style="margin:8px 0 0"><b>10 questions</b> per round · first to win <b>2 rounds</b> wins · new questions every round · both players get the same questions.</p>'}
-  const p=[...c.querySelectorAll('p')].find(x=>/Players:/.test(x.textContent));if(p)p.innerHTML=`🌐 <b>1 vs 1</b> · Players: <b>${L.players.length}/2</b>`;
-  const sh=c.querySelector('.muted[style*="font-size:12px"]');if(sh)sh.textContent='Your friend taps ⚔️ Battle → 🥊 1 vs 1 → Join and types the code. You only send the code once — play as many rounds as you like.';
-  if(L.duel.series[0]+L.duel.series[1])c.insertAdjacentHTML('beforeend',duelBoard());
+    NB().send('*',JSON.stringify({t:'results',players:list}));if(!BP)serScore();else L._pend=true}
+  else if(L.players[0].done&&!BP){screen(`<div class="kid"><div class="card center"><h2>🏁 ${L.players[0].ok}/${L.n} in ${btFmt(L.players[0].ms)}</h2><p>Waiting for the others…</p>${btRaceHtml(L.players.map(p=>({name:p.name,i:p.i,n:p.n,done:p.done})))}
+    ${(L.wait||[]).length?`<p class="muted">⏳ Waiting for next round: ${L.wait.map(w=>esc(w.name)).join(', ')}</p>`:''}<button class="btn sec" onclick="lbForceEnd()">End this round now</button></div></div>`)}}}
+{const _fin=btFinish;btFinish=function(){const L=LB;const r=_fin.apply(this,arguments);try{if(L&&L.ser&&LB===L&&L.role==='host'&&L._pend){L._pend=false;serScore()}}catch(e){}return r}}
+// 2 players: both get the SAME 10 questions (fair head-to-head). 3+ players: different questions, same topic.
+{const _go=lbGo;lbGo=function(){const L=LB;if(!L||!L.ser||(L.players||[]).length!==2)return _go.apply(this,arguments);
+  const _b=btBuild;btBuild=function(src,n,seed){return _b(src,n,seed,0)};try{return _go.apply(this,arguments)}finally{btBuild=_b}}}
+// lobby screens in Win-2 mode
+{const _hv=lbHostView;lbHostView=function(){_hv.apply(this,arguments);const L=LB;if(!L||!L.ser||L.started)return;const h=[...document.querySelectorAll('h2')].find(x=>/battle/i.test(x.textContent));const c=h&&h.closest('.card');if(!c)return;
+  h.textContent='🏆 Win-2 Battle';
+  const labs=[...c.querySelectorAll('label')];const q=labs.find(x=>/Questions/.test(x.textContent));if(q){const nx=q.nextElementSibling;if(nx)nx.remove();q.outerHTML=`<label style="display:block;margin-top:8px"><b>Winners to show</b></label><div class="row" style="gap:6px">${SER_TOPS.map(t=>`<button class="btn ${L.ser.top===t?'green':'sec'} sm" style="flex:1" onclick="serTop(${t})">Top ${t}</button>`).join('')}</div>
+    <p class="muted" style="margin:8px 0 0"><b>10 questions</b> per round · first to win <b>2 rounds</b> is champion · others ranked by total correct, then time · change the topic any time.</p>`}
+  const p=[...c.querySelectorAll('p')].find(x=>/Players:/.test(x.textContent));if(p)p.innerHTML=`👑 Hosted by <b>${esc(P.name)}</b> · Players: <b>${L.players.filter(x=>!x.left).length}/${SER_MAX}</b>`;
+  [...c.querySelectorAll('p,small,div')].filter(x=>!x.children.length&&/Online → Join|📶 Join/.test(x.textContent)).forEach(x=>{x.textContent='Players tap ⚔️ Battle → 🏆 Win-2 Battle → Join and type the code. Send it once — it works for every round, every topic and every new series.'});
+  if(L.ser.rounds||Object.keys(L.ser.tally).length)c.insertAdjacentHTML('beforeend',`<p class="muted" style="font-size:13px;margin-top:8px">Series won today: ${Object.entries(L.ser.tally).map(([k,v])=>esc((L.ser.st[k]||{name:k}).name)+' '+v).join(' · ')||'—'}</p>`);
   const st=[...c.querySelectorAll('button')].find(b=>/Start battle/.test(b.textContent));if(st&&L.players.length>=2)st.textContent='▶ Start round 1'}}
-{const _gv=lbGuestView;lbGuestView=function(){_gv.apply(this,arguments);const L=LB;if(!L||!L.duel||L.started)return;const c=document.querySelector('.card');if(!c)return;
-  c.querySelector('h2').textContent='🥊 1 vs 1 · Best of 3';if(L.hostId)c.insertAdjacentHTML('beforeend',`<p class="muted">10 questions per round · first to win 2 rounds wins.</p>${(L.duel.series[0]+L.duel.series[1])?duelBoard():''}`)}}
-// host: send the series state along with every lobby update and before each round starts
-{const _bl=lbBroadcastLobby;lbBroadcastLobby=function(){const r=_bl.apply(this,arguments);duelSend();return r}}
-{const _ls=lbStart;lbStart=function(){const L=LB;if(L&&L.duel){L.n=DUEL_N;window.lbn=DUEL_N;if(L.players.length<2)return toast('Waiting for your opponent…');duelSend()}return _ls.apply(this,arguments)}}
-// Battle home: the 1 vs 1 box comes first
-{const _bh=btHome;btHome=function(){_bh.apply(this,arguments);try{const c=document.querySelector('.card');const p=c&&c.querySelector('p');if(p&&!document.getElementById('duelbox'))p.insertAdjacentHTML('afterend',`<div id="duelbox" style="background:#ffeef0;border-radius:14px;padding:10px;margin:8px 0;border:2px solid #e57373"><b>🥊 1 vs 1 · Best of 3</b> <small class="muted">— send the code once, play many rounds · 10 questions each · win 2 rounds to win</small>
-     <div class="row" style="gap:8px;margin-top:8px"><button class="btn" style="flex:1;background:#c0392b" onclick="duelHost()">👑 Challenge a friend</button><button class="btn green" style="flex:1" onclick="duelJoin()">🙋 Join</button></div></div>`)}catch(e){}}}
-// duel rooms are never locked: a third phone is turned away by the host, and an opponent who dropped can rejoin with the same code
-{const _ss=ONL.stopSearching;ONL.stopSearching=function(){if(LB&&LB.duel)return;return _ss.apply(this,arguments)}}
-// duel rounds tell the server to keep the room open (GURO server ≥ 8 Dec 2026), so the same code works for a returning opponent
-{const _sd=ONL.send;ONL.send=function(to,data){if(LB&&LB.duel&&typeof data==='string'&&data.startsWith('{"t":"start"'))data='{"t":"start","keepOpen":true'+data.slice(12);return _sd.call(this,to,data)}}
-// countdown label: in 1 vs 1 both players get the same questions; show the round number too
-{const _sc=screen;screen=function(html){if(LB&&LB.duel&&typeof html==='string'&&html.includes('different for each player')){const D=LB.duel;html=html.replace('different for each player','same questions for both · Round '+(D.hist?D.hist.length+1:1)+' · '+D.w[0]+'–'+D.w[1])}return _sc.apply(this,arguments)}}
+{const _gv=lbGuestView;lbGuestView=function(){_gv.apply(this,arguments);const L=LB;if(!L||!L.online||L.started)return;const h=[...document.querySelectorAll('h2')].find(x=>x.offsetParent!==null);const c=h&&h.closest('.card');if(!c||!L.hostId)return;
+  if(L.ser){h.textContent='🏆 Win-2 Battle'}const p=c.querySelector('p');if(p&&L.hostName)p.insertAdjacentHTML('afterend',serHead({host:L.hostName,room:L.room}));
+  if(L.ser)c.insertAdjacentHTML('beforeend',`<p class="muted">10 questions per round · first to win 2 rounds is champion · top ${L.ser.top||3} winners.</p>`)}}
+// host: send the series state with every lobby update and before each round starts
+{const _bl=lbBroadcastLobby;lbBroadcastLobby=function(){const r=_bl.apply(this,arguments);const L=LB;if(L&&L.ser)serSend();return r}}
+{const _ls=lbStart;lbStart=function(){const L=LB;if(L&&L.ser){L.n=SER_N;window.lbn=SER_N;if(L.players.filter(p=>!p.left).length<2)return toast('Waiting for at least 1 more player…');serSend()}return _ls.apply(this,arguments)}}
+// Win-2 rooms are never locked, so latecomers and players who left can come back with the same code (they wait for the next round)
+{const _ss=ONL.stopSearching;ONL.stopSearching=function(){if(LB&&LB.ser)return;return _ss.apply(this,arguments)}}
+{const _sd=ONL.send;ONL.send=function(to,data){if(LB&&LB.ser&&typeof data==='string'&&data.startsWith('{"t":"start"'))data='{"t":"start","keepOpen":true'+data.slice(12);return _sd.call(this,to,data)}}
+// countdown label
+{const _sc=screen;screen=function(html){if(LB&&LB.ser&&typeof html==='string'&&html.includes('different for each player')){const S=LB.ser;const two=(LB.players||[]).length===2;
+  html=html.replace('different for each player',(two?'same questions for both':'different questions, same topic')+' · Round '+((S.rounds||0)+1))}return _sc.apply(this,arguments)}}
+// Battle home: the Win-2 box comes first
+{const _bh=btHome;btHome=function(){_bh.apply(this,arguments);try{const h=[...document.querySelectorAll('h2')].find(x=>/Classmate Battle/.test(x.textContent));const c=h&&h.closest('.card');const p=c&&c.querySelector('p.muted');if(p&&!c.querySelector('#bo3box'))p.insertAdjacentHTML('afterend',`<div id="bo3box" style="background:#ffeef0;border-radius:14px;padding:10px;margin:8px 0;border:2px solid #e57373"><b>🏆 Win-2 Battle</b> <small class="muted">— 2 to 30 players · send the code once, play many rounds and topics · 10 questions a round · first to win 2 rounds is champion</small>
+     <div class="row" style="gap:8px;margin-top:8px"><button class="btn" style="flex:1;background:#c0392b" onclick="serHost()">👑 Host</button><button class="btn green" style="flex:1" onclick="serJoin()">🙋 Join</button></div></div>`)}catch(e){}}}
+// plain online battle (one round at a time): host can play again with the SAME players and code
+function grpAgain(){const L=LB;if(!L||L.role!=='host'||!L.online)return;L.started=false;L.results=null;
+  L.players=L.players.filter(p=>!p.left).map((p,i)=>Object.assign(p,{idx:i,done:false,i:0,ok:0,ms:null}));
+  NB().send('*',JSON.stringify({t:'again'}));lbBroadcastLobby();lbHostView();toast('🔁 Same room, same code — pick a topic and start!')}
+function grpAgainBtn(){const L=LB;if(!L||L.ser||!L.online||!L.results||BP)return;const cards=[...document.querySelectorAll('.card')].filter(c=>c.offsetParent!==null);const c=cards[cards.length-1];if(!c||c.querySelector('#grpagain'))return;
+  c.insertAdjacentHTML('beforeend',L.role==='host'?`<div id="grpagain" style="margin-top:10px"><button class="btn green" style="width:100%" onclick="grpAgain()">🔁 Play again — same code <b style="letter-spacing:2px">${esc(L.room||'')}</b></button></div>`
+    :`<p id="grpagain" class="muted center" style="margin-top:10px">Stay here — the host can start another round with the same code.</p>`)}
+{const _ce=lbCheckEnd;lbCheckEnd=function(){const r=_ce.apply(this,arguments);try{grpAgainBtn()}catch(e){}return r}}
+{const _nb=window.__nb;window.__nb=function(ev){try{if(typeof ev==='string')ev=JSON.parse(ev)}catch(e){return}const L=LB;
+  if(L&&!L.ser&&L.role==='guest'&&ev.e==='msg'&&ev.data){const m=ev.data;
+    if(m.t==='again'){L.started=false;L.results=null;toast('🔁 New round in the same room!');lbGuestView();return}
+    if(m.t==='start'){L.results=null}}
+  const r=_nb.apply(this,arguments);try{if(L&&!L.ser&&L.role==='guest'&&ev.e==='msg'&&ev.data&&ev.data.t==='results')grpAgainBtn()}catch(e){}return r}}
 
 // ================= v10.4 — 🌟 Mastered questions are swapped for new ones =================
 // A question answered right on the first try 3 times in a row is "mastered". Lessons and reviewers then pick
