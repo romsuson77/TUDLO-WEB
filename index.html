@@ -1039,7 +1039,7 @@ function scrTitle(){P=null;const profs=Object.entries(STORE.profiles).filter(([i
    <div class="crests">${CRESTS.map(c=>`<button class="${c===newCrest?'on':''}" onclick="newCrest='${c}';document.querySelectorAll('.crests button').forEach(b=>b.classList.toggle('on',b.textContent==='${c}'))">${c}</button>`).join('')}</div>
    <div class="center" style="margin-top:14px"><button class="btn" onclick="createProfile()">🏰 Found my Kingdom</button></div>
    ${MEMONLY?'<p class="muted center">Note: this browser is not allowing saving, so progress lasts only while this page is open.</p>':''}
-  </div><p class="center acr">${ED.foot}</p><p class="center" style="color:#9fb0d8;font-size:12px;margin:2px 0 0">TUDLO v10.2.1 · 8 Dec 2026 · 🏫 GURO link</p>`)}
+  </div><p class="center acr">${ED.foot}</p><p class="center" style="color:#9fb0d8;font-size:12px;margin:2px 0 0">TUDLO v10.2.3 · 8 Dec 2026 · 🏫 GURO link</p>`)}
 function createProfile(){const n=($('#pname').value||'').trim();if(!n){$('#pname').focus();toast('✍️ Type your name first, Commander!');return}
   const id='p'+Date.now();STORE.profiles[id]=newProfile(n,newCrest);STORE.current=id;P=STORE.profiles[id];if(newMode!=='g6'){P.young=true;P.yk.grade=newGrade;P.intro=true;P.assess={done:true,skipped:true,res:{}};save();scrYoung();return}save();scrKingdom()}
 function pickProfile(id){STORE.current=id;P=STORE.profiles[id];migrate();save();P.young?scrYoung():scrKingdom()}
@@ -6513,7 +6513,7 @@ Object.defineProperty(GRADES,'100',{configurable:true,enumerable:false,get(){if(
   return TZ_G={name:'Toddler',band:true,roads:R}}});
 
 // ---------- grade screen in rows: 🧸 Little ones (Toddler, K1, K2) · 📗 Grades 1–3 · 📘 Grades 4–6 ----------
-(function(){const st=document.createElement('style');st.textContent='.grow{font-weight:900;color:#5b4a2e;margin:12px 2px 6px;font-size:15px;text-align:left}.grow:first-child{margin-top:0}.gtile{text-shadow:0 1px 3px rgba(0,0,0,.45)}';document.head.appendChild(st)})();
+(function(){const st=document.createElement('style');st.textContent='.grow{font-weight:900;color:#5b4a2e;margin:12px 2px 6px;font-size:15px;text-align:left}.grow:first-child{margin-top:0}.gtile{text-shadow:0 1px 3px rgba(0,0,0,.45)}'+[100,101,102,1].map(g=>'.gtile[onclick="tlGrade('+g+')"]').join(',')+'{color:#3a2a12;text-shadow:0 1px 0 rgba(255,255,255,.7)}'+[100,101,102,1].map(g=>'.gtile[onclick="tlGrade('+g+')"] small').join(',')+'{opacity:1;color:#5a4220}';document.head.appendChild(st)})();
 {const _sg=scrGrades;scrGrades=function(){_sg.apply(this,arguments);if(TUDLO_ED!=='elem')return;try{const grid=document.querySelector('.card > div[style*="grid"]');if(!grid)return;
   const tiles=[...grid.querySelectorAll('.gtile')];const byG=g=>tiles.find(t=>(t.getAttribute('onclick')||'')===`tlGrade(${g})`);
   const rows=[['🧸 Little ones',[100,101,102]],['📗 Grades 1 – 3',[1,2,3]],['📘 Grades 4 – 6',[4,5,6]]];const wrap=document.createElement('div');
@@ -6780,6 +6780,23 @@ async function honorSend(){const A=parentAcc();const v=id=>(document.getElementB
   const h=box.querySelector('h2');if(h&&h.parentNode===box)h.insertAdjacentElement('afterend',d);else box.insertBefore(d,box.firstChild)}catch(e){console.warn(e)}return r}}
 
 //@@END young39.js
+// ---------- v10.2.3: grade chosen on the grade screen is locked on the new-player form ----------
+// The grade picked on the grade screen is used as is: no grade dropdown, and the Pre-Algebra Kingdom choice shows only for Grade 6.
+// Also makes the title texts readable on the light Toddler/Kinder/Grade 1 backgrounds.
+{const _st40=scrTitle;scrTitle=function(){
+  const g=SEL_G;const locked=(g!=null&&g!=='old');
+  if(locked){newGrade=+g;if(+g!==6)newMode='young'}
+  const r=_st40.apply(this,arguments);
+  try{if(locked){
+    const sel=document.getElementById('gsel');if(sel){sel.value=String(g);sel.style.display='none';sel.dataset.lock='1'}
+    const gp=document.querySelector('.gradepick');
+    if(gp&&+g!==6){gp.style.display='none';const q=gp.previousElementSibling;if(q&&/Who is playing/.test(q.textContent))q.style.display='none'}
+    if(gp&&+g===6)gp.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{const s=document.getElementById('gsel');if(s)s.style.display='none'}));
+  }}catch(e){}
+  return r}}
+{const _cp40=createProfile;createProfile=function(){if(SEL_G!=null&&SEL_G!=='old'){newGrade=+SEL_G;if(+SEL_G!==6)newMode='young'}return _cp40.apply(this,arguments)}}
+(function(){const st=document.createElement('style');st.textContent='#app .tag,#app .acr,#app p.white,#app div[style*="ffe9a8"]{text-shadow:0 1px 3px rgba(0,0,0,.75),0 0 8px rgba(0,0,0,.45)}';document.head.appendChild(st)})();
+
 // TUDLO grade pack — Grade 2 (MATATAG: Filipino, English, Mathematics, GMRC, Makabansa)
 (function(){
 function compare(i){const a=R(100,999);let b=a+pick([-R(1,9),R(1,9),-R(10,90),R(10,90),-R(100,300),R(100,300)]);b=Math.max(100,Math.min(999,b));if(b===a)b=a+1;
