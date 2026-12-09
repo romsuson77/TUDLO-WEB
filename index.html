@@ -1039,7 +1039,7 @@ function scrTitle(){P=null;const profs=Object.entries(STORE.profiles).filter(([i
    <div class="crests">${CRESTS.map(c=>`<button class="${c===newCrest?'on':''}" onclick="newCrest='${c}';document.querySelectorAll('.crests button').forEach(b=>b.classList.toggle('on',b.textContent==='${c}'))">${c}</button>`).join('')}</div>
    <div class="center" style="margin-top:14px"><button class="btn" onclick="createProfile()">🏰 Found my Kingdom</button></div>
    ${MEMONLY?'<p class="muted center">Note: this browser is not allowing saving, so progress lasts only while this page is open.</p>':''}
-  </div><p class="center acr">${ED.foot}</p><p class="center" style="color:#9fb0d8;font-size:12px;margin:2px 0 0">TUDLO v10.15 · 9 Dec 2026 · 💡 hints & why for every question</p>`)}
+  </div><p class="center acr">${ED.foot}</p><p class="center" style="color:#9fb0d8;font-size:12px;margin:2px 0 0">TUDLO v10.21 · 9 Dec 2026 · 🧠 Brain Lab + 🥷 Ninja tricks</p>`)}
 function createProfile(){const n=($('#pname').value||'').trim();if(!n){$('#pname').focus();toast('✍️ Type your name first, Commander!');return}
   const id='p'+Date.now();STORE.profiles[id]=newProfile(n,newCrest);STORE.current=id;P=STORE.profiles[id];if(newMode!=='g6'){P.young=true;P.yk.grade=newGrade;P.intro=true;P.assess={done:true,skipped:true,res:{}};save();scrYoung();return}save();scrKingdom()}
 function pickProfile(id){STORE.current=id;P=STORE.profiles[id];migrate();save();P.young?scrYoung():scrKingdom()}
@@ -2152,9 +2152,9 @@ function btLoop(now){if(!BT||BT.over)return;if(!document.getElementById('bf')){b
 function btTarget(){let t=null;for(const u of BT.units)if(!u.dead&&u.side==='foe'&&(!t||u.x<t.x))t=u;return t}
 function btNextQ(first){if(!BT||BT.over)return;if(BT.mode==='defend'&&!btTarget()){BT.waitQ=true;$('#bq').innerHTML=`<div class="kq">👀 Get ready…</div><p class="muted">Enemies are coming. Your archers are waiting!</p>`;return}btShowQ(first)}
 function btShowQ(first){const q=battleQ(BT.L);BT.q=q;CURQ=q;
-  $('#bq').innerHTML=`${q.html}${q.snd?`<div class="row" style="justify-content:center">${q.snd.map((_,k)=>`<button class="btn sec sm" onclick="yPlay(${k})">🔊 ${q.snd.length>1?k+1:'Play'}</button>`).join('')}</div>`:''}<div><button class="btn blue sm" onclick="say(BT.q.say,null,null,BT.q.lang)">🔊 Hear it</button></div><div class="kch ${q.wide?'wide':''} ${q.stack?'stack':''}">${q.ch.map((c,j)=>`<button class="kbtn" onclick="btAns(${j},this)">${c.h}</button>`).join('')}</div><div class="fb" id="bfb"></div>`;
+  $('#bq').innerHTML=`${q.html}${q.snd?`<div class="row" style="justify-content:center">${q.snd.map((_,k)=>`<button class="btn sec sm" onclick="yPlay(${k})">🔊 ${q.snd.length>1?k+1:'Play'}</button>`).join('')}</div>`:''}<div><button class="btn blue sm" onclick="say(BT.q.say,null,null,BT.q.lang)">🔊 Hear it</button></div><div class="kch ${q.wide?'wide':''} ${q.stack?'stack':''}">${q.ch.map((c,j)=>`<button class="kbtn" onclick="kbAns(${j},this)">${c.h}</button>`).join('')}</div><div class="fb" id="bfb"></div>`;
   if(!first){q.spoken=1;say(q.say,null,null,q.lang).then(()=>{if(q.auto&&BT&&BT.q===q)q.auto()})}}
-function btAns(j,btn){if(!BT||BT.over)return;const q=BT.q;if(q.done)return;q.done=true;const ok=q.ch[j].v===q.a;const d=day();d.q++;P.answered++;
+function kbAns(j,btn){if(!BT||BT.over)return;const q=BT.q;if(q.done)return;q.done=true;const ok=q.ch[j].v===q.a;const d=day();d.q++;P.answered++;
   if(ok){d.ok++;btn.classList.add('good');BT.streak++;BT.correct++;P.yk.bq=(P.yk.bq||0)+1;
     if(BT.mode==='attack'){btSpawnMe();$('#bfb').innerHTML=`<span class="fb good">${BT.streak>=3?'🏇 Cavalry charge!':'💂 Warrior sent!'}</span>`}
     else{const t=btTarget();if(t){btProj('➶',12,t.x,()=>{t.hp--;const hb=t.el&&t.el.querySelector('.uhp');if(hb)hb.textContent='❤️'.repeat(Math.max(0,t.hp));if(t.hp<=0&&!t.dead)btKill(t)})}
@@ -6050,9 +6050,9 @@ const revFree=(s,q)=>q===1&&s!=='aiq';
 {const _p=revPractice;revPractice=function(g,s,q){if(!hasAccess()&&!revFree(s,q)&&s!=='mist')return payWall('Drills for every quarter are part of the full subscription.');return _p.apply(this,arguments)}}
 {const _m=mmSprint;mmSprint=function(id){if(!hasAccess()&&id!==(mmList()[0]||{}).id)return payWall('All Mental Math tricks are part of the full subscription.');return _m.apply(this,arguments)}}
 {const _m=mmLearn;mmLearn=function(id){if(!hasAccess()&&id!==(mmList()[0]||{}).id)return payWall('All Mental Math tricks are part of the full subscription.');return _m.apply(this,arguments)}}
-{const _h=lbHostOnline;lbHostOnline=function(){if(!hasAccess())return payWall('Hosting battles is part of the full subscription. Joining a friend\'s battle is free.');return _h.apply(this,arguments)}}
-{const _h=qbHost;qbHost=function(){if(!hasAccess())return payWall('Hosting battles is part of the full subscription. Joining a friend\'s battle is free.');return _h.apply(this,arguments)}}
-{const _h=lbHost;lbHost=function(){if(!hasAccess())return payWall('Hosting battles is part of the full subscription. Joining a friend\'s battle is free.');return _h.apply(this,arguments)}}
+// v10.16: hosting lbHostOnline is free for everyone
+// v10.16: hosting qbHost is free for everyone
+// v10.16: hosting lbHost is free for everyone
 {const _a=aiMore;aiMore=function(){if(!hasAccess())return payWall('AI practice is part of the full subscription.');return _a.apply(this,arguments)}}
 {const _a=aiTopic;aiTopic=function(){if(!hasAccess())return payWall('AI practice is part of the full subscription.');return _a.apply(this,arguments)}}
 // ---------- 💳 paywall + checkout ----------
@@ -8125,9 +8125,14 @@ function dtStart(q){const g=P.yk.grade;if(!exFull(g))return dtHome();if(!dtOpen(
 // ================= 🏆 TUDLO Official Mock Exam (national, online, every 2nd Saturday of the month) =================
 const OME_G=[101,102,1,2,3,4,5,6,7];
 // same schedule as the server: 2nd Saturday 6:00 AM → Sunday 9:00 PM (Philippine time)
+const OME_DATES={'2026-12':['2026-12-19T06:00:00+08:00','2026-12-20T21:00:00+08:00']};   // keep the same as the GURO server
+const OME_FREE_ED=['2026-12'];   // launch promo: free for every student (keep the same as OME_FREE on the GURO server)
+function omeFree(){try{return OME_FREE_ED.includes(omeWinAt(Date.now()).edition)}catch(e){return false}}
+function omeOk(g,name){return OME_G.includes(+g)&&(omeFree()||!!subFor(g,name))}
 function omeWinAt(t){const ph=new Date(t+8*3600e3);for(let k=0;k<3;k++){const first=new Date(Date.UTC(ph.getUTCFullYear(),ph.getUTCMonth()+k,1));const day=1+((6-first.getUTCDay()+7)%7)+7;
-  const opens=Date.UTC(first.getUTCFullYear(),first.getUTCMonth(),day,6)-8*3600e3,closes=opens+39*3600e3;if(t<closes){const d=new Date(opens+8*3600e3);return{edition:`${d.getUTCFullYear()}-${String(d.getUTCMonth()+1).padStart(2,'0')}`,opens:new Date(opens),closes:new Date(closes),open:t>=opens}}}}
-function omeEvents(from,days){const out=[];if(!P||!P.young||!OME_G.includes(+P.yk.grade)||!subFor(P.yk.grade,P.name))return out;const end=from.getTime()+days*864e5;let t=from.getTime()-3*864e5;
+  let opens=Date.UTC(first.getUTCFullYear(),first.getUTCMonth(),day,6)-8*3600e3,closes=opens+39*3600e3;
+  const ov=OME_DATES[`${first.getUTCFullYear()}-${String(first.getUTCMonth()+1).padStart(2,'0')}`];if(ov){opens=new Date(ov[0]).getTime();closes=new Date(ov[1]).getTime()}if(t<closes){const d=new Date(opens+8*3600e3);return{edition:`${d.getUTCFullYear()}-${String(d.getUTCMonth()+1).padStart(2,'0')}`,opens:new Date(opens),closes:new Date(closes),open:t>=opens}}}}
+function omeEvents(from,days){const out=[];if(!P||!P.young||!omeOk(P.yk.grade,P.name))return out;const end=from.getTime()+days*864e5;let t=from.getTime()-3*864e5;
   for(let k=0;k<4;k++){const W=omeWinAt(t);if(!W||W.opens.getTime()>end)break;const took=Object.values(P.ome||{}).some(x=>x.edition===W.edition);
     if(W.opens>from)out.push({at:W.opens,kind:'ome',t:'06:00'});if(took&&W.closes.getTime()+5*6e4>from.getTime())out.push({at:new Date(W.closes.getTime()+5*6e4),kind:'omeres',t:''});t=W.closes.getTime()+6e4}return out}
 const omeFmt=d=>new Date(d).toLocaleString('en-PH',{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
@@ -8135,8 +8140,11 @@ let OME=null;
 function omeNeedAcc(){const A=parentAcc();return !A||!A.token}
 async function omeHome(){const g=+P.yk.grade;YL=null;RV=null;const W=omeWinAt(Date.now());
   const head=`<div class="kid">${ytop()}<div class="card"><div style="display:flex;gap:8px;align-items:center"><button class="btn sec sm" onclick="scrYoung()">◀</button><h2 style="margin:0;flex:1">🏆 TUDLO Official Mock Exam</h2></div>
-   <p class="muted" style="margin:6px 0">One national mock exam for all TUDLO subscribers, every <b>2nd Saturday of the month</b> (open Saturday 6:00 AM – Sunday 9:00 PM). Everyone in your grade answers the same questions. You get your <b>score, national rank</b> and the <b>subjects to review more</b>.</p>`;
+   <p class="muted" style="margin:6px 0">One national mock exam for all TUDLO subscribers, once a month on a weekend (usually the <b>2nd Saturday</b>, open Saturday 6:00 AM – Sunday 9:00 PM). Everyone in your grade answers the same questions. You get your <b>score, national rank</b> and the <b>subjects to review more</b>.</p>${omeFree()&&!omeNeedAcc()?`<div style="background:#e7f8ee;border:2px solid #2e9d5b;border-radius:12px;padding:8px;margin:6px 0;font-weight:800">🎁 Launch promo: this month's mock exam is <b>FREE</b> for every TUDLO student!</div>`:''}`;
   if(!OME_G.includes(g))return screen(head+`<p>🚧 The Official Mock Exam for ${esc(gLabel(g))} is coming soon.</p></div></div>`);
+  if(omeNeedAcc()&&omeFree())return screen(head+`<div style="background:#e7f8ee;border:2px solid #2e9d5b;border-radius:12px;padding:10px">🎁 <b>FREE this December!</b> The ${omeFmt(W.opens)} Official Mock Exam is free for every TUDLO student — no subscription needed.<br>👨‍👩‍👧 A parent only needs a free TUDLO parent account so the score, rank and review can be saved.
+    <input id="omfe" class="txt" type="email" placeholder="Parent's email" style="width:100%;margin-top:8px"><input id="omfp" class="txt" type="password" placeholder="Password (new or existing)" style="width:100%;margin-top:6px">
+    <button class="btn green" style="margin-top:8px;width:100%" onclick="omeFreeSign()">Sign in / create free account</button></div>${omePastHtml()}</div></div>`);
   if(omeNeedAcc())return screen(head+`<div style="background:#fff3c4;border-radius:12px;padding:10px">👨‍👩‍👧 A parent needs to sign in to the TUDLO parent account (the one used for the subscription) on this phone.<br><button class="btn green" style="margin-top:8px" onclick="payWall('Sign in to join the TUDLO Official Mock Exam.')">Sign in / subscribe</button></div>${omePastHtml()}</div></div>`);
   screen(head+`<p class="center muted">Loading…</p></div></div>`);let J;
   try{J=await payApi('ome/info',{token:parentAcc().token,child:cloudChild()})}catch(e){return screen(head+`<div class="fb warn">${esc(e.message)}</div><div style="margin:8px 0"><b>Next exam:</b> ${omeFmt(W.opens)} – ${omeFmt(W.closes)}</div>${omePastHtml()}</div></div>`)}
@@ -8201,10 +8209,14 @@ function omeResult(r){YL=null;const pct=Math.round(r.score*100/Math.max(1,r.tota
 {const _sy=scrYoung;scrYoung=function(){const r=_sy.apply(this,arguments);try{if(!P||!P.young||!OME_G.includes(+P.yk.grade))return r;const kid=document.querySelector('.kid');if(!kid||document.getElementById('omebar'))return r;
   const W=omeWinAt(Date.now());const took=Object.values(P.ome||{}).find(x=>x.edition===W.edition);let html='';
   if(P._omeNew){const x=(P.ome||{})[P._omeNew];if(x)html=`🏆 Official Mock Exam results are out: <b>#${x.rank} of ${x.of}</b> · ${x.score}/${x.total} <button class="btn sm green" onclick="P._omeNew=null;save();omeShow('${x.edition}','${x.track}')">See</button>`}
-  else if(W.open&&!took&&subFor(P.yk.grade,P.name))html=`🏆 The TUDLO Official Mock Exam is <b>open now</b> until ${omeFmt(W.closes)}! <button class="btn sm" style="background:#c0392b" onclick="omeHome()">Take it</button>`;
-  else if(!W.open&&W.opens-Date.now()<3*864e5&&subFor(P.yk.grade,P.name))html=`📅 Official Mock Exam: <b>${omeFmt(W.opens)}</b> — sleep early the night before!`;
+  else if(W.open&&!took&&omeOk(P.yk.grade,P.name))html=`🏆 The TUDLO Official Mock Exam is <b>open now</b> until ${omeFmt(W.closes)}! <button class="btn sm" style="background:#c0392b" onclick="omeHome()">Take it</button>`;
+  else if(!W.open&&W.opens-Date.now()<3*864e5&&omeOk(P.yk.grade,P.name))html=`📅 Official Mock Exam: <b>${omeFmt(W.opens)}</b> — sleep early the night before!`;
   if(html){const st=document.getElementById('rembar')||kid.querySelector('.ystat');(st||kid.firstElementChild).insertAdjacentHTML('afterend',`<div id="omebar" style="background:#fde8d8;border-radius:12px;padding:8px;margin:4px 0;font-size:14px">${html}</div>`)}
   if(!W.open&&parentAcc()&&parentAcc().token)for(const x of Object.values(P.ome||{}))if(!x.final&&Date.now()>new Date(x.closes||0).getTime())omeFetch(x.edition,x.track,true)}catch(e){}return r}}
+
+async function omeFreeSign(){const email=($('#omfe')||{}).value,password=($('#omfp')||{}).value;if(!email||!password)return toast('Enter the parent\'s email and password.');
+  let j;try{try{j=await payApi('p/login',{email,password})}catch(e){if(!/Wrong email or password/.test(e.message))throw e;try{j=await payApi('p/signup',{email,password,name:''})}catch(e2){throw /already has an account/.test(e2.message)?new Error('Wrong password for this email.'):e2}}}catch(e){return toast('⚠️ '+e.message)}
+  parentSave({token:j.token,email:j.parent.email,subs:j.subs||[]});toast('✅ Signed in');omeHome()}
 
 // ================= v10.10 — 💪 encouragement after low or just-passing scores · 💬 quotes · 📚 why a little every day works =================
 // Quotes: well-documented sources only (speeches, letters, books, interviews). Filipino sayings are marked as proverbs.
@@ -8282,7 +8294,7 @@ function encHtml(pct,pass){pass=pass==null?.75:pass;if(pct>=pass+.1)return quote
   return `<div id="encbox" style="background:${col};border-radius:12px;padding:10px;margin:8px 0"><b style="font-size:16px">${tier==='barely'?'🎉':tier==='near'?'💪':'🌱'} ${pickOf(ENC[tier])}</b>
    ${tier!=='barely'?`<div style="font-size:14px;margin-top:6px">✅ Tip: review each ✏️ mistake, then retry only the missed items. Short daily practice works better than one long cram session.</div>`:''}
    ${quoteHtml(QUOTES[pickOf(QUOTES_TOUGH)],true)}</div>`}
-function encInsert(pct,pass){try{if(document.getElementById('encbox'))return;const m=document.querySelector('#modal.on #mbox');if(m){const at=[...m.querySelectorAll('p,div')].find(x=>/solved|tama|correct|problems/i.test(x.textContent)&&!x.querySelector('button'));(at||m.firstElementChild).insertAdjacentHTML(at?'afterend':'afterend',encHtml(pct,pass));return}const c=[...document.querySelectorAll('.card')].find(x=>x.offsetParent!==null);if(!c)return;
+function encInsert(pct,pass){try{if(document.getElementById('encbox'))return;const m=document.querySelector('#modal.on #mbox');if(m){const at=[...m.querySelectorAll('p,div')].find(x=>/solved|tama|correct|problems|You read|nabasa|sentences|words/i.test(x.textContent)&&!x.querySelector('button'));(at||m.firstElementChild).insertAdjacentHTML(at?'afterend':'afterend',encHtml(pct,pass));return}const c=[...document.querySelectorAll('.card')].find(x=>x.offsetParent!==null);if(!c)return;
   const at=c.querySelector('.center')||c.querySelector('h2')||c.firstElementChild;if(at)at.insertAdjacentHTML('afterend',encHtml(pct,pass));else c.insertAdjacentHTML('afterbegin',encHtml(pct,pass))}catch(e){}}
 // lessons / quizzes
 {const _el=endLesson;endLesson=function(){const Y=YL;const pct=Y&&Y.n?Y.first/Y.n:1;const quest=Y&&Y.L&&Y.L.quest;const r=_el.apply(this,arguments);if(!quest&&Y&&Y.n)encInsert(pct,.7);return r}}
@@ -8460,6 +8472,10 @@ function scrMastery(){const g=+P.yk.grade;const L=subjMastery();const kid=g>=100
 // ---- 💳 payment screens: a quote about investing in knowledge ----
 function payQuoteHtml(){return `<div id="payquote" style="background:#f4f0ff;border-left:5px solid #8e44ad;border-radius:10px;padding:8px 10px;margin:8px 0"><i style="font-size:16px">“An investment in knowledge pays the best interest.”</i><br><small><b>— attributed to Benjamin Franklin</b></small></div>`}
 for(const n of ['payWall','exPay']){const f=window[n];if(typeof f!=='function')continue;window[n]=function(){const r=f.apply(this,arguments);try{if(!document.getElementById('payquote')){const c=[...document.querySelectorAll('.card')].find(x=>x.offsetParent!==null);const h=c&&(c.querySelector('h2')||c.firstElementChild);const box=h&&(h.closest('div[style*="display:flex"]')||h);if(box)box.insertAdjacentHTML('afterend',payQuoteHtml())}}catch(e){}return r}}
+// ---- 🏆 TUDLO+ = ₱800 per year, one-time (same as the entrance reviewer add-on); no monthly or family plans ----
+{const _pw=payWall;payWall=function(why){const g=P&&+P.yk.grade;if(g>=21){PW.plan='single';PW.period='year'}const r=_pw.apply(this,arguments);try{if(g>=21){
+  document.querySelectorAll('.plan').forEach(el=>{const oc=el.getAttribute('onclick')||'';if(!/PW\.plan='single';PW\.period='year'/.test(oc))el.remove()});
+  const n=[...document.querySelectorAll('.card p.muted')].find(x=>/subscription is for the grade shown/.test(x.textContent));if(n)n.textContent='Secure checkout by PayMongo. Pay once for 1 year — it does not renew or charge again by itself. TUDLO+ is for one person and the track shown.'}}catch(e){}return r}}
 
 // ================= v10.15 — 💡 hints & techniques under every lesson question · ✅ "why" after every correct answer =================
 // 1) 💡 Hint button under each question: a technique for this subject/topic (never the answer).
@@ -8507,6 +8523,666 @@ let YHOLD=0;
    const q=it&&it.q;const g=P&&+P.yk.grade;if(!was&&Y.cur.done&&q&&q.ch[j]&&q.ch[j].v===q.a&&first&&g<100&&q.why){const chk=document.getElementById('chk');
     if(chk&&!chk.querySelector('.whybox')){chk.insertAdjacentHTML('beforeend',`<div class="whybox lesson" style="margin-top:8px;text-align:left"><b>✅ ${T('Why?','Bakit?')}</b> ${q.why}</div><div class="center" style="margin-top:6px"><button class="btn green sm" onclick="yNext(true)">${T('Next','Susunod')} ▶</button></div>`);
      YHOLD=Date.now()+(g<=3?4500:4000)}}}catch(e){}return r}}
+// ---------- v10.15.3 — what TUDLO means, on the grade screen ----------
+(function(){const st=document.createElement('style');st.textContent=`.tmean{max-width:600px;margin:6px auto 2px;padding:8px 12px;border-radius:14px;background:rgba(255,255,255,.08);border:1px solid rgba(242,182,50,.35);color:#e9eefc;font-size:13px;font-weight:700;line-height:1.5}
+.tmean .tw{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 12px}.tmean b{color:#f2b632;font-size:16px;font-weight:900}.tmean i{display:block;margin-top:4px;color:#ffd77a;font-weight:800}`;document.head.appendChild(st)})();
+const TUDLO_MEAN=[['T','rain Minds'],['U','nlock Potential'],['D','evelop Skills'],['L','ead Learning'],['O','pen Opportunities']];
+{const _gm=scrGrades;scrGrades=function(){const r=_gm.apply(this,arguments);try{if(!document.querySelector('.tmean')){const lg=document.querySelector('.logo');const pill=lg&&lg.nextElementSibling;
+  const h=`<div class="tmean"><div class="tw">${TUDLO_MEAN.map(([a,b])=>`<span><b>${a}</b>${b}</span>`).join('')}</div><i>“Guiding Every Student Toward Success.”</i></div>`;
+  if(pill)pill.insertAdjacentHTML('afterend',h)}}catch(e){}return r}}
+
+// ================= v10.16 — 👨‍👩‍👧 Free Family Arena: battles free for everyone, guest quick-join, Family Showdown deck,
+// grown-up handicap, shareable score card, "train for your rematch", and +7 free days for hosting 3 family battles =================
+
+// ---------- 👨‍👩‍👧 Family Showdown deck: mental math + word problems + brain puzzles + science/GK, Grades 3–6 ----------
+const FAM_SRC='f:fam';
+const FAM_PLAN=[['m',3],['r',4,'math'],['r',4,'brain'],['r',3,'sci'],['m',4],['r',5,'math'],['r',5,'brain'],['r',3,'mak'],['m',5],['r',6,'math']];
+function famOne(step){const pick=a=>a[Math.floor(Math.random()*a.length)];
+  if(step[0]==='m'){const L=MMS.filter(m=>+m.g===step[1]);if(!L.length)return null;const x=pick(L).gen();return{q:x.q,a:x.a,num:true}}
+  const S=REV[step[1]]&&REV[step[1]][step[2]];if(!S)return null;const Qs=S.qs.filter(Q=>(Q.gen&&Q.gen.length)||Q.items.length);if(!Qs.length)return null;
+  const it=rvItemsFrom(pick(Qs),1)[0];return it?{q:it.q,ch:it.choices,a:it.a}:null}
+function famItems(n){const out=[],seen=new Set();let t=0;
+  while(out.length<n&&t<n*12){const step=FAM_PLAN[(out.length+Math.floor(t/n))%FAM_PLAN.length];t++;let x=null;try{x=famOne(step)}catch(e){}
+    if(!x){try{x=famOne(['m',4])}catch(e){}}if(x&&!seen.has(String(x.q))){seen.add(String(x.q));out.push(x)}}return out}
+{const _b=btBuild;btBuild=function(src,n,seed,idx){window.BT_SRC=src;if(String(src).startsWith('f:'))return btSeeded(btHash(seed+'#'+idx+'#'+src),()=>famItems(n||10));return _b.apply(this,arguments)}}
+{const _s=btSources;btSources=function(){const r=_s.apply(this,arguments);r.unshift({src:FAM_SRC,name:'👨‍👩‍👧 Family Showdown',sub:'Grades 3–6 mix · fair for kids and grown-ups',max:10});return r}}
+
+// ---------- 🧔 grown-up handicap: this player's time counts ×1.5 ----------
+const GU_X=1.5;
+{const _p=btPlay;btPlay=function(o){try{if(P&&P.gu&&o&&o.onDone){const d=o.onDone;o.onDone=function(res){res.ms=Math.round(res.ms*GU_X);res.gu=true;toast(`🧔 Grown-up handicap: your time counts ×${GU_X}`);return d.apply(this,arguments)}}}catch(e){}return _p.apply(this,arguments)}}
+function guToggle(){if(!P)return;P.gu=!P.gu;save();btHome()}
+
+// ---------- 🎁 host 3 family battles (3+ players) → +7 free days, once per player ----------
+function famHosted(key,players){try{if(!P||P.guest||players<3)return;P.famH=P.famH||{n:0,k:[]};const k=String(key);if(P.famH.k.includes(k))return;P.famH.k=P.famH.k.slice(-20).concat(k);P.famH.n++;
+  if(P.famH.n>=3&&!P.famBonus&&!subFor(P.yk.grade,P.name)){const left=trialLeft();P.trial0=Date.now()-(TRIAL_DAYS-(left+7))*864e5;P.famBonus=Date.now();confetti(80);setTimeout(()=>toast('🎁 You hosted 3 family battles — 7 more FREE days of full TUDLO!'),600)}
+  else if(P.famH.n<3&&!P.famBonus){const n=P.famH.n;setTimeout(()=>toast(`👨‍👩‍👧 Family battle ${n}/3 hosted — 3 gives 7 free days!`),600)};save()}catch(e){}}
+function famBonusHtml(){if(!P||P.guest)return'';const n=Math.min(3,(P.famH||{}).n||0);if(P.famBonus)return`<p class="muted" style="font-size:13px;margin:6px 0">🎁 Family bonus claimed: +7 free days. Salamat!</p>`;
+  if(subFor(P.yk.grade,P.name))return'';return`<div style="background:#e7f8ee;border-radius:12px;padding:8px;margin:8px 0;font-size:14px">🎁 <b>Host 3 family battles</b> with 3+ players → <b>7 more FREE days</b> of full TUDLO. <b>${n}/3</b></div>`}
+
+// ---------- 📸 shareable score card ----------
+function famCardDraw(rows,title){const W=1080,H=1080,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+  x.fillStyle='#14213d';x.fillRect(0,0,W,H);x.fillStyle='#fbf1d9';x.beginPath();x.roundRect?x.roundRect(60,250,W-120,640,40):x.rect(60,250,W-120,640);x.fill();
+  x.textAlign='center';x.fillStyle='#f2b632';x.font='900 110px Georgia,serif';x.fillText('TUDLO',W/2,150);x.fillStyle='#fbf1d9';x.font='800 40px system-ui,sans-serif';x.fillText('⚔️ '+String(title).slice(0,40),W/2,215);
+  const R=rows.slice(0,5);const win=R[0]||{};x.fillStyle='#14213d';x.font='900 58px system-ui,sans-serif';x.fillText('🏆 '+String(win.name||'').slice(0,18)+' wins!',W/2,340);
+  x.font='700 34px system-ui,sans-serif';x.textAlign='left';R.forEach((r,i)=>{const y=430+i*85;x.fillStyle=i?'#14213d':'#c98a12';x.fillText(['🥇','🥈','🥉','4.','5.'][i]+'  '+String(r.name).slice(0,16),110,y);
+    x.textAlign='right';x.fillText(r.line,W-110,y);x.textAlign='left'});
+  x.textAlign='center';x.fillStyle='#f2b632';x.font='900 46px system-ui,sans-serif';x.fillText('Think you can beat us?',W/2,965);x.fillStyle='#fbf1d9';x.font='800 40px system-ui,sans-serif';x.fillText('Play free → tudlo.madyaw.com',W/2,1030);return c}
+async function famShare(){const S=window.__famCard;if(!S)return;const c=famCardDraw(S.rows,S.title);const txt=`⚔️ ${S.rows[0]?S.rows[0].name+' won our':'Our'} TUDLO ${S.title}! Think you can beat us? Play free → https://tudlo.madyaw.com`;
+  try{const blob=await new Promise(r=>c.toBlob(r,'image/png'));const f=new File([blob],'tudlo-battle.png',{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],text:txt});return}}catch(e){if(e&&e.name==='AbortError')return}
+  const url=c.toDataURL('image/png');modal(`<h2 style="margin:0 0 6px">📸 Your battle card</h2><img src="${url}" style="width:100%;border-radius:12px"><p class="muted" style="font-size:13px">Long-press the picture to save it, then post it on Facebook or send it in Messenger.</p>
+   <button class="btn green" onclick="famShareText()">📤 Share the link</button><a class="btn sec" download="tudlo-battle.png" href="${url}" style="display:block;text-align:center;text-decoration:none">⬇️ Download</a><button class="btn sec" onclick="closeModal()">Close</button>`);window.__famTxt=txt}
+function famShareText(){const t=window.__famTxt||'Play TUDLO free → https://tudlo.madyaw.com';if(navigator.share)navigator.share({text:t}).catch(()=>{});else{try{navigator.clipboard.writeText(t);toast('📋 Copied — paste it in Messenger')}catch(e){prompt('Copy and send:',t)}}}
+
+// ---------- 🔁 train for your rematch (the bridge to the paid lessons) ----------
+function famTrainHtml(src){src=src||window.BT_SRC||'';if(!P)return'';
+  if(P.guest)return`<div style="background:#fff3c4;border-radius:14px;padding:10px;margin:8px 0;font-size:14px">😅 <b>Grade 3–6 questions are tougher than they look!</b> TUDLO trains kids 15–30 minutes a day in every subject, with hints and explanations, plus monthly national mock exams.<br>🎁 <b>Try it FREE for 7 days</b> for your child (Toddler is always free).
+    <button class="btn green" style="margin-top:8px;width:100%" onclick="famKid()">👧 Set up my child's TUDLO</button></div>`;
+  const p=String(src).split(':');let go='scrYoung()',what='the daily lessons';
+  if(p[0]==='r'&&+p[1]===+P.yk.grade){go=`revPractice(${+p[1]},'${p[2]}',${+p[3]})`;what=btSrcName(src)}else if(p[0]==='m'){go=`mmLearn('${p[1]}')`;what=btSrcName(src)}
+  return`<div style="background:#eef6ff;border-radius:14px;padding:10px;margin:8px 0;font-size:14px">🔁 <b>Want a rematch?</b> Train ${esc(what)} for 5 minutes first.<button class="btn" style="margin-top:6px;width:100%" onclick="${go}">📚 Train now</button></div>`}
+function famKid(){btLeave(true);scrGrades()}
+function famExtras(rows,title,src,noTrain){window.__famCard={rows,title};return`<div class="row" style="gap:8px;margin-top:8px"><button class="btn green" style="flex:1" onclick="famShare()">📸 Share our score card</button></div>${noTrain?'':famTrainHtml(src)}`}
+
+// results screens: QR / live / online battles
+{const _r=btResults;btResults=function(list,title,me){let h=_r.apply(this,arguments);try{const R=btRank(list).filter(p=>p.ms!=null);
+  const rows=R.map(p=>({name:p.name,line:`${p.ok}/${p.n} · ${btFmt(p.ms)}`}));const src=(LB&&LB.src)||window.BT_SRC;
+  if((LB&&LB.role==='host')||window.__qbh)famHosted((LB&&(LB.seed||LB.room))||title+R.map(p=>p.name+p.ms).join(),R.length);
+  h=h.replace(/(<div class="row" style="gap:8px"><button class="btn" onclick="btHome\(\)">)/,famExtras(rows,btSrcName(src||'')||'Battle',src)+'$1')}catch(e){}return h}}
+{const _q=qbShowResults;qbShowResults=function(){window.__qbh=true;try{return _q.apply(this,arguments)}finally{window.__qbh=false}}}
+// Win-2: count hosted rounds, add the card + rematch box on the standings screen
+{const _s=serScore;serScore=function(){const L=LB;try{if(L&&L.role==='host'&&L.results&&L.ser&&L.ser.scored!==L.seed){const fin=L.results.filter(p=>p.ok!=null&&!p.left);famHosted('ser'+L.room+'#'+L.seed,fin.length)}}catch(e){}return _s.apply(this,arguments)}}
+{const _s=serScreen;serScreen=function(){const r=_s.apply(this,arguments);try{const L=LB;const V=L.role==='host'?serState():L.ser;if(!V||!V.stand||!V.stand.length)return r;
+  const rows=V.stand.map(s=>({name:s.name,line:`${s.w} win${s.w===1?'':'s'} · ${s.ok} correct`}));const b=[...document.querySelectorAll('.card button')].find(x=>/Leave the room/.test(x.textContent));
+  if(b&&!document.getElementById('famx'))b.insertAdjacentHTML('beforebegin',`<div id="famx">${famExtras(rows,'Win-2 Battle',L.src,V.champ==null)}</div>`)}catch(e){}return r}}
+
+// ---------- ⚔️ battle home: free-for-everyone note, family tips, handicap toggle, bonus progress ----------
+{const _h=btHome;btHome=function(){const r=_h.apply(this,arguments);try{const c=document.querySelector('.card');if(P&&P.guest){const bk=c&&c.querySelector('button[onclick="scrYoung()"]');if(bk)bk.setAttribute('onclick','famKid()')}if(c&&!document.getElementById('famhome')){
+  c.insertAdjacentHTML('beforeend',`<div id="famhome" style="border-top:2px dashed #eadfc8;margin-top:10px;padding-top:8px">
+   <div style="background:#e7f8ee;border-radius:12px;padding:8px;font-size:14px">✅ <b>Battles are FREE for everyone</b> — family, barkada, classmates. Friends can join from a link with no sign-up. Pick <b>👨‍👩‍👧 Family Showdown</b> as the topic so kids and grown-ups play fair.</div>
+   <button class="btn ${P.gu?'green':'sec'}" style="width:100%;margin-top:8px" onclick="guToggle()">🧔 Grown-up handicap: <b>${P.gu?'ON':'OFF'}</b> <small>(my time counts ×${GU_X})</small></button>
+   ${famBonusHtml()}
+   <details style="margin-top:6px"><summary class="muted">🎄 Ideas for a Family Battle Night</summary><p style="font-size:14px;margin:6px 0">Host a 🏆 Win-2 Battle with one room code for the whole sala (2–30 players). Turn on the grown-up handicap for Papa, Mama, Tito and Ate. Small stakes make it fun: the winner gets the extra leche flan, the last place washes the dishes. 😄</p></details></div>`)}}catch(e){}return r}}
+
+// ---------- 🙋 guest quick-join: play without making a student first ----------
+function famGuestFor(){return Object.entries(STORE.profiles).find(([id,p])=>p&&p.guest&&edHas(p))}
+function famGuestHtml(invite){const gs=(ED.grades||[]).filter(g=>g>=1&&g<100);return`<div class="card" id="famguest" style="max-width:600px;margin:10px auto;${invite?'border:3px solid #f2b632':''}">
+  <h2 style="margin:0 0 4px">${invite?'⚔️ You\'re invited to a TUDLO battle!':'👨‍👩‍👧 Family & Barkada Battle'}</h2><p class="muted" style="margin:0 0 8px">${invite?'Type a nickname and play — free, no sign-up.':'Free for everyone, no sign-up. Can you beat a Grade 4? 😉'}</p>
+  <input id="fgn" class="txt" maxlength="20" placeholder="Nickname (e.g. Tito Ben)" style="width:100%" value="${esc((famGuestFor()||[0,{}])[1].name||'')}">
+  <select id="fgg" class="txt" style="width:100%;margin-top:6px"><option value="gu">🧔 Grown-up / college</option>${gs.map(g=>`<option value="${g}">${esc(gLabel(g))} student</option>`).join('')}</select>
+  <button class="btn green" style="width:100%;margin-top:8px" onclick="famGuestGo()">⚔️ ${invite?'Join the battle':'Play a battle'}</button></div>`}
+function famGuestGo(){const n=($('#fgn')||{}).value;const name=String(n||'').trim();if(!name){toast('✍️ Type a nickname first.');return}
+  const v=($('#fgg')||{}).value;const gu=v==='gu';const gs=(ED.grades||[]).filter(g=>g>=1&&g<100);const g=gu?(gs.includes(6)?6:gs[gs.length-1]):+v;
+  const ex=famGuestFor();let id,p;if(ex){[id,p]=ex;p.name=name}else{id='p'+Date.now();p=newProfile(name,gu?'🧔':'🙋');p.young=true;p.intro=true;p.assess={done:true,skipped:true,res:{}};p.guest=true;STORE.profiles[id]=p}
+  p.yk.grade=g;p.gu=gu;STORE.current=id;P=p;save();
+  if(typeof ONL_PENDING!=='undefined'&&ONL_PENDING){const c=ONL_PENDING;ONL_PENDING=null;return onlJoinView(c)}
+  if(typeof DUEL_PENDING!=='undefined'&&DUEL_PENDING){const c=DUEL_PENDING;DUEL_PENDING=null;return duelOpen(c)}
+  btHome()}
+{const _g=scrGrades;scrGrades=function(){const r=_g.apply(this,arguments);try{if(document.getElementById('famguest'))return r;
+  const invite=(typeof ONL_PENDING!=='undefined'&&ONL_PENDING)||(typeof DUEL_PENDING!=='undefined'&&DUEL_PENDING);const cards=[...document.querySelectorAll('#app > .card, .card')];const grid=cards.find(c=>c.querySelector('.gtile'));
+  if(invite){const tm=document.querySelector('.tmean');(tm||grid).insertAdjacentHTML(tm?'afterend':'beforebegin',famGuestHtml(true))}else if(grid)grid.insertAdjacentHTML('afterend',famGuestHtml(false))}catch(e){}return r}}
+// a guest who taps the map goes to the battles, not the lessons
+{const _y=scrYoung;scrYoung=function(){if(P&&P.guest&&!ONL_PENDING&&!DUEL_PENDING&&!window.__famMap){window.__famMap=true;try{return btHome()}finally{window.__famMap=false}}return _y.apply(this,arguments)}}
+
+// ================= v10.17 — 📸 Snap Notes → instant drill, quiz and battle (Grades 4 and up) =================
+// A student photographs 1–3 pages of a handout / notebook (or pastes notes). The GURO server (Gemini) turns them into
+// 5 summary notes + about 12 multiple-choice questions, saved on this phone as a deck. A deck works with Notes, Drill,
+// Quiz, the Win-2 / Online / nearby Live battles (the host sends the deck to every player) and challenge links
+// (the deck is shared through the server for 14 days).
+const SNAP={files:[],urls:[]};let DECK_PENDING=null;try{const m=/[?&]deck=([a-z0-9]{6,12})/.exec(location.search);if(m)DECK_PENDING=m[1]}catch(e){}
+const DECK_CACHE={};
+function snapCanUse(g){return +g>=4}
+function snapDecks(){if(!P)return[];P.decks=P.decks||[];return P.decks}
+function snapDeck(src){const id=String(src).replace(/^d:/,'');return snapDecks().find(d=>d.id===id)||DECK_CACHE['d:'+id]||null}
+// AI text is shown as HTML, so every field is escaped; only <b> is kept in the notes
+function snapSafe(s,n){return esc(String(s==null?'':s).slice(0,n||400))}
+function snapSafeB(s){return snapSafe(s,300).replace(/&lt;(\/?)b&gt;/g,'<$1b>')}
+function snapSyncRev(g){if(!P)return;REV[g]=REV[g]||{};for(const d of snapDecks())snapReg(g,d)}
+function snapReg(g,d){REV[g]=REV[g]||{};Object.defineProperty(REV[g],'dk_'+d.id,{enumerable:false,configurable:true,
+  value:{e:'📸',name:d.title,qs:[{q:1,t:d.title,notes:(d.notes||[]).slice(),items:(d.items||[]).slice(),gen:[]}]}})}
+function snapPrompt(gn,extra,nq){return `You are an expert Philippine teacher creating a high-quality quiz reviewer for a ${gn} student strictly from the attached notes/handout.
+${extra?`Typed notes from the student:\n"""${extra}"""\n`:''}
+Rules:
+1. Use ONLY facts, definitions, formulas and examples present in the notes. If the photo is blurry or has no study content, return {"title":"","notes":[],"items":[],"error":"The photo is not clear. Please retake it in good light."}.
+2. Match the language of the notes (Filipino notes → Filipino questions and choices; English notes → English).
+3. Write 5 short summary bullets ("notes"), with the key term in <b>bold</b>.
+4. Write ${nq} multiple-choice questions ("items") that mix recall, cause-and-effect and application/computation, suitable for ${gn}.
+5. Each item has exactly 4 different, plausible choices of similar length. Put the ONE correct answer FIRST in "ch", then 3 realistic wrong answers. Never use "All of the above", "None of the above" or joke choices. Double-check every calculation.
+6. Plain text only (use × ÷ − ² ³ and fractions like 3/4; no LaTeX, no markdown, no asterisks).
+Return ONLY valid JSON:
+{"title":"Short 3–6 word topic title","subject":"Science | Math | English | Filipino | AP | Other","notes":["<b>Term</b> — one-line summary"],"items":[{"q":"Question?","ch":["Correct answer","Wrong 1","Wrong 2","Wrong 3"],"why":"One sentence, based on the notes."}]}`}
+async function snapAI(prompt,blobs){const images=[];for(const b of blobs)images.push(await blobToDataURL(b));
+  let r;try{r=await fetch(AI_URL+'/api/ai/json',{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({prompt,images,kind:'snap',grade:P&&P.yk?P.yk.grade:null})})}catch(e){throw new Error('No internet connection.')}
+  const j=await r.json().catch(()=>({}));if(r.status===429)throw new Error('Snap Notes limit reached for today on this network. Try again tomorrow.');if(r.status===413)throw new Error(j.error||'The photos are too large.');
+  if(!r.ok)throw new Error(j.error||'The AI is busy. Please try again.');return j.out}
+// turn the AI answer into a clean deck (or explain what went wrong)
+function snapClean(out){if(!out||typeof out!=='object')throw new Error('Could not read the notes. Try a clearer photo.');if(out.error&&!(out.items||[]).length)throw new Error(String(out.error).slice(0,160));
+  const seen=new Set(),items=[];for(const x of (Array.isArray(out.items)?out.items:[])){if(!x||!x.q||!Array.isArray(x.ch))continue;const ch=x.ch.slice(0,4).map(c=>String(c==null?'':c).trim());
+    if(ch.length<4||ch.some(c=>!c)||new Set(ch.map(c=>c.toLowerCase())).size<4)continue;if(ch.some(c=>/^(all|none) of the above/i.test(c)))continue;const k=String(x.q).trim().toLowerCase();if(seen.has(k))continue;seen.add(k);
+    items.push([snapSafe(x.q,400),ch.map(c=>snapSafe(c,160)),0,snapSafe(x.why,300)])}
+  if(items.length<5)throw new Error('Too few good questions could be made from that page. Try a clearer photo or more notes.');
+  return{id:btNewSeed().toLowerCase(),title:String(out.title||'My notes').replace(/[<>]/g,'').slice(0,48),subject:String(out.subject||'').slice(0,24),date:new Date().toISOString().slice(0,10),
+    notes:(Array.isArray(out.notes)?out.notes:[]).slice(0,6).map(snapSafeB),items:items.slice(0,20)}}
+
+// ---------- screens ----------
+function snapHome(g){g=g||(P&&P.yk&&P.yk.grade)||6;snapSyncRev(g);const list=snapDecks();
+  screen(`<div class="kid">${ytop()}<div class="card"><div style="display:flex;gap:8px;align-items:center"><button class="btn sec sm" onclick="revHome(${g})">◀</button><h2 style="margin:0;flex:1">📸 Snap Notes → Quiz & Battle</h2></div>
+   <p class="muted" style="margin:6px 0 10px">Take a photo of your teacher's handout, slides or notebook (up to 3 pages), or paste your notes. TUDLO makes <b>summary notes</b>, a <b>drill</b>, a <b>quiz</b> and a <b>battle deck</b> for your classmates.</p>
+   <div class="row" style="gap:8px;flex-wrap:wrap">
+    <label class="btn" style="flex:1;text-align:center">📷 Take a photo<input type="file" accept="image/*" capture="environment" style="display:none" onchange="snapAddFiles(this,${g})"></label>
+    <label class="btn sec" style="flex:1;text-align:center">🖼️ Pick pages (1–3)<input type="file" accept="image/*" multiple style="display:none" onchange="snapAddFiles(this,${g})"></label></div>
+   <div id="snapprev" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">${SNAP.urls.map((u,i)=>`<div style="position:relative"><img src="${u}" style="height:86px;border-radius:10px;border:2px solid #eadfc8"><button class="btn sec sm" style="position:absolute;top:-6px;right:-6px;padding:2px 6px" onclick="snapRemove(${i},${g})">✕</button></div>`).join('')}</div>
+   <textarea id="snaptxt" class="txt" style="width:100%;height:74px;margin-top:8px;font-size:15px" placeholder="Or paste your notes here (vocabulary, reviewer, slides)…">${esc(SNAP.txt||'')}</textarea>
+   <div class="row" style="gap:6px;margin-top:6px"><span class="muted" style="align-self:center">Questions:</span>${[12,20].map(n=>`<button class="btn sm ${(SNAP.n||12)===n?'green':'sec'}" onclick="SNAP.txt=document.getElementById('snaptxt').value;SNAP.n=${n};snapHome(${g})">${n===12?'12 quick':'20 deep'}</button>`).join('')}</div>
+   <button class="btn green" id="snapgo" style="width:100%;margin-top:8px" onclick="snapGenerate(${g})">✨ Make my study deck</button>
+   <p class="muted" style="font-size:12px;margin:6px 0 0">The photos are sent to the TUDLO server and read by AI (Google Gemini), then deleted. AI can make mistakes — check the answers against your notes.</p>
+   ${list.length?`<h3 style="margin:16px 0 6px">🗂️ My decks (${list.length})</h3>`+list.map(d=>`<div style="border:2px solid #eadfc8;border-radius:14px;padding:10px;margin:8px 0;background:#fff">
+     <div style="display:flex;justify-content:space-between;gap:6px"><b>📸 ${esc(d.title)}</b><small class="muted">${d.items.length} Qs · ${esc(d.date||'')}</small></div>
+     <div class="row" style="gap:6px;margin-top:8px;flex-wrap:wrap">
+      <button class="btn sec sm" onclick="revNotes(${g},'dk_${d.id}',1)">📒 Notes</button><button class="btn green sm" onclick="revPractice(${g},'dk_${d.id}',1)">💪 Drill</button>
+      <button class="btn sm" onclick="revExam(${g},'dk_${d.id}',1)">📝 Quiz</button><button class="btn sm" onclick="snapBattle('${d.id}')">🏆 Battle room</button>
+      <button class="btn sm" onclick="duelStart('d:${d.id}',${Math.min(10,d.items.length)})">📤 Challenge link</button><button class="btn sec sm" onclick="snapShare('${d.id}')">🔗 Share deck</button>
+      <button class="btn sec sm" onclick="snapDel('${d.id}',${g})">🗑️</button></div></div>`).join(''):''}
+  </div></div>`)}
+function snapRemove(i,g){SNAP.txt=($('#snaptxt')||{}).value||SNAP.txt;try{URL.revokeObjectURL(SNAP.urls[i])}catch(e){}SNAP.files.splice(i,1);SNAP.urls.splice(i,1);snapHome(g)}
+function snapAddFiles(inp,g){SNAP.txt=($('#snaptxt')||{}).value||SNAP.txt;for(const f of (inp.files||[])){if(SNAP.files.length>=3){toast('Up to 3 pages per deck 📄');break}SNAP.files.push(f);SNAP.urls.push(URL.createObjectURL(f))}snapHome(g)}
+async function snapGenerate(g){const txt=(($('#snaptxt')||{}).value||'').trim().slice(0,6000);SNAP.txt=txt;
+  if(!SNAP.files.length&&txt.length<40){toast('📷 Take a photo or paste at least a paragraph of notes first!');return}
+  const btn=$('#snapgo');if(btn){btn.disabled=true;btn.textContent='🤖 Reading your notes (10–30 s)…'}
+  try{const blobs=[];for(const f of SNAP.files)blobs.push(await shrink(f));
+    const out=await snapAI(snapPrompt(GRADE_NAMES[g]||('Grade '+g),txt,SNAP.n||12),blobs);const d=snapClean(out);
+    P.decks=[d,...snapDecks()].slice(0,15);SNAP.files.forEach((f,i)=>{try{URL.revokeObjectURL(SNAP.urls[i])}catch(e){}});SNAP.files=[];SNAP.urls=[];SNAP.txt='';save();snapReg(g,d);
+    SFX.win&&SFX.win();toast('🎉 Deck ready: '+d.items.length+' questions!');snapHome(g)}
+  catch(e){toast('⚠️ '+(e.message||'Connection problem. Try again.'));const b=$('#snapgo');if(b){b.disabled=false;b.textContent='✨ Make my study deck'}}}
+function snapDel(id,g){if(!confirm('Delete this deck?'))return;P.decks=snapDecks().filter(d=>d.id!==id);try{delete REV[g]['dk_'+id]}catch(e){}save();snapHome(g)}
+// who may open Snap Notes: Grades 4+ with the trial or a subscription; in TUDLO Elementary a grown-up turns it on once per player
+function snapOpen(g){if(!snapCanUse(g))return toast('📸 Snap Notes is for Grade 4 and up.');
+  if(!hasAccess()&&!snapDecks().length)return payWall('📸 Snap Notes is part of the full subscription (free during the 7-day trial).');
+  if(TUDLO_ED==='elem'&&!P.snapOk)return grownGate(()=>{P.snapOk=true;save();snapHome(g)});snapHome(g)}
+{const _g=snapGenerate;snapGenerate=function(g){if(!hasAccess())return payWall('Making new decks is part of the full subscription (free during the 7-day trial). Your saved decks stay free.');return _g.apply(this,arguments)}}
+
+// ---------- share a deck by link (14 days) ----------
+async function snapSid(d){if(d.sid)return d.sid;let r;try{r=await fetch(AI_URL+'/api/deck/save',{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({deck:{title:d.title,subject:d.subject,notes:d.notes,items:d.items}})})}catch(e){throw new Error('No internet connection.')}
+  const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'Could not share the deck.');d.sid=j.id;save();return d.sid}
+async function snapShare(id){const d=snapDecks().find(x=>x.id===id);if(!d)return;try{const sid=await snapSid(d);const url='https://tudlo.madyaw.com/?deck='+sid;
+  const txt=`📸 My TUDLO review deck: "${d.title}" (${d.items.length} questions). Tap to add it to your TUDLO and drill or battle: ${url}`;
+  if(navigator.share)navigator.share({title:'TUDLO deck',text:txt}).catch(()=>{});else{try{navigator.clipboard.writeText(txt);toast('📋 Copied — paste it in your class group chat')}catch(e){prompt('Copy and send:',txt)}}}catch(e){toast('⚠️ '+e.message)}}
+async function deckFetch(sid){let r;try{r=await fetch(AI_URL+'/api/deck/get',{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({id:sid})})}catch(e){throw new Error('No internet connection.')}
+  const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'Could not open the deck.');return snapFromShared(j.deck,sid)}
+function snapFromShared(x,sid){x=x||{};const items=(x.items||[]).filter(i=>Array.isArray(i)&&Array.isArray(i[1])&&i[1].length>=2).slice(0,20).map(i=>[snapSafe(i[0]),i[1].slice(0,4).map(c=>snapSafe(c,160)),0,snapSafe(i[3],300)]);
+  // shared decks were escaped when made; un-double the escaping
+  const un=s=>String(s).replace(/&amp;(lt|gt|quot|#39|amp);/g,'&$1;');
+  return{id:'s'+sid,sid,title:String(x.title||'Shared deck').replace(/[<>]/g,'').slice(0,48),subject:String(x.subject||'').slice(0,24),date:new Date().toISOString().slice(0,10),
+    notes:(x.notes||[]).slice(0,6).map(n=>un(snapSafeB(n))),items:items.map(i=>[un(i[0]),i[1].map(un),0,un(i[3])])}}
+async function deckImport(sid){let d;try{d=await deckFetch(sid)}catch(e){toast('⚠️ '+e.message);return}
+  modal(`<div class="center"><div style="font-size:54px">📸</div><h2 style="margin:4px 0">${esc(d.title)}</h2><p>${d.items.length} questions · shared by a classmate</p>
+   <button class="btn green" onclick="deckKeep()">➕ Add to my decks</button><button class="btn sec" onclick="closeModal()">Not now</button></div>`);window.__deckIn=d}
+function deckKeep(){const d=window.__deckIn;if(!d||!P)return;if(!snapDecks().some(x=>x.id===d.id))P.decks=[d,...snapDecks()].slice(0,15);save();closeModal();const g=P.yk.grade;snapReg(g,d);toast('✅ Added to your decks');
+  if(snapCanUse(g))snapHome(g);else revPractice(g,'dk_'+d.id,1)}
+{const _sy=scrYoung;scrYoung=function(){const r=_sy.apply(this,arguments);if(DECK_PENDING&&P){const c=DECK_PENDING;DECK_PENDING=null;setTimeout(()=>deckImport(c),400)}return r}}
+
+// ---------- entry points ----------
+{const _rh=revHome;revHome=function(g){snapSyncRev(g);const r=_rh.apply(this,arguments);try{if(snapCanUse(g)&&!document.getElementById('snapcta')){const c=document.querySelector('.card');const p=c&&c.querySelector('p');
+  if(p)p.insertAdjacentHTML('afterend',`<button id="snapcta" class="btn" style="width:100%;margin:4px 0 10px;background:linear-gradient(135deg,#6c5ce7,#00a8a8);color:#fff" onclick="snapOpen(${g})">📸 Snap your notes → instant quiz & battle${snapDecks().length?` (${snapDecks().length})`:''}</button>`)}}catch(e){}return r}}
+{const _h=btHome;btHome=function(){const r=_h.apply(this,arguments);try{const f=document.getElementById('famhome');if(f&&P&&!P.guest&&snapCanUse(P.yk.grade)&&!document.getElementById('snapbt'))
+  f.insertAdjacentHTML('afterbegin',`<button id="snapbt" class="btn" style="width:100%;margin-bottom:8px;background:linear-gradient(135deg,#6c5ce7,#00a8a8);color:#fff" onclick="snapOpen(${P.yk.grade})">📸 Battle with your own class notes</button>`)}catch(e){}return r}}
+
+// ---------- battles: decks are topics (d:<id>) ----------
+{const _s=btSources;btSources=function(){const out=_s.apply(this,arguments);try{const ds=snapDecks().filter(d=>d.items&&d.items.length>=5);
+  out.splice(1,0,...ds.map(d=>({src:'d:'+d.id,name:'📸 '+d.title,sub:`My snapped notes · ${d.items.length} questions`,max:Math.min(10,d.items.length)})))}catch(e){}return out}}
+{const _b=btBuild;btBuild=function(src,n,seed,idx){if(String(src).startsWith('d:')){const d=snapDeck(src);if(!d)return[];window.BT_SRC=src;
+  return btSeeded(btHash(seed+'#'+idx+'#'+src),()=>rvItemsFrom({items:d.items.slice(),gen:[]},Math.min(n||10,d.items.length)).map(x=>({q:x.q,ch:x.choices,a:x.a})))}return _b.apply(this,arguments)}}
+{const _n=btSrcName;btSrcName=function(src){if(String(src).startsWith('d:')){const d=snapDeck(src);return '📸 '+(d?d.title:'Snapped notes')}return _n.apply(this,arguments)}}
+{const _m=btMaxFor;btMaxFor=function(src){if(String(src).startsWith('d:')){const d=snapDeck(src);return d?Math.min(10,d.items.length):10}return _m.apply(this,arguments)}}
+// host: the lobby and start messages carry the deck, so every player's phone can build the questions
+function snapWire(d){return{title:d.title,items:d.items}}
+function snapSend(o,to,data){try{const m=JSON.parse(data);if(m&&(m.t==='start'||m.t==='lobby')&&String(m.src||'').startsWith('d:')){const d=snapDeck(m.src);if(d){m.deck=snapWire(d);data=JSON.stringify(m)}}}catch(e){}return o.send(to,data)}
+{const _nb=NB;NB=function(){const o=_nb.apply(this,arguments);if(!o||(typeof o!=='object'&&typeof o!=='function'))return o;
+  return new Proxy(o,{get(t,k){if(k==='send')return(to,data)=>snapSend(t,to,data);const v=t[k];return typeof v==='function'?v.bind(t):v}})}}
+// players: keep the deck the host sent
+{const _r=window.__nb;window.__nb=function(ev){try{const e=typeof ev==='string'?JSON.parse(ev):ev;if(e&&e.e==='msg'){const m=typeof e.data==='string'?JSON.parse(e.data):e.data;
+  if(m&&m.deck&&String(m.src||'').startsWith('d:')&&!snapDecks().some(d=>'d:'+d.id===m.src)){DECK_CACHE[m.src]=Object.assign(snapFromShared(m.deck,''),{id:m.src.slice(2)})}}}catch(err){}return _r.apply(this,arguments)}}
+function snapBattle(id){serHost();if(LB&&LB.online){LB.src='d:'+id;LB.n=window.lbn=btMaxFor(LB.src);lbHostView()}}
+{const _rh=rvHead;rvHead=function(g,s,q,mode){let h=_rh.apply(this,arguments);if(String(s).startsWith('dk_'))h=h.replace(` · Q${q}`,'').replace(/📝 Mock [a-z]+ exam/,'📝 Deck quiz').split(`onclick="revHome(${g})"`).join(`onclick="snapHome(${g})"`);return h}}
+// QR battles play offline, so a deck can't reach the other phones there
+{const _q=qbHost;qbHost=function(){const r=_q.apply(this,arguments);try{document.querySelectorAll('select option').forEach(o=>{if(o.value.startsWith('d:'))o.remove()})}catch(e){}return r}}
+
+// ---------- challenge links with a deck: the deck is shared through the server first ----------
+{const _d=duelStart;duelStart=function(src,n,vs){if(String(src).startsWith('d:')&&!vs){const d=snapDecks().find(x=>'d:'+x.id===src);if(d&&!d.sid)snapSid(d).catch(()=>{})}return _d.apply(this,arguments)}}
+{const _e=duelEnc;duelEnc=function(o){try{if(String(o.src).startsWith('d:')){const d=snapDeck(o.src);if(d&&d.sid)o.sid=d.sid}}catch(e){}return _e.call(this,o)}}
+{const _o=duelOpen;duelOpen=async function(code){let vs;try{vs=duelDec(code)}catch(e){return _o.apply(this,arguments)}
+  if(String(vs.src).startsWith('d:')&&!snapDeck(vs.src)){if(!vs.sid){toast('⚠️ This challenge uses a deck that was not shared.');return}
+    try{const d=await deckFetch(vs.sid);DECK_CACHE[vs.src]=Object.assign({},d,{id:vs.src.slice(2)})}catch(e){toast('⚠️ '+e.message);return}}
+  return _o.apply(this,arguments)}}
+{const _rn=revNotes;revNotes=function(g,s,q){const r=_rn.apply(this,arguments);try{if(String(s).startsWith('dk_')){document.querySelectorAll('.card button').forEach(b=>{if(/new AI questions/.test(b.textContent))b.remove();if(/mock exam/i.test(b.textContent))b.innerHTML=b.innerHTML.replace(/the mock exam/i,'the deck quiz')})}}catch(e){}return r}}
+
+// ================= v10.18 — fixes from the Gemini audit + smarter pacing + "daily goal done" card =================
+// C: stop the microphone and the auto-hint timer when a lesson is finished early or paused
+{const _f=yFinishEarly;yFinishEarly=function(){try{micStop()}catch(e){}clearTimeout(HINT_T);return _f.apply(this,arguments)}}
+// D: a lesson saved at question 7 comes back with NEW questions, never the ones already answered this morning
+function ykey(it){try{return JSON.stringify(it,(k,v)=>typeof v==='function'||k==='tries'||k==='done'?undefined:v).slice(0,400)}catch(e){return String(Math.random())}}
+{const _p=yPause;yPause=function(){const id=YL&&YL.id;const seen=YL&&YL.items?YL.items.slice(0,YL.i).map(ykey):[];try{micStop()}catch(e){}clearTimeout(HINT_T);const r=_p.apply(this,arguments);
+  try{if(id&&P.yk.chk&&P.yk.chk[id]){P.yk.chk[id].seen=seen;save()}}catch(e){}return r}}
+{const _r=yResume;yResume=function(){const c=YL&&YL.id&&P.yk.chk&&P.yk.chk[YL.id];const ok=_r.apply(this,arguments);
+  try{if(ok&&c&&Array.isArray(c.seen)&&c.seen.length){const S=new Set(c.seen);const old=YL.items.filter(it=>S.has(ykey(it))),fresh=YL.items.filter(it=>!S.has(ykey(it)));YL.items=old.concat(fresh)}}catch(e){}return ok}}
+// E: the attendance log follows the study timer every 15 seconds (not every minute)
+setInterval(()=>{try{if(P&&P.young&&P.tm){const d=todayStr();if(P.tm[d]&&P.dlog&&P.dlog[d]&&(P.dlog[d].m||0)<P.tm[d])P.dlog[d].m=P.tm[d]}}catch(e){}},15000);
+// G: Grade 6 → "Enter the Pre-Algebra Kingdom": the ◀ Kingdom buttons stay in the Kingdom, and a clear way back to the Grade 6 map
+let IN_KD=false;
+{const _s=startSpecial;startSpecial=function(id){try{const L=LVL(id);if(L&&L.special==='kingdom')IN_KD=true}catch(e){}return _s.apply(this,arguments)}}
+{const _y=scrYoung;scrYoung=function(){IN_KD=false;return _y.apply(this,arguments)}}
+{const _g=go;go=function(s,arg){if(s==='kingdom'&&P&&P.young&&IN_KD){try{SFX.click();save();closeModal();YL=null;if(typeof BT!=='undefined'&&BT){btStop();BT=null}}catch(e){}return scrKingdom()}return _g.apply(this,arguments)}}
+{const _k=scrKingdom;scrKingdom=function(){const r=_k.apply(this,arguments);try{if(P&&P.young){document.querySelectorAll('.mbtn').forEach(b=>{if(/Little Knights Academy/.test(b.textContent))b.innerHTML=`<span class="ic">🗺️</span>Back to my ${esc(GRADE_NAMES[P.yk.grade]||'grade')} map<small>Lessons, reviewers and battles</small>`})}}catch(e){}return r}}
+
+// ---------- ⚡ smarter pacing after a correct first try ----------
+// fast + on a streak → move on quickly; slow → more time to read the "Why?"; Enter / Space = Next
+{const _rm=renderMathQ;renderMathQ=function(){const r=_rm.apply(this,arguments);try{if(YL)YL.qT0=Date.now()}catch(e){}return r}}
+{const _m=yMath;yMath=function(j,btn){const Y=YL;const it=Y&&Y.items[Y.i];const was=Y&&Y.cur&&Y.cur.done;const first=it&&it.tries===0;const r=_m.apply(this,arguments);
+  try{if(Y&&!was&&Y.cur&&Y.cur.done){const q=it&&it.q;const right=q&&q.ch&&q.ch[j]&&q.ch[j].v===q.a;Y.run=right&&first?(Y.run||0)+1:0;
+    if(YHOLD){const g=+P.yk.grade,small=g>=100||g<=3,el=Date.now()-(Y.qT0||Date.now());
+      const hold=el<5000&&Y.run>=3?(small?2000:1400):el>12000?(small?4500:4000):(small?3500:2500);YHOLD=Date.now()+hold}}}catch(e){}return r}}
+document.addEventListener('keydown',e=>{try{if((e.key==='Enter'||e.key===' ')&&YL&&YL.cur&&YL.cur.done&&document.querySelector('#chk .whybox')&&!/INPUT|TEXTAREA/.test((e.target||{}).tagName||'')){e.preventDefault();yNext(true)}}catch(err){}});
+
+// ---------- 🔥 daily goal done: end on a high note ----------
+function studyRun(){let n=0;for(let i=0;i<400;i++){const k=todayStr(Date.now()-i*864e5);if(dlMin(k)>=1)n++;else if(i>0)break}return n}
+{const _e=endLesson;endLesson=function(){const quest=YL&&YL.L&&YL.L.quest;const r=_e.apply(this,arguments);
+  try{const d=todayStr();if(!quest&&P&&P.young&&tmToday()>=tmGoal()&&P.goalCard!==d){P.goalCard=d;save();const m=document.querySelector('#modal.on #mbox');
+    if(m&&!document.getElementById('goalbox')){const run=studyRun();m.insertAdjacentHTML('beforeend',`<div id="goalbox" style="margin-top:10px;background:linear-gradient(135deg,#fff3c4,#ffe0a3);border-radius:16px;padding:12px;text-align:center">
+      <div style="font-size:30px">🔥</div><b style="font-size:18px">Daily goal done!</b><div style="margin:4px 0">${Math.round(tmToday())} minutes today${run>1?` · <b>${run} days in a row</b>`:''}</div>
+      <div class="muted" style="font-size:13px">Stopping now is great — your brain keeps learning while you rest. 🧠💤</div>
+      <div class="row" style="gap:8px;justify-content:center;margin-top:8px;flex-wrap:wrap"><button class="btn green" onclick="closeModal();go('young');setTimeout(()=>toast('👋 Great work! See you tomorrow.'),400)">🏡 Done for today</button><button class="btn sec" onclick="closeModal();go('young')">⚡ One more lesson</button></div></div>`)}}}catch(e){}return r}}
+
+// ================= v10.19 — 🎯 My Grade battle · 🏠 Family Quest · 🎟️ Challenge Mama/Papa · ⚡ True/False Blitz · 🧩 Match-Pairs · ▶ 20-minute session =================
+
+// ---------- shared: questions from one grade (built-in banks only) ----------
+function gKey(g){g=+g;return g===100?0.1:g===101?0.1:g===102?0.2:g}
+function mmFor(g){const k=gKey(g);let L=MMS.filter(m=>+m.g===k);if(!L.length){const gs=[...new Set(MMS.map(m=>+m.g))].filter(x=>x<=k).sort((a,b)=>b-a);L=MMS.filter(m=>+m.g===gs[0])}return L.length?L:MMS}
+function mmItem(g){const m=pick(mmFor(g));const x=m.gen();return{q:String(x.q),a:x.a,num:true}}
+function revSubs(g,textOnly){const R=REV[g]||{};return Object.keys(R).filter(s=>s!=='brain'||!textOnly).map(s=>R[s]).filter(S=>S&&S.qs&&S.qs.some(Q=>(Q.gen&&Q.gen.length)||Q.items.length))}
+function revItem(g,textOnly){const subs=revSubs(g,textOnly);if(!subs.length)return null;for(let t=0;t<12;t++){const S=pick(subs);const Qs=S.qs.filter(Q=>(Q.gen&&Q.gen.length)||Q.items.length);const it=rvItemsFrom(pick(Qs),1)[0];
+  if(!it)continue;if(textOnly&&/<svg|<img|<table|<canvas/i.test(it.q+it.choices.join('')))continue;return{q:it.q,ch:it.choices,a:it.a,why:it.why,sub:S.name}}return null}
+function isGrown(){return !!(P&&P.gu)}
+
+// ---------- 🎯 My Grade battle: every phone makes questions from ITS OWN grade ----------
+const MYG_SRC='g:mine';
+function mygItems(n){const g=+P.yk.grade,out=[],seen=new Set();let t=0;
+  while(out.length<n&&t++<n*15){let x=null;
+    if(isGrown())x=(out.length%3===0)?mmItem(7):revItem(6,false);
+    else if(g>=100||!revSubs(g).length)x=mmItem(g);
+    else x=(out.length%2===0&&g<=10)?mmItem(g):revItem(g,false);
+    if(x&&!seen.has(String(x.q))){seen.add(String(x.q));out.push({q:x.q,ch:x.ch,a:x.a,num:x.num})}}return out}
+{const _b=btBuild;btBuild=function(src,n,seed,idx){if(src===MYG_SRC){window.BT_SRC=src;return btSeeded(btHash(seed+'#'+idx+'#'+src+'#'+(P&&P.yk.grade)+(isGrown()?'gu':'')),()=>mygItems(n||10))}return _b.apply(this,arguments)}}
+{const _s=btSources;btSources=function(){const r=_s.apply(this,arguments);r.splice(1,0,{src:MYG_SRC,name:'🎯 My Grade — everyone gets their own grade',sub:'Kinder to Grade 12 and grown-ups in one room',max:10});return r}}
+{const _p=btPlay;btPlay=function(o){try{if(window.BT_SRC===MYG_SRC&&o&&o.title&&!/·/.test(o.title))o.title+=' · '+(isGrown()?'Grown-up level':(GRADE_NAMES[P.yk.grade]||'My grade'))}catch(e){}return _p.apply(this,arguments)}}
+
+// ---------- 🏠 Family Quest: one weekly goal for everyone on this phone or tablet ----------
+function weekKey(t){const d=new Date(t||Date.now());const day=(d.getDay()+6)%7;d.setDate(d.getDate()-day);return todayStr(d.getTime())}
+function famQ(){STORE.fam=STORE.fam||{goal:15,prize:''};const F=STORE.fam;const wk=weekKey();if(F.wk!==wk){F.last=F.wk?{wk:F.wk,n:Object.keys(F.got||{}).length,done:!!F.done}:F.last;F.wk=wk;F.got={};F.done=false}return F}
+function famCount(){return Object.keys(famQ().got||{}).length}
+function famTick(){try{if(!P||!P.young||P.guest)return;if(tmToday()<tmGoal())return;const F=famQ();const k=STORE.current+'@'+todayStr();if(F.got[k])return;F.got[k]=1;const n=famCount();save();
+  if(n>=F.goal&&!F.done){F.done=true;save();confetti(120);setTimeout(()=>modal(`<div class="center"><div style="font-size:60px">🏠🎉</div><h2>Family goal reached!</h2><p><b>${n}</b> study sessions this week — galing ng pamilya!</p>${F.prize?`<p style="font-size:18px">🎁 Your family prize: <b>${esc(F.prize)}</b></p>`:''}<button class="btn green" onclick="closeModal()">Yehey!</button></div>`),900)}
+  else setTimeout(()=>toast(`🏠 +1 for the Family Quest (${n}/${F.goal})`),1200)}catch(e){}}
+setInterval(famTick,15000);
+function famBar(){const F=famQ();const n=famCount(),pct=Math.min(100,Math.round(n/F.goal*100));
+  return `<div id="fambar" style="background:#fff;border:2px solid #eadfc8;border-radius:14px;padding:8px 10px;margin:6px 0">
+   <div style="display:flex;justify-content:space-between;align-items:center;gap:6px"><b>🏠 Family Quest</b><small class="muted">${n}/${F.goal} sessions this week</small></div>
+   <div style="height:12px;background:#f1e6cf;border-radius:8px;overflow:hidden;margin:6px 0"><i style="display:block;height:100%;width:${pct}%;background:linear-gradient(90deg,#f2b632,#2e9d5b)"></i></div>
+   <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:13px"><span>${F.done?'🎉 Goal reached!':''}${F.prize?` 🎁 <b>${esc(F.prize)}</b>`:' Every child who reaches the daily goal adds 1.'}</span><button class="btn sec sm" onclick="grownGate(famSet)">✏️ Prize</button></div></div>`}
+function famSet(){const F=famQ();modal(`<h2 style="margin:0 0 6px">🏠 Family Quest (grown-ups)</h2><p class="muted" style="margin:0 0 8px">Every child on this device who reaches the daily study goal adds 1 session. Reach the weekly goal together to win the prize. A new week starts every Monday.</p>
+  <label><b>Sessions per week</b></label><div class="row" style="gap:6px;margin:4px 0 8px">${[7,10,15,20,25].map(n=>`<button class="btn sm ${F.goal===n?'green':'sec'}" onclick="STORE.fam.goal=${n};save();famSet()">${n}</button>`).join('')}</div>
+  <label><b>Family prize</b> <small class="muted">(optional)</small></label><input id="famprize" class="txt" maxlength="60" style="width:100%" placeholder="e.g. Sunday ice cream, movie night pick" value="${esc(F.prize||'')}">
+  <button class="btn green" style="width:100%;margin-top:8px" onclick="STORE.fam.prize=document.getElementById('famprize').value.trim().slice(0,60);save();closeModal();go('young')">💾 Save</button>`)}
+
+// ---------- 🎟️ Challenge Mama/Papa: after 5 days in a row, the child quizzes a parent on what the child learned ----------
+function papaReady(){return P&&P.young&&!P.guest&&studyRun()>=5&&P.papaWk!==weekKey()}
+function papaItems(){const g=+P.yk.grade;const done=[];try{for(const k in P.yk.st){const s=P.yk.st[k];const L=s&&s.done&&LVL(k);if(L&&lvQuiz(L)&&!L.synthetic&&!L.boss)done.push(L)}}catch(e){}
+  const out=[];const seen=new Set();let t=0;
+  while(out.length<5&&t++<60){let x=null;try{if(done.length&&t<40){const L=pick(done);const q=qFromLevel(L,3+Math.floor(Math.random()*5));if(q&&q.ch&&q.ch.length>=2&&!/<svg|<canvas/i.test(q.html||'')){const k=q.ch.findIndex(c=>c.v===q.a);if(k>=0)x={q:q.html||q.say,ch:q.ch.map(c=>c.h),a:k}}}
+    if(!x)x=g>=100?mmItem(g):revItem(g,false)||mmItem(g)}catch(e){}if(x&&x.q&&!seen.has(String(x.q))){seen.add(String(x.q));out.push(x)}}return out}
+function papaStart(){const items=papaItems();if(items.length<3)return toast('Finish a few more lessons first!');const kid=P.name;
+  modal(`<div class="center"><div style="font-size:56px">🎟️</div><h2>Challenge Mama or Papa!</h2><p>${esc(kid)}, give the phone to Mama, Papa, Lolo or Lola. They answer <b>5 questions</b> from <b>your</b> lessons. Can they beat you? 😄</p>
+   <input id="papanm" class="txt" maxlength="16" placeholder="Who is playing? (e.g. Papa)" style="width:100%"><button class="btn green" style="margin-top:8px;width:100%" onclick="papaGo()">▶ Start</button></div>`);window.__papa={items,kid}}
+function papaGo(){const S=window.__papa;if(!S)return;const who=((document.getElementById('papanm')||{}).value||'').trim().slice(0,16)||'Grown-up';closeModal();S.who=who;
+  btPlay({items:S.items,title:`🎟️ ${who} vs ${S.kid}'s lessons`,onDone(res){papaDone(res)}})}
+function papaDone(res){const S=window.__papa;P.papaWk=weekKey();gain({gold:10});save();const n=S.items.length;const great=res.ok>=n-1;
+  window.__famCard={rows:[{name:S.who,line:`${res.ok}/${n} · ${btFmt(res.ms)}`}],title:`${S.kid}'s lesson challenge`};
+  screen(`<div class="kid">${ytop()}<div class="card center"><div style="font-size:60px">${great?'🏆':'😅'}</div><h2>${esc(S.who)} got ${res.ok} of ${n}!</h2>
+   <p>${great?`Wow, ${esc(S.who)} knows ${esc(S.kid)}'s lessons!`:`${esc(S.kid)}'s lessons are tough! ${esc(S.kid)} can teach the ones ${esc(S.who)} missed. 👩‍🏫`}</p><p class="muted">⏱ ${btFmt(res.ms)} · ${esc(S.kid)} earned +10 gold</p>
+   <button class="btn green" onclick="famShare()">📸 Share in the family chat</button><button class="btn sec" onclick="go('young')">🏰 Back to the map</button></div></div>`)}
+
+// ---------- ⚡ True/False Blitz (Grade 1+) ----------
+let TF=null;
+function tfStatement(g,d){d=d||0;const useRev=g>=3&&g<100&&Math.random()<.6;
+  if(useRev){const x=revItem(g,true);if(x&&String(x.q).length<=140){const tru=Math.random()<.5;const k=tru?x.a:pick(x.ch.map((_,i)=>i).filter(i=>i!==x.a));return{html:`<div style="font-size:20px">${x.q}</div><div style="margin-top:10px;font-size:24px">👉 <b>${x.ch[k]}</b></div>`,tru,fix:x.ch[x.a]}}}
+  let m=mmItem(g);for(let k=0;k<10&&/[?=_]/.test(m.q);k++)m=mmItem(g);const tru=Math.random()<.5;let shown=m.a;if(!tru){const a=+m.a;if(isFinite(a)){const d=pick([1,2,10,a>20?5:1]);shown=Math.random()<.5?a+d:Math.max(0,a-d);if(shown===a)shown=a+1}else if(d<8)return tfStatement(g,d+1);else{shown=String(m.a);}}
+  return{html:`<div style="font-size:34px;font-weight:900">${m.q} = ${shown}</div>`,tru:String(shown)===String(m.a),fix:m.a}}
+function tfStart(fromPl){const g=+P.yk.grade;if(g>=100)return toast('⚡ Blitz starts in Grade 1.');const secs=g<=3?60:45;TF={g,secs,ok:0,bad:0,t0:Date.now(),pl:!!fromPl,cur:null};tfNext();
+  clearInterval(TF.tm);TF.tm=setInterval(()=>{if(!TF)return;const left=Math.max(0,TF.secs-Math.floor((Date.now()-TF.t0)/1000));const el=document.getElementById('tftime');if(el)el.textContent='⏱ '+left+' s';if(left<=0)tfEnd()},250)}
+function tfNext(){if(!TF)return;TF.cur=tfStatement(TF.g);const left=Math.max(0,TF.secs-Math.floor((Date.now()-TF.t0)/1000));
+  screen(`<div class="kid">${ytop()}<div class="card"><div style="display:flex;justify-content:space-between;font-weight:800"><span>⚡ True or False?</span><span id="tftime">⏱ ${left} s</span><span>✅ ${TF.ok}</span></div>
+   <div class="center" style="margin:24px 0;line-height:1.4">${TF.cur.html}</div><div id="tffb" class="center" style="min-height:24px"></div>
+   <div class="row" style="gap:10px"><button class="btn green" style="flex:1;font-size:24px;padding:18px" onclick="tfAns(true)">✅ True</button><button class="btn red" style="flex:1;font-size:24px;padding:18px" onclick="tfAns(false)">❌ False</button></div></div></div>`)}
+function tfAns(v){if(!TF||!TF.cur||TF.cur.done)return;TF.cur.done=true;const ok=v===TF.cur.tru;if(ok){TF.ok++;SFX.coin&&SFX.coin();try{navigator.vibrate&&navigator.vibrate(15)}catch(e){}}else{TF.bad++;SFX.miss&&SFX.miss()}
+  const fb=document.getElementById('tffb');if(fb)fb.innerHTML=ok?'<b style="color:#2e9d5b">✔ Tama!</b>':`<b style="color:#c0392b">✘</b> The answer is <b>${TF.cur.fix}</b>`;setTimeout(()=>{if(TF)tfNext()},ok?350:1300)}
+function tfEnd(){if(!TF)return;clearInterval(TF.tm);const T=TF;TF=null;P.mg=P.mg||{};const best=P.mg.tf||0;const nb=T.ok>best;if(nb)P.mg.tf=T.ok;gain({gold:Math.min(10,Math.ceil(T.ok/3))});save();if(nb&&best)confetti(60);
+  screen(`<div class="kid">${ytop()}<div class="card center"><div style="font-size:56px">⚡</div><h2>${T.ok} correct!</h2><p>${T.bad} wrong · best: <b>${P.mg.tf}</b>${nb&&best?' — 🎉 new record!':''}</p>
+   ${T.pl?`<button class="btn green" onclick="plNext()">▶ Continue today's session</button>`:`<button class="btn green" onclick="tfStart()">🔁 Again</button><button class="btn sec" onclick="mgHome()">◀ Mini-games</button>`}</div></div>`)}
+
+// ---------- 🧩 Match-Pairs (Grade 1+) ----------
+let MP=null;
+function mpPairs(g,src){const out=[],seenA=new Set(),seenQ=new Set();let t=0;
+  const add=(q,a)=>{q=String(q).trim();a=String(a).trim();if(!q||!a||q.length>70||a.length>28||seenA.has(a.toLowerCase())||seenQ.has(q))return;seenA.add(a.toLowerCase());seenQ.add(q);out.push([q,a])};
+  if(src==='mist')for(const m of shuffle((P.mist||[]).slice())){if(out.length>=6)break;if(!/<svg|<img|<table/i.test(m.q+m.ch[0]))add(m.q,m.ch[0])}
+  while(out.length<6&&t++<120){if(g>=3&&g<100&&Math.random()<.6){const x=revItem(g,true);if(x)add(x.q,x.ch[x.a])}else{const m=mmItem(g);add(m.q,m.a)}}return out}
+function mpStart(fromPl,src){const g=+P.yk.grade;if(g>=100)return toast('🧩 Match-Pairs starts in Grade 1.');const pairs=mpPairs(g,src);if(pairs.length<4)return toast('Not enough questions yet.');
+  MP={pairs,left:pairs.map((p,i)=>i),right:shuffle(pairs.map((p,i)=>i)),sel:null,done:new Set(),t0:Date.now(),pen:0,pl:!!fromPl,src};mpDraw();clearInterval(window.__mpt);window.__mpt=setInterval(()=>{const el=document.getElementById('mptime');if(el&&MP)el.textContent='⏱ '+btFmt(Date.now()-MP.t0+MP.pen)},200)}
+function mpDraw(){const M=MP;if(!M)return;const tile=(side,i,txt)=>{const d=M.done.has(i),s=M.sel&&M.sel[0]===side&&M.sel[1]===i;
+    return `<button class="btn ${d?'green':s?'':'sec'}" ${d?'disabled':''} style="width:100%;margin:3px 0;white-space:normal;font-size:${String(txt).length>30?14:17}px;min-height:56px;${d?'opacity:.55':''}" onclick="mpTap('${side}',${i})">${txt}</button>`};
+  screen(`<div class="kid">${ytop()}<div class="card"><div style="display:flex;justify-content:space-between;font-weight:800"><span>🧩 Match the pairs${M.src==='mist'?' · 🔁 your mistakes':''}</span><span id="mptime">⏱ 0.0 s</span><span>${M.done.size}/${M.pairs.length}</span></div>
+   <p class="muted" style="margin:4px 0 8px;font-size:13px">Tap a question, then its answer. A wrong match adds 2 seconds.</p>
+   <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><div>${M.left.map(i=>tile('L',i,M.pairs[i][0])).join('')}</div><div>${M.right.map(i=>tile('R',i,M.pairs[i][1])).join('')}</div></div></div></div>`)}
+function mpTap(side,i){const M=MP;if(!M||M.done.has(i))return;if(!M.sel||M.sel[0]===side){M.sel=[side,i];return mpDraw()}
+  const a=M.sel[1];M.sel=null;if(a===i){M.done.add(i);SFX.coin&&SFX.coin();try{navigator.vibrate&&navigator.vibrate(15)}catch(e){}if(M.done.size===M.pairs.length)return mpEnd()}else{M.pen+=2000;SFX.miss&&SFX.miss();toast('❌ Not a pair (+2 s)')}mpDraw()}
+function mpEnd(){const M=MP;MP=null;clearInterval(window.__mpt);const ms=Date.now()-M.t0+M.pen;P.mg=P.mg||{};const best=P.mg.mp;const nb=!best||ms<best;if(nb)P.mg.mp=ms;gain({gold:5});save();if(nb&&best)confetti(60);
+  screen(`<div class="kid">${ytop()}<div class="card center"><div style="font-size:56px">🧩</div><h2>All matched in ${btFmt(ms)}!</h2><p>Best: <b>${btFmt(P.mg.mp)}</b>${nb&&best?' — 🎉 new record!':''}</p>
+   ${M.pl?`<button class="btn green" onclick="plNext()">▶ Continue today's session</button>`:`<button class="btn green" onclick="mpStart()">🔁 Again</button><button class="btn sec" onclick="mgHome()">◀ Mini-games</button>`}</div></div>`)}
+function mgHome(){P.mg=P.mg||{};const mist=(P.mist||[]).length;
+  screen(`<div class="kid">${ytop()}<div class="card"><div style="display:flex;gap:8px;align-items:center"><button class="btn sec sm" onclick="go('young')">◀</button><h2 style="margin:0">🎮 Mini-games</h2></div>
+   <p class="muted" style="margin:6px 0 10px">Quick brain games from your own grade. Great as a warm-up!</p>
+   <button class="btn" style="width:100%;text-align:left" onclick="tfStart()">⚡ <b>True or False Blitz</b><br><small>As many as you can in ${+P.yk.grade<=3?60:45} seconds · best: ${P.mg.tf||0}</small></button>
+   <button class="btn" style="width:100%;text-align:left;margin-top:8px" onclick="mpStart()">🧩 <b>Match-Pairs</b><br><small>6 pairs, as fast as you can · best: ${P.mg.mp?btFmt(P.mg.mp):'—'}</small></button>
+   ${mist>=4?`<button class="btn" style="width:100%;text-align:left;margin-top:8px" onclick="mpStart(false,'mist')">🔁 <b>Match your mistakes</b><br><small>${mist} questions to rescue</small></button>`:''}</div></div>`)}
+
+// ---------- ▶ Today's 20-minute session: warm-up → lesson → review → reward ----------
+let PL=null;
+function plSteps(){const g=+P.yk.grade;return g>=100?['lesson','lesson2','reward']:['blitz','lesson','match','reward']}
+const PL_NAME={blitz:'⚡ Warm-up blitz',lesson:'📘 New lesson',lesson2:'📘 One more lesson',match:'🧩 Review match',reward:'🎁 Reward'};
+function plLesson(){const g=+P.yk.grade;const G=(GRADES[g]&&GRADES[g].roads&&GRADES[g].roads.length)?GRADES[g]:GRADES[1];if(!G||!G.roads)return null;let best=null;const inBand=L=>g<100||G===GRADES[g]||bandOf(L)===g;
+  for(const r of G.roads){const ls=r.list.filter(L=>L&&!L.special&&!L.boss&&!L.final&&!L.quest&&(g>=100||lvQuiz(L)||L.words||L.pool||L.story)&&inBand(L));if(!ls.length)continue;const done=ls.filter(lvDone).length;const nxt=ls.find(L=>!lvDone(L));if(!nxt)continue;
+    const ratio=done/ls.length;if(!best||ratio<best.ratio)best={L:nxt,ratio,r}}
+  if(best)return best.L.id;const all=G.roads.flatMap(r=>r.list.filter(L=>L&&!L.special&&!L.boss&&!L.final&&inBand(L)));return all.length?pick(all).id:null}
+function plStart(){PL={i:-1,steps:plSteps(),day:todayStr(),t0:Date.now()};plNext()}
+function plNext(){if(!PL)return go('young');closeModal();PL.i++;const s=PL.steps[PL.i];if(!s)return plDone();toast(`▶ Step ${PL.i+1} of ${PL.steps.length}: ${PL_NAME[s]}`);
+  if(s==='blitz')return tfStart(true);
+  if(s==='match')return mpStart(true,(P.mist||[]).length>=4?'mist':null);
+  if(s==='lesson'||s==='lesson2'){const id=plLesson();if(!id)return plNext();PL.lid=id;return startLevel(id)}
+  if(s==='reward')return plDone()}
+function plDone(){const mins=Math.max(1,Math.round((Date.now()-(PL?PL.t0:Date.now()))/60000));PL=null;P.plDay=todayStr();gain({gold:15});save();confetti(120);try{SFX.win&&SFX.win()}catch(e){}
+  screen(`<div class="kid">${ytop()}<div class="card center"><div style="font-size:64px">🎁</div><h2>Today's session complete!</h2><p>${mins} minutes · +15 gold</p>${studyRun()>1?`<p>🔥 <b>${studyRun()} days in a row</b></p>`:''}
+   <p class="muted">Come back tomorrow for a new session. Your brain keeps learning while you rest! 🧠</p><button class="btn green" onclick="go('young')">🏰 Back to the map</button></div></div>`)}
+// after a lesson in the session: a Continue button on the lesson-end card
+{const _e=endLesson;endLesson=function(){const inPl=PL&&YL&&YL.L&&YL.L.id===PL.lid;const r=_e.apply(this,arguments);
+  try{if(inPl){const m=document.querySelector('#modal.on #mbox');if(m&&!document.getElementById('plcont'))(m.querySelector('#goalbox')||m.lastElementChild).insertAdjacentHTML('beforebegin',`<button id="plcont" class="btn green" style="width:100%;margin:8px 0;font-size:20px" onclick="plNext()">▶ Continue today's session (${PL.i+2}/${PL.steps.length})</button>`)}}catch(e){}return r}}
+// leaving to the map ends the session quietly
+{const _y=scrYoung;scrYoung=function(){if(PL&&!(YL&&YL.L&&YL.L.id===PL.lid)&&!window.__plKeep)PL=null;return _y.apply(this,arguments)}}
+
+// ---------- map: session button, mini-games, Family Quest, parent ticket ----------
+{const _y=scrYoung;scrYoung=function(){const r=_y.apply(this,arguments);try{if(!P||!P.young||P.guest||document.getElementById('plbox'))return r;
+  const at=document.getElementById('qotd')||document.getElementById('nudge')||document.querySelector('.kid .ystat');if(!at)return r;const done=P.plDay===todayStr();
+  at.insertAdjacentHTML('afterend',`<div id="plbox" style="margin:6px 0">
+   <button class="btn ${done?'sec':'green'}" style="width:100%;font-size:20px;padding:14px" onclick="plStart()">${done?'✅ Today\'s session done — play again?':'▶ Start today\'s session <small style="font-weight:700">(about 20 min)</small>'}</button>
+   ${+P.yk.grade<100?`<button class="btn sec" style="width:100%;margin-top:6px" onclick="mgHome()">🎮 Mini-games: True/False Blitz · Match-Pairs</button>`:''}
+   ${papaReady()?`<button class="btn" style="width:100%;margin-top:6px;background:linear-gradient(135deg,#ff9f43,#ee5253);color:#fff" onclick="papaStart()">🎟️ 5 days in a row! Challenge Mama or Papa</button>`:''}
+   ${famBar()}</div>`)}catch(e){}return r}}
+// the grade screen shows the Family Quest too, so the whole family sees it
+{const _g=scrGrades;scrGrades=function(){const r=_g.apply(this,arguments);try{const F=famQ();if((F.goal&&Object.keys(STORE.profiles||{}).length)&&!document.getElementById('fambar')){const fg=document.getElementById('famguest');
+  const box=`<div style="max-width:600px;margin:10px auto">${famBar()}</div>`;if(fg)fg.insertAdjacentHTML('beforebegin',box)}}catch(e){}return r}}
+
+// ================= v10.20 — 🏫 Classroom TV Mode (free, offline, no student phones) =================
+// A teacher (or a parent) connects a laptop to the TV, picks grade → subject → quarter, and plays:
+//  • 🏁 4-Row Barkada Relay — 4 teams hold up A/B/C/D cards; the teacher taps the teams that were right.
+//  • 🐉 Whole-Class Boss Raid — the class votes together; a right majority hits the boss, a miss shows "Why?" and the question comes back.
+// Built-in questions only, so it works offline. Keys: Space = reveal / next, 1–4 = teams, Y / N = class right / wrong.
+const CM_TEAMS=[['🐓','Sarimanok','#e67e22'],['🐵','Tarsier','#8e5a2b'],['🐃','Tamaraw','#2c3e50'],['🦅','Agila','#2980b9']];
+const CM_BOSS=[['🐉','Bakunawa'],['👹','Kapre'],['🗿','Bato Golem'],['🦂','Higanteng Alakdan'],['🐊','Buwaya King']];
+let CM=null;const CMS={g:null,s:'mix',q:0,n:10,sec:20};
+(function(){const st=document.createElement('style');st.textContent=`.tv{max-width:1240px;margin:8px auto;padding:16px 22px;color:#14213d;background:#fbf1d9;border-radius:24px;min-height:calc(100vh - 16px);box-sizing:border-box}.tv .tvq{font-size:clamp(26px,3.6vw,48px);font-weight:900;line-height:1.25;text-align:center;margin:10px 0 16px}
+.tv .tvch{display:grid;grid-template-columns:1fr 1fr;gap:12px}.tv .tvc{background:#fff;border:4px solid #e6d6ae;border-radius:20px;padding:14px 18px;font-size:clamp(22px,2.8vw,38px);font-weight:800;display:flex;gap:14px;align-items:center}
+.tv .tvc b{flex:none;width:1.6em;height:1.6em;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff}.tv .tvc.ok{border-color:#2e9d5b;background:#d9f5e3}.tv .tvc.dim{opacity:.35}
+.tv .tvbar{height:14px;background:#f1e6cf;border-radius:8px;overflow:hidden;margin:6px 0}.tv .tvbar i{display:block;height:100%;background:linear-gradient(90deg,#2e9d5b,#f2b632,#e74c3c);transition:width .25s linear}
+.tv .teams{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:12px}.tv .team{border-radius:18px;padding:10px;color:#fff;text-align:center;font-weight:900;cursor:pointer;border:5px solid transparent}.tv .team.sel{border-color:#ffd54a;box-shadow:0 0 0 4px #fff inset}
+.tv .team .sc{font-size:clamp(26px,3vw,44px)}.tv .boss{font-size:clamp(90px,12vw,170px);text-align:center;line-height:1;transition:transform .1s}.tv .shake{animation:tvsh .45s}@keyframes tvsh{0%,100%{transform:translateX(0)}20%{transform:translateX(-18px) rotate(-4deg)}40%{transform:translateX(16px) rotate(3deg)}60%{transform:translateX(-12px)}80%{transform:translateX(8px)}}
+.tv .hp{height:26px;background:#3b1f1f;border-radius:14px;overflow:hidden;border:3px solid #fff}.tv .hp i{display:block;height:100%;background:linear-gradient(90deg,#e74c3c,#ff8a65);transition:width .5s}
+.tv .why{background:#fff8e1;border-radius:16px;padding:12px 16px;font-size:clamp(18px,2vw,28px);margin-top:10px}`;document.head.appendChild(st)})();
+const CM_COL=['#e74c3c','#2980b9','#f39c12','#27ae60'];
+
+// ---------- setup ----------
+function cmGrades(){return (ED.grades||[1,2,3,4,5,6]).filter(g=>g>=1&&g<100)}
+async function cmHome(){CM=null;try{document.removeEventListener('keydown',cmKey)}catch(e){}const gs=cmGrades();if(CMS.g==null||!gs.includes(CMS.g))CMS.g=gs.includes(4)?4:gs[0];
+  try{await loadGrade(CMS.g)}catch(e){}try{rvMergeOnce&&rvMergeOnce()}catch(e){}const R=REV[CMS.g]||{};const subs=Object.keys(R).filter(s=>R[s]&&R[s].qs&&R[s].qs.some(Q=>(Q.gen&&Q.gen.length)||Q.items.length));
+  if(CMS.s!=='mix'&&!subs.includes(CMS.s))CMS.s='mix';const S=CMS.s==='mix'?null:R[CMS.s];if(S&&!S.qs.some(Q=>Q.q===CMS.q))CMS.q=0;
+  const pill=(on,txt,js)=>`<button class="btn sm ${on?'green':'sec'}" style="margin:3px" onclick="${js}">${txt}</button>`;
+  screen(`<div class="kid"><div class="card" style="max-width:820px;margin:10px auto"><div style="display:flex;gap:8px;align-items:center"><button class="btn sec sm" onclick="scrGrades()">◀</button><h2 style="margin:0;flex:1">🏫 Classroom TV Mode</h2></div>
+   <p class="muted" style="margin:6px 0 10px">Connect this laptop or tablet to the classroom TV. No student phones and no internet needed — TUDLO's built-in questions with explanations. Free for teachers and parents.</p>
+   <b>1. Grade</b><div>${gs.map(g=>pill(CMS.g===g,esc(GRADE_NAMES[g]||'Grade '+g),`CMS.g=${g};cmHome()`)).join('')}</div>
+   <b>2. Subject</b><div>${pill(CMS.s==='mix','🎲 Mixed',"CMS.s='mix';cmHome()")}${subs.map(s=>pill(CMS.s===s,`${R[s].e||''} ${esc(R[s].name.replace(/ \d+$/,''))}`,`CMS.s='${s}';cmHome()`)).join('')}</div>
+   ${S?`<b>3. Quarter / topic</b><div>${pill(CMS.q===0,'All','CMS.q=0;cmHome()')}${S.qs.filter(Q=>(Q.gen&&Q.gen.length)||Q.items.length).map(Q=>pill(CMS.q===Q.q,`Q${Q.q}`,`CMS.q=${Q.q};cmHome()`)).join('')}</div>${CMS.q?`<p class="muted" style="margin:2px 0 6px">${esc((S.qs.find(Q=>Q.q===CMS.q)||{}).t||'')}</p>`:''}`:''}
+   <b>Questions</b><div>${[10,15,20].map(n=>pill(CMS.n===n,n,`CMS.n=${n};cmHome()`)).join('')} <b style="margin-left:10px">Timer</b> ${[15,20,30].map(s=>pill(CMS.sec===s,s+' s',`CMS.sec=${s};cmHome()`)).join('')}</div>
+   <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px">
+    <button class="btn" style="padding:16px;text-align:left" onclick="cmStart('relay')">🏁 <b>4-Row Barkada Relay</b><br><small>4 teams (rows) hold up A/B/C/D cards. You tap the teams that got it right.</small></button>
+    <button class="btn red" style="padding:16px;text-align:left" onclick="cmStart('boss')">🐉 <b>Whole-Class Boss Raid</b><br><small>The whole class votes together against a boss. Everyone wins or loses together.</small></button></div>
+   <p class="muted" style="font-size:13px;margin-top:10px">⌨️ Keyboard: <b>Space</b> = reveal / next · <b>1–4</b> = teams · <b>Y</b> / <b>N</b> = class right / wrong · <b>F</b> = full screen</p></div></div>`)}
+function cmItems(){const g=CMS.g,R=REV[g]||{};const out=[],seen=new Set();let t=0;
+  const pool=CMS.s==='mix'?null:(CMS.q?R[CMS.s].qs.filter(Q=>Q.q===CMS.q):R[CMS.s].qs.filter(Q=>(Q.gen&&Q.gen.length)||Q.items.length));
+  while(out.length<CMS.n&&t++<CMS.n*20){let x=null;if(pool){const Q=pick(pool);const it=rvItemsFrom(Q,1)[0];if(it)x={q:it.q,ch:it.choices,a:it.a,why:it.why}}else x=revItem(g,false);
+    if(x&&x.ch&&x.ch.length>=2&&x.ch.length<=4&&!seen.has(String(x.q))){seen.add(String(x.q));out.push(x)}}return out}
+function cmStart(mode){const items=cmItems();if(items.length<3)return toast('Not enough questions for this choice. Try Mixed or another quarter.');
+  const boss=pick(CM_BOSS);CM={mode,items,i:0,stage:'ask',t0:0,teams:[0,0,0,0],run:[0,0,0,0],sel:new Set(),miss:{},hp:items.length*100,hp0:items.length*100,hearts:3,combo:0,boss,back:new Set()};
+  document.removeEventListener('keydown',cmKey);document.addEventListener('keydown',cmKey);cmAsk()}
+function cmFull(){try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}catch(e){}}
+function cmKey(e){if(!CM||/INPUT|TEXTAREA|SELECT/.test((e.target||{}).tagName||''))return;const k=e.key.toLowerCase();
+  if(k===' '||k==='enter'){e.preventDefault();if(CM.stage==='done'||CM.stage==='end')return;CM.stage==='ask'?cmReveal():cmNext()}else if(k==='f')cmFull();
+  else if(CM.mode==='relay'&&CM.stage==='reveal'&&/^[1-4]$/.test(k))cmToggle(+k-1);else if(CM.mode==='boss'&&CM.stage==='reveal'&&!CM.judged&&(k==='y'||k==='n'))cmJudge(k==='y')}
+
+// ---------- the question screen (shared) ----------
+function cmTop(){const it=CM.items[CM.i];const last=CM.mode==='relay'&&CM.i===CM.items.length-1;
+  return `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:900;font-size:20px"><button class="btn sec sm" onclick="cmQuit()">✕</button><span>${CM.mode==='relay'?'🏁 Barkada Relay':'🐉 Boss Raid'} · Question ${CM.i+1} of ${CM.items.length}${last?' · <span style="color:#e74c3c">🔥 FINAL ROUND ×2</span>':''}</span><button class="btn sec sm" onclick="cmFull()">⛶</button></div>`}
+function cmChoices(it,rev){return `<div class="tvch">${it.ch.map((c,k)=>`<div class="tvc ${rev?(k===it.a?'ok':'dim'):''}"><b style="background:${CM_COL[k]}">${'ABCD'[k]}</b><span>${c}</span></div>`).join('')}</div>`}
+function cmAsk(){const it=CM.items[CM.i];CM.stage='ask';CM.judged=false;CM.sel=new Set();CM.t0=Date.now();
+  screen(`<div class="tv">${cmTop()}${CM.mode==='boss'?cmBossHtml():''}<div class="tvbar"><i id="cmbar" style="width:100%"></i></div><div class="tvq">${it.q}</div>${cmChoices(it,false)}
+   <div class="center" style="margin-top:14px"><button class="btn green" style="font-size:24px;padding:12px 30px" onclick="cmReveal()">👀 Reveal the answer</button></div>${CM.mode==='relay'?cmTeamsHtml(false):''}</div>`);
+  clearInterval(CM.tm);let warned=false;CM.tm=setInterval(()=>{if(!CM||CM.stage!=='ask')return clearInterval(CM&&CM.tm);const left=CMS.sec*1000-(Date.now()-CM.t0);const b=document.getElementById('cmbar');if(b)b.style.width=Math.max(0,left/(CMS.sec*10))+'%';
+    if(left<=3000&&!warned){warned=true;try{SFX.tick?SFX.tick():SFX.click()}catch(e){}}if(left<=0){clearInterval(CM.tm);try{SFX.horn?SFX.horn():SFX2.horn()}catch(e){}cmReveal()}},200)}
+function cmReveal(){if(!CM||CM.stage!=='ask')return;clearInterval(CM.tm);CM.stage='reveal';const it=CM.items[CM.i];
+  screen(`<div class="tv">${cmTop()}${CM.mode==='boss'?cmBossHtml():''}<div class="tvq">${it.q}</div>${cmChoices(it,true)}${it.why?`<div class="why">✅ <b>Why?</b> ${it.why}</div>`:''}
+   ${CM.mode==='relay'?`<p class="center" style="font-size:20px;font-weight:800;margin:12px 0 0">Tap every team that showed <b>${'ABCD'[it.a]}</b>, then Award.</p>${cmTeamsHtml(true)}<div class="center" style="margin-top:10px"><button class="btn green" style="font-size:22px;padding:10px 28px" onclick="cmAward()">🏆 Award points</button></div>`
+   :`<div class="row" style="gap:12px;justify-content:center;margin-top:14px"><button class="btn green" style="font-size:24px;padding:14px 24px" onclick="cmJudge(true)">✅ Most of the class got it (Y)</button><button class="btn red" style="font-size:24px;padding:14px 24px" onclick="cmJudge(false)">❌ Most missed it (N)</button></div>`}</div>`)}
+
+// ---------- 🏁 relay ----------
+function cmTeamsHtml(pickable){const best=Math.max(...CM.teams);return `<div class="teams">${CM_TEAMS.map((t,k)=>`<div class="team ${CM.sel.has(k)?'sel':''}" style="background:${t[2]}" ${pickable?`onclick="cmToggle(${k})"`:''}>
+   <div style="font-size:40px">${t[0]}${best>0&&CM.teams[k]===best?'👑':''}</div><div>${k+1}. ${t[1]}</div><div class="sc">${CM.teams[k]}</div>${CM.run[k]>=2?`<div>🔥 ${CM.run[k]} in a row</div>`:''}${pickable?`<div style="font-size:14px">${CM.sel.has(k)?'✅ right':'tap if right'}</div>`:''}</div>`).join('')}</div>`}
+function cmToggle(k){if(!CM||CM.stage!=='reveal')return;CM.sel.has(k)?CM.sel.delete(k):CM.sel.add(k);const it=CM.items[CM.i];const box=document.querySelector('.tv .teams');if(box)box.outerHTML=cmTeamsHtml(true)}
+function cmAward(){if(!CM||CM.stage!=='reveal')return;const x=CM.i===CM.items.length-1?2:1;let any=false;
+  for(let k=0;k<4;k++){if(CM.sel.has(k)){CM.run[k]++;CM.teams[k]+=(100+(CM.run[k]>=3?50:0))*x;any=true}else CM.run[k]=0}
+  const wrong=4-CM.sel.size;if(wrong)CM.miss[CM.i]=wrong;CM.stage='done';try{any?(SFX.win?SFX.win():SFX.coin()):SFX.miss()}catch(e){}if(CM.sel.size===4)confetti(80);cmNext()}
+
+// ---------- 🐉 boss raid ----------
+function cmBossHtml(){const pct=Math.max(0,CM.hp/CM.hp0*100);return `<div id="cmbw" style="display:flex;align-items:center;gap:16px;margin:6px 0"><div class="boss" id="cmboss">${CM.boss[0]}</div><div style="flex:1">
+   <div style="display:flex;justify-content:space-between;font-weight:900;font-size:22px"><span>${CM.boss[1]}</span><span>${Math.max(0,CM.hp)} HP</span></div><div class="hp"><i style="width:${pct}%"></i></div>
+   <div style="font-size:26px;margin-top:6px">Class: ${'❤️'.repeat(CM.hearts)}${'🖤'.repeat(3-CM.hearts)} ${CM.combo>=2?`<b style="color:#e67e22">⚡ Combo ×${CM.combo}</b>`:''}</div></div></div>`}
+function cmJudge(ok){if(!CM||CM.stage!=='reveal'||CM.judged)return;CM.judged=true;const it=CM.items[CM.i];
+  if(ok){CM.combo++;const dmg=CM.combo>=3?150:CM.combo===2?120:100;CM.hp-=dmg;try{SFX.hit?SFX.hit():SFX.coin()}catch(e){}toast(`💥 ${dmg} damage!`)}
+  else{CM.combo=0;CM.hearts--;CM.miss[CM.i]=(CM.miss[CM.i]||0)+1;try{SFX.miss()}catch(e){}if(!it.rematch&&!CM.back.has(CM.i)){CM.back.add(CM.i);CM.items.push(Object.assign({},it,{rematch:true}))}toast(`${CM.boss[0]} The boss strikes back! This question will return.`)}
+  CM.stage='done';setTimeout(()=>{if(!CM)return;if(CM.hp<=0||CM.hearts<=0||CM.i>=CM.items.length-1)cmEnd();else cmNext()},ok?1100:1600);try{const w=document.getElementById('cmbw');if(w)w.outerHTML=cmBossHtml();const b=document.getElementById('cmboss');if(b){b.classList.add(ok?'shake':'');if(!ok)b.style.transform='scale(1.25)'}}catch(e){}}
+function cmNext(){if(!CM)return;if(CM.stage==='reveal'&&CM.mode==='relay')return cmAward();if(CM.stage==='reveal'&&CM.mode==='boss')return;CM.i++;if(CM.i>=CM.items.length)return cmEnd();cmAsk()}
+
+// ---------- end: celebrate everyone + the most-missed questions to re-teach ----------
+function cmEnd(){if(!CM)return;clearInterval(CM.tm);const C=CM;CM.stage='end';const missed=Object.entries(C.miss).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([i])=>C.items[+i]).filter(Boolean);
+  let head;if(C.mode==='relay'){const order=[0,1,2,3].sort((a,b)=>C.teams[b]-C.teams[a]);head=`<h2 style="font-size:44px;margin:6px 0">🏆 ${CM_TEAMS[order[0]][0]} ${CM_TEAMS[order[0]][1]} wins!</h2>
+    <div class="teams">${order.map((k,r)=>`<div class="team" style="background:${CM_TEAMS[k][2]}"><div style="font-size:40px">${['🥇','🥈','🥉','🎖️'][r]} ${CM_TEAMS[k][0]}</div><div>${CM_TEAMS[k][1]}</div><div class="sc">${C.teams[k]}</div></div>`).join('')}</div>
+    <p class="center" style="font-size:22px;font-weight:800">Every row helped. Palakpakan para sa lahat! 👏</p>`}
+  else{const win=C.hp<=0;head=`<div class="boss">${win?'💥':C.boss[0]}</div><h2 class="center" style="font-size:44px;margin:6px 0">${win?`The class defeated ${C.boss[1]}! 🎉`:`${C.boss[1]} escaped… rematch?`}</h2><p class="center" style="font-size:22px">${win?'Teamwork wins! Galing ng klase!':'So close! Practice the questions below and try again.'}</p>`}
+  if((C.mode==='relay')||C.hp<=0){try{confetti(150);SFX.win&&SFX.win()}catch(e){}}
+  screen(`<div class="tv">${head}${missed.length?`<div class="why"><b>🎯 Re-teach before the bell — most missed:</b><ol style="margin:6px 0 0">${missed.map(it=>`<li style="margin:6px 0">${it.q}<br><b style="color:#2e9d5b">✔ ${it.ch[it.a]}</b>${it.why?` — ${it.why}`:''}</li>`).join('')}</ol></div>`:'<p class="center" style="font-size:22px">🌟 No question was missed by many — excellent!</p>'}
+   <div class="row" style="gap:10px;justify-content:center;margin-top:14px"><button class="btn green" style="font-size:22px" onclick="cmStart('${C.mode}')">🔁 Play again</button><button class="btn sec" style="font-size:22px" onclick="cmHome()">⚙️ Change topic</button></div>
+   <p class="center muted" style="margin-top:12px">🏠 Tell the class: “Practice tonight in TUDLO — tudlo.madyaw.com”</p></div>`)}
+function cmQuit(){if(!confirm('Stop this game?'))return;clearInterval(CM&&CM.tm);cmHome()}
+
+// ---------- entry: on the grade screen (no player needed) ----------
+{const _g=scrGrades;scrGrades=function(){const r=_g.apply(this,arguments);try{CM=null;if(!document.getElementById('cmentry')){const fg=document.getElementById('famguest');
+  const html=`<div id="cmentry" style="max-width:600px;margin:10px auto"><button class="btn" style="width:100%;padding:14px;font-size:18px;background:linear-gradient(135deg,#14213d,#2c4a7a);color:#fbf1d9" onclick="cmHome()">🏫 Classroom TV Mode <small style="display:block;font-weight:600;color:#f2b632">Teachers & parents · Barkada Relay · Boss Raid · free, offline</small></button></div>`;
+  if(fg)fg.insertAdjacentHTML('afterend',html)}}catch(e){}return r}}
+
+// ================= v10.21 — 🥷 6 new Ninja mental-math tricks + 🧠 Brain Lab (technique first, then practice) =================
+// New Mental Math Dojo tricks (they join the Dojo, sprints, battles and My Grade automatically).
+MMS.push(
+ {id:'a9l10',g:3,e:'9️⃣',n:'All from 9, last from 10',how:'1 000 − 467: take every digit from <b>9</b>, the last one from <b>10</b> → 9−4=5, 9−6=3, 10−7=3 → <b>533</b>. No borrowing!',
+  gen(){const base=pick([100,1000,1000,10000]);let x;do{x=MMr(Math.ceil(base/10)+1,base-1)}while(x%10===0);const ds=String(x).padStart(String(base).length-1,'0').split('').map(Number);
+   return{q:`${base} − ${x}`,a:base-x,hint:ds.map((d,i)=>i===ds.length-1?`10−${d}=${10-d}`:`9−${d}=${9-d}`).join(', ')}}},
+ {id:'hd',g:4,e:'🔁',n:'Halve and double',how:'16 × 35: halve the even number, double the 5-number → <b>8 × 70 = 560</b>. Keep going until it is easy: 24 × 25 → 12 × 50 → 6 × 100.',
+  gen(){const f=pick([5,15,25,35,45,50]);const e=2*MMr(3,24);return{q:`${e} × ${f}`,a:e*f,hint:`${e/2} × ${f*2} = ${e*f}`}}},
+ {id:'pflip',g:5,e:'🔄',n:'Flip the percent',how:'x% of y = y% of x. 16% of 25 → flip → 25% of 16 = ¼ of 16 = <b>4</b>.',
+  gen(){const P_=[[16,25],[8,50],[28,50],[12,25],[44,25],[36,50],[18,50],[24,25],[15,20],[35,20],[32,25],[6,50],[48,25],[45,20],[14,50],[64,25]];const [p,y]=pick(P_);
+   return{q:`${p}% of ${y}`,a:p*y/100,hint:`Flip it: ${y}% of ${p} = ${p*y/100}`}}},
+ {id:'eqd',g:6,e:'⚖️',n:'Equidistant multiply',how:'27 × 33: both are 3 away from 30 → <b>30² − 3² = 900 − 9 = 891</b>.',
+  gen(){const m=MMr(2,9)*10,d=MMr(1,5);return{q:`${m-d} × ${m+d}`,a:m*m-d*d,hint:`${m}² − ${d}² = ${m*m} − ${d*d}`}}},
+ {id:'nsq',g:6,e:'🪜',n:'Neighbour squares',how:'Know 30² = 900? Then <b>31² = 900 + 30 + 31 = 961</b> and 29² = 900 − 30 − 29 = 841.',
+  gen(){const k=MMr(2,9)*10,up=Math.random()<.5;const n=up?k+1:k-1;return{q:`${n}²`,a:n*n,hint:up?`${k*k} + ${k} + ${n}`:`${k*k} − ${k} − ${n}`}}},
+ {id:'b100',g:6,e:'💯',n:'Near 100 cross',how:'97 × 96: how far from 100? 3 and 4. Left part: <b>97 − 4 = 93</b>. Right part: <b>3 × 4 = 12</b> → <b>9 312</b>.',
+  gen(){const d1=MMr(1,9),d2=MMr(1,9);const a=100-d1,b=100-d2;return{q:`${a} × ${b}`,a:a*b,hint:`${a} − ${d2} = ${a-d2}; ${d1} × ${d2} = ${String(d1*d2).padStart(2,'0')} → ${a*b}`}}});
+MMS.sort((x,y)=>x.g-y.g);
+
+// ================= 🧠 BRAIN LAB =================
+const BL_TECH={
+ memory:['🧩 Memory Grid','Hold a picture in your mind',['Look at <b>where</b> the numbers are, not just the numbers.','Make a path: 1 → 2 → 3 like dots on a map.','Say the path in your head once before the tiles hide.'],'Like building a muscle: start small, add one more each time.'],
+ back:['🔙 Backward Digits','Juggle numbers in your head',['<b>Group</b> the digits: 5 8 2 7 → "58" and "27".','Flip each group, then swap them: 72 85 → <b>7 2 8 5</b>.','Keep your eyes closed for a second if it helps.'],'Grouping is what memory champions do.'],
+ pattern:['🚂 Pattern Train','Find the part that repeats',['Point at each picture and say it out loud.','Find where the <b>first part starts again</b> — that is the repeating unit.','The next picture is the next one in that unit.'],'🔴🔵🔵 🔴🔵🔵 🔴🔵 → next is 🔵'],
+ zipper:['🔢 Number Zipper','Crack any number series',['<b>Up–down–up–down?</b> It may be two series zipped together: split odd and even places.','Write the <b>gaps</b> between numbers. Not the same? Find the <b>gaps of the gaps</b>.','Growing fast? Test <b>× 2 + 1</b>, × 3 − 1, or squares (1, 4, 9, 16…) plus a number.'],'3, 20, 6, 17, 9, 14 → 3, 6, 9 and 20, 17, 14 → next is 12'],
+ cube:['🎲 Cube Nets','Fold without folding',['Two faces with <b>exactly one square between them in a straight line</b> are opposite.','Opposite faces <b>never touch</b> and are never seen together.','Find the opposite pairs first, then wrong answers drop out fast.'],'No need to fold it in your head!'],
+ analogy:['🌉 Analogies','Build a tight bridge sentence',['Make one exact sentence for the first pair: "A <b>bird</b> lives in a <b>nest</b>."','Use the same sentence with the third word: "A <b>bee</b> lives in a … <b>hive</b>."','Two answers fit? Make the sentence <b>tighter</b> (part of, opposite of, used for, grows into).'],'ARCHITECT : BLUEPRINT :: COMPOSER : SCORE'],
+ logic:['⭕ Circle Logic','Don\'t be fooled by tricks',['Draw each "All A are B" as circle A <b>inside</b> circle B.','Try to draw a picture where the rules are true but the conclusion is <b>false</b>.','If you can, the answer is <b>"Can\'t be sure."</b> Only rules count — not what you know about the words.'],'This protects you from fake news and trick choices!'],
+ figure:['🔷 Figure Puzzles','Check one thing at a time (P-R-S-C-X)',['<b>P</b>osition: does a dot or shape move one step each time?','<b>R</b>otation: does an arrow turn or flip? <b>S</b>ize / Shading: does it grow, or go white → gray → black?','<b>C</b>ount: do the lines or dots go 2 → 3 → 4? <b>X</b>: overlap two boxes — same lines stay or cancel out.'],'Never look at the whole box at once — one feature at a time.']};
+function blBand(){const g=+P.yk.grade;return g>=100?0:g<=2?1:g<=6?2:3}
+function blGames(){const g=+P.yk.grade,b=blBand();const L=[];
+  L.push(['memory',true]);if(b<=1)L.push(['pattern',true]);if(b>=1)L.push(['zipper',false]);if(g>=3&&g<100)L.push(['back',false]);
+  if(g>=4&&g<100)L.push(['cube',false],['analogy',false]);if(g>=5&&g<100)L.push(['logic',false]);if(g>=1&&g<100&&REV[g]&&REV[g].brain)L.push(['figure',false]);return L}
+function blHome(){P.bl=P.bl||{};
+  screen(`<div class="kid">${ytop()}<div class="card"><div style="display:flex;gap:8px;align-items:center"><button class="btn sec sm" onclick="go('young')">◀</button><h2 style="margin:0">🧠 Brain Lab</h2></div>
+   <p class="muted" style="margin:6px 0 10px">Top test-takers don't just think faster — they use <b>secret techniques</b>. Learn the technique first, then practise it. Great for entrance exams (Pisay, Science High) and everyday thinking.</p>
+   ${blGames().map(([k,free])=>{const T=BL_TECH[k];const best=P.bl[k];return `<button class="btn ${free||hasAccess()?'':'sec'}" style="width:100%;text-align:left;margin:4px 0" onclick="blOpen('${k}')">${T[0]} <small style="font-weight:700">— ${T[1]}</small>${best!=null?`<br><small>🏅 Best: ${k==='memory'||k==='back'?best+' items':best+'/8'}</small>`:''}${free||hasAccess()?'':' 🔒'}</button>`}).join('')}
+   <button class="btn sec" style="width:100%;text-align:left;margin-top:8px" onclick="mmHome()">🥷 Ninja mental-math tricks → Mental Math Dojo</button></div></div>`)}
+function blOpen(k){const free=(blGames().find(x=>x[0]===k)||[])[1];if(!free&&!hasAccess())return payWall('The full Brain Lab is part of the subscription (free during the 7-day trial). Memory Grid is always free.');blTeach(k)}
+function blTeach(k){const T=BL_TECH[k];modal(`<div style="text-align:left"><div style="font-size:13px;font-weight:800;color:#c98a12">🥷 SECRET TECHNIQUE</div><h2 style="margin:2px 0 6px">${T[0]}</h2><p style="margin:0 0 8px"><b>${T[1]}</b></p>
+  <ol style="margin:0 0 8px;padding-left:20px">${T[2].map(s=>`<li style="margin:4px 0">${s}</li>`).join('')}</ol><div class="lesson" style="font-size:15px">💡 ${T[3]}</div>
+  <button class="btn green" style="width:100%;margin-top:10px" onclick="closeModal();blStart('${k}')">▶ I'm ready — let's practise!</button></div>`);try{say(T[1],.95,null,'en')}catch(e){}}
+function blStart(k){if(k==='memory')return mgStart();if(k==='back')return bdStart();if(k==='figure'){const S=REV[+P.yk.grade].brain;const Q=S.qs[0];return revPractice(+P.yk.grade,'brain',Q.q)}return bqStart(k)}
+
+// ---------- 🧩 Memory Grid (chimp test) ----------
+let MG=null;
+function mgStart(){const b=blBand();MG={n:b===0?2:b===1?3:4,best:0,round:0,rounds:10,show:b===0?2600:b===1?2000:1500};mgRound()}
+function mgRound(){const M=MG;if(!M)return;if(M.round>=M.rounds)return mgEnd();M.round++;const size=M.n>=7?5:4;const cells=shuffle([...Array(size*size).keys()]).slice(0,M.n);M.cells=cells;M.size=size;M.next=1;M.hidden=false;
+  screen(`<div class="kid">${ytop()}<div class="card center"><div style="display:flex;justify-content:space-between;font-weight:800"><span>🧩 Memory Grid</span><span>Round ${M.round}/${M.rounds}</span><span>🔢 ${M.n} numbers</span></div>
+   <p id="mgmsg" style="font-weight:800;margin:6px 0">👀 Remember where each number is!</p>
+   <div id="mggrid" style="display:grid;grid-template-columns:repeat(${size},1fr);gap:6px;max-width:${size*78}px;margin:0 auto">${[...Array(size*size).keys()].map(i=>{const k=cells.indexOf(i);
+     return `<button class="btn ${k>=0?'':'sec'}" style="aspect-ratio:1;font-size:30px;padding:0;${k>=0?'':'opacity:.35'}" onclick="mgTap(${i})" id="mg${i}">${k>=0?k+1:''}</button>`}).join('')}</div></div></div>`);
+  clearTimeout(M.tm);M.tm=setTimeout(()=>{if(MG!==M)return;M.hidden=true;M.cells.forEach(i=>{const b=document.getElementById('mg'+i);if(b){b.textContent='';b.style.background='#14213d'}});const m=document.getElementById('mgmsg');if(m)m.textContent='👆 Tap them in order: 1, 2, 3…'},M.show)}
+function mgTap(i){const M=MG;if(!M||!M.hidden)return;const k=M.cells.indexOf(i);const b=document.getElementById('mg'+i);
+  if(k===M.next-1){M.next++;if(b){b.textContent=k+1;b.style.background='#2e9d5b'}SFX.coin&&SFX.coin();try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}
+    if(M.next>M.n){M.best=Math.max(M.best,M.n);M.n=Math.min(M.n+1,12);M.hidden=false;setTimeout(()=>{if(MG===M)mgRound()},600)}}
+  else{SFX.miss&&SFX.miss();M.hidden=false;M.cells.forEach((c,j)=>{const x=document.getElementById('mg'+c);if(x){x.textContent=j+1;x.style.background=j<M.next-1?'#2e9d5b':'#e74c3c'}});
+    const m=document.getElementById('mgmsg');if(m)m.textContent='Almost! Here is where they were.';M.n=Math.max(blBand()===0?2:3,M.n-1);setTimeout(()=>{if(MG===M)mgRound()},1500)}}
+function mgEnd(){const M=MG;MG=null;P.bl=P.bl||{};const nb=M.best>(P.bl.memory||0);if(nb)P.bl.memory=M.best;gain({gold:5});save();if(nb&&M.best>3)confetti(60);
+  screen(`<div class="kid">${ytop()}<div class="card center"><div style="font-size:56px">🧩</div><h2>You remembered ${M.best} numbers!</h2><p>Best: <b>${P.bl.memory}</b>${nb?' — 🎉 new record!':''}</p><p class="muted">Most grown-ups remember about 5–7. Practise a little every day!</p>
+   <button class="btn green" onclick="mgStart()">🔁 Again</button><button class="btn sec" onclick="blHome()">◀ Brain Lab</button></div></div>`)}
+
+// ---------- 🔙 Backward Digits ----------
+let BD=null;
+function bdStart(){BD={len:3,best:0,round:0,rounds:8};bdRound()}
+function bdRound(){const B=BD;if(!B)return;if(B.round>=B.rounds)return bdEnd();B.round++;B.ds=[...Array(B.len)].map(()=>MMr(1,9));B.typed='';let i=0;
+  screen(`<div class="kid">${ytop()}<div class="card center"><div style="display:flex;justify-content:space-between;font-weight:800"><span>🔙 Backward Digits</span><span>Round ${B.round}/${B.rounds}</span><span>${B.len} digits</span></div>
+   <div id="bdshow" style="font-size:90px;font-weight:900;min-height:120px;margin:16px 0">👀</div><div id="bdin"></div></div></div>`);
+  const tick=()=>{if(BD!==B)return;const el=document.getElementById('bdshow');if(i<B.ds.length){if(el)el.textContent=B.ds[i];i++;setTimeout(()=>{if(el)el.textContent='';setTimeout(tick,250)},750)}else bdAsk()};setTimeout(tick,700)}
+function bdAsk(){const B=BD;const el=document.getElementById('bdshow');if(el)el.innerHTML='<span style="font-size:24px">Type them <b>backward</b> ⬅️</span>';
+  const pad=document.getElementById('bdin');if(pad)pad.innerHTML=`<div id="bdtyped" style="font-size:44px;font-weight:900;letter-spacing:10px;min-height:56px">&nbsp;</div><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:280px;margin:8px auto">${[1,2,3,4,5,6,7,8,9].map(d=>`<button class="btn sec" style="font-size:26px" onclick="bdKey(${d})">${d}</button>`).join('')}<button class="btn sec" onclick="bdKey(-1)">⌫</button><span></span><button class="btn green" onclick="bdCheck()">OK</button></div>`}
+function bdKey(d){const B=BD;if(!B)return;B.typed=d<0?B.typed.slice(0,-1):(B.typed+d).slice(0,12);const t=document.getElementById('bdtyped');if(t)t.textContent=B.typed||' '}
+function bdCheck(){const B=BD;if(!B)return;const want=B.ds.slice().reverse().join('');const ok=B.typed===want;
+  if(ok){B.best=Math.max(B.best,B.len);B.len=Math.min(B.len+1,10);SFX.coin&&SFX.coin();toast('✔ Tama!')}else{SFX.miss&&SFX.miss();toast('The answer was '+want.split('').join(' '));B.len=Math.max(2,B.len-1)}setTimeout(()=>{if(BD===B)bdRound()},ok?500:1400)}
+function bdEnd(){const B=BD;BD=null;P.bl=P.bl||{};const nb=B.best>(P.bl.back||0);if(nb)P.bl.back=B.best;gain({gold:5});save();if(nb&&B.best>3)confetti(60);
+  screen(`<div class="kid">${ytop()}<div class="card center"><div style="font-size:56px">🔙</div><h2>${B.best} digits backward!</h2><p>Best: <b>${P.bl.back}</b>${nb?' — 🎉 new record!':''}</p><p class="muted">Most adults reach about 4–5. Grouping helps you go further!</p>
+   <button class="btn green" onclick="bdStart()">🔁 Again</button><button class="btn sec" onclick="blHome()">◀ Brain Lab</button></div></div>`)}
+
+// ---------- multiple-choice games: pattern, zipper, cube, analogy, logic ----------
+let BQ=null;
+function bqChoices(right,wrongs){const w=[...new Set(wrongs.map(String))].filter(x=>x!==String(right)).slice(0,3);const ch=shuffle([String(right),...w]);return{ch,a:ch.indexOf(String(right))}}
+// 🚂 pattern train (K–Grade 2)
+const BL_EMO=[['🔴','🔵','🟡','🟢'],['🐶','🐱','🐰','🐸'],['🍎','🍌','🍇','🍊'],['⭐','🌙','☀️','☁️'],['🚗','🚌','🚲','✈️']];
+function bqPattern(){const set=shuffle(pick(BL_EMO).slice());const unit=pick([[0,1],[0,0,1],[0,1,1],[0,1,2],[0,0,1,1],[0,1,2,1]]).map(i=>set[i]);const len=unit.length*2+MMr(1,unit.length);
+  const seq=[...Array(len+1)].map((_,i)=>unit[i%unit.length]);const ans=seq[len];const c=bqChoices(ans,shuffle(set.filter(x=>x!==ans)).slice(0,2));
+  return{q:`<div style="font-size:40px;letter-spacing:4px">${seq.slice(0,len).join('')}❓</div><div style="margin-top:6px">What comes next?</div>`,ch:c.ch,a:c.a,why:`The repeating part is ${unit.join('')} — so next is ${ans}.`,say:'What comes next?'}}
+// 🔢 number zipper
+function bqZipper(){const g=+P.yk.grade,b=blBand();const types=['add'];if(b>=2)types.push('zip','d2');if(g>=4&&g<100)types.push('mul');if(g>=5&&g<100)types.push('sq');const t=pick(types);let seq,ans,why;
+  if(t==='add'){const a=MMr(1,20),d=pick(b<=1?[1,2,5,10]:[3,4,6,7,8,9,11,12]),s=Math.random()<.25&&a>d*6?-d:d;seq=[...Array(6)].map((_,i)=>a+s*i);ans=seq.pop();why=`Each number is ${s>0?'+':'−'}${Math.abs(s)} from the one before.`}
+  else if(t==='zip'){const a=MMr(1,10),p=MMr(2,5),c=MMr(20,40),q=MMr(2,5);seq=[...Array(7)].map((_,i)=>i%2===0?a+p*(i/2):c-q*((i-1)/2));ans=seq.pop();why=`Two series zipped together: ${a}, ${a+p}, ${a+2*p}… (+${p}) and ${c}, ${c-q}, ${c-2*q}… (−${q}).`}
+  else if(t==='d2'){const a=MMr(1,10),d=MMr(1,4),k=MMr(1,3);seq=[a];for(let i=0;i<5;i++)seq.push(seq[i]+d+k*i);ans=seq.pop();const gaps=seq.slice(1).map((x,i)=>x-seq[i]);why=`The gaps are ${gaps.join(', ')}… — each gap grows by ${k}.`}
+  else if(t==='mul'){const k=pick([2,3]),c=pick([-1,1,2]),a=MMr(2,5);seq=[a];for(let i=0;i<4;i++)seq.push(seq[i]*k+c);ans=seq.pop();why=`Each number is × ${k} ${c>0?'+':'−'} ${Math.abs(c)}.`}
+  else{const c=pick([-1,1,2,3]);seq=[...Array(6)].map((_,i)=>(i+1)*(i+1)+c);ans=seq.pop();why=`Squares ${c>0?'+':'−'} ${Math.abs(c)}: 1, 4, 9, 16, 25, 36 ${c>0?'+':'−'} ${Math.abs(c)}.`}
+  const c=bqChoices(ans,[ans+1,ans-1,ans+2,ans-2,ans+10].filter(x=>x!==ans).sort(()=>Math.random()-.5));return{q:`<div style="font-size:30px;font-weight:900;letter-spacing:2px">${seq.join(', ')}, ?</div>`,ch:c.ch,a:c.a,why}}
+// 🎲 cube nets — every valid net is found by trying to roll a cube across the squares
+let CUBE_NETS=null;
+function cubeNets(){if(CUBE_NETS)return CUBE_NETS;const norm=cs=>{const mx=Math.min(...cs.map(c=>c[0])),my=Math.min(...cs.map(c=>c[1]));return cs.map(([x,y])=>[x-mx,y-my]).sort((a,b)=>a[1]-b[1]||a[0]-b[0])};
+  let level=new Map([[JSON.stringify([[0,0]]),[[0,0]]]]);for(let n=1;n<6;n++){const nx=new Map();for(const cs of level.values())for(const [x,y] of cs)for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const c=[x+dx,y+dy];if(cs.some(z=>z[0]===c[0]&&z[1]===c[1]))continue;const ns=norm(cs.concat([c]));nx.set(JSON.stringify(ns),ns)}level=nx}
+  CUBE_NETS=[...level.values()].filter(cs=>{const has=(x,y)=>cs.some(c=>c[0]===x&&c[1]===y);if(cs.some(([x,y])=>has(x+1,y)&&has(x,y+1)&&has(x+1,y+1)))return false;const f=cubeFold(cs);return f&&new Set(f).size===6});return CUBE_NETS}
+function cubeFold(cs){const key=c=>c[0]+','+c[1];const face={};const st={};const start=cs[0];face[key(start)]={b:0,t:1,n:2,s:3,e:4,w:5};const q=[start];
+  const roll=(o,d)=>d==='e'?{b:o.e,e:o.t,t:o.w,w:o.b,n:o.n,s:o.s}:d==='w'?{b:o.w,w:o.t,t:o.e,e:o.b,n:o.n,s:o.s}:d==='n'?{b:o.n,n:o.t,t:o.s,s:o.b,e:o.e,w:o.w}:{b:o.s,s:o.t,t:o.n,n:o.b,e:o.e,w:o.w};
+  while(q.length){const c=q.shift();const o=face[key(c)];for(const [dx,dy,d] of [[1,0,'e'],[-1,0,'w'],[0,-1,'n'],[0,1,'s']]){const n=[c[0]+dx,c[1]+dy];if(!cs.some(z=>z[0]===n[0]&&z[1]===n[1])||face[key(n)])continue;face[key(n)]=roll(o,d);q.push(n)}}
+  return cs.map(c=>face[key(c)]?face[key(c)].b:null)}
+const CUBE_SYM=[['★','#f39c12'],['●','#e74c3c'],['▲','#27ae60'],['■','#2980b9'],['♥','#e84393'],['✚','#8e44ad']];
+function bqCube(){const nets=cubeNets();const cs=pick(nets);const ids=cubeFold(cs);const syms=shuffle(CUBE_SYM.slice());const opp=i=>i^1;
+  const k=MMr(0,5);const target=cs.findIndex((_,j)=>ids[j]===opp(ids[k]));const wrong=[0,1,2,3,4,5].filter(j=>j!==k&&j!==target);const S=58,W=Math.max(...cs.map(c=>c[0]))+1,H=Math.max(...cs.map(c=>c[1]))+1;
+  const svg=`<svg viewBox="-4 -4 ${W*S+8} ${H*S+8}" style="width:${Math.min(320,W*S+8)}px;max-width:100%">${cs.map(([x,y],j)=>`<rect x="${x*S}" y="${y*S}" width="${S}" height="${S}" fill="${j===k?'#fff3c4':'#fff'}" stroke="#14213d" stroke-width="3"/><text x="${x*S+S/2}" y="${y*S+S/2+13}" text-anchor="middle" font-size="36" fill="${syms[j][1]}">${syms[j][0]}</text>`).join('')}</svg>`;
+  const c=bqChoices(syms[target][0],shuffle(wrong).slice(0,3).map(j=>syms[j][0]));
+  return{q:`<div>${svg}</div><div style="margin-top:6px">Fold this into a cube. Which face is <b>opposite</b> <span style="color:${syms[k][1]};font-size:28px">${syms[k][0]}</span>?</div>`,ch:c.ch,a:c.a,why:`When folded, ${syms[k][0]} and ${syms[target][0]} end up on opposite sides — they never touch. The other faces all touch ${syms[k][0]}.`}}
+// 🌉 analogies [a, b, c, answer, wrongs, bridge, min grade]
+const BL_AN=[['bird','nest','bee','hive',['honey','flower','wing'],'A bird lives in a nest; a bee lives in a hive.',4],['pen','write','knife','cut',['kitchen','sharp','fork'],'A pen is used to write; a knife is used to cut.',4],
+ ['puppy','dog','kitten','cat',['milk','mouse','pet'],'A puppy grows into a dog; a kitten grows into a cat.',4],['hot','cold','tall','short',['high','long','big'],'Hot is the opposite of cold; tall is the opposite of short.',4],
+ ['doctor','hospital','teacher','school',['student','book','lesson'],'A doctor works in a hospital; a teacher works in a school.',4],['page','book','brick','wall',['cement','red','builder'],'A page is part of a book; a brick is part of a wall.',4],
+ ['hungry','eat','tired','sleep',['bed','yawn','night'],'When you are hungry you eat; when you are tired you sleep.',4],['finger','hand','toe','foot',['shoe','nail','leg'],'A finger is part of a hand; a toe is part of a foot.',4],
+ ['whisper','shout','walk','run',['talk','jump','sit'],'A shout is a much stronger whisper; a run is a much faster walk.',5],['painter','brush','writer','pen',['paper','story','book'],'A painter uses a brush; a writer uses a pen.',4],
+ ['fish','swim','bird','fly',['feather','sky','nest'],'A fish moves by swimming; a bird moves by flying.',4],['two','second','three','third',['thirteen','thirty','triple'],'Two → second place; three → third place.',4],
+ ['Manila','Philippines','Tokyo','Japan',['China','Korea','Asia'],'Manila is the capital of the Philippines; Tokyo is the capital of Japan.',5],['cow','milk','hen','egg',['chick','farm','feather'],'A cow gives us milk; a hen gives us eggs.',4],
+ ['glove','hand','sock','foot',['shoe','leg','toe'],'A glove covers a hand; a sock covers a foot.',4],['sun','day','moon','night',['star','sky','light'],'We see the sun in the day; we see the moon at night.',4],
+ ['author','book','chef','meal',['kitchen','knife','waiter'],'An author makes a book; a chef makes a meal.',5],['thermometer','temperature','ruler','length',['pencil','straight','school'],'A thermometer measures temperature; a ruler measures length.',5],
+ ['caterpillar','butterfly','tadpole','frog',['fish','pond','egg'],'A caterpillar grows into a butterfly; a tadpole grows into a frog.',4],['hour','minute','meter','centimeter',['kilometer','ruler','length'],'An hour is made of minutes; a meter is made of centimeters.',5],
+ ['library','books','zoo','animals',['cages','tickets','keeper'],'A library keeps books; a zoo keeps animals.',4],['pilot','airplane','captain','ship',['sea','sailor','anchor'],'A pilot steers an airplane; a captain steers a ship.',5],
+ ['ice','water','water','steam',['cloud','rain','cold'],'Heat turns ice into water, and water into steam.',5],['square','4','triangle','3',['4','5','6'],'A square has 4 sides; a triangle has 3 sides.',4],
+ ['day','week','month','year',['hour','calendar','date'],'Days make a week; months make a year.',4],['architect','blueprint','composer','score',['piano','concert','singer'],'An architect writes a blueprint before building; a composer writes a score before music is played.',7],
+ ['cow','herd','fish','school',['ocean','fin','net'],'A group of cows is a herd; a group of fish is a school.',6],['honest','dishonest','patient','impatient',['calm','waiting','kind'],'"Dis-" makes the opposite of honest; "im-" makes the opposite of patient.',6],
+ ['seed','plant','egg','bird',['nest','shell','yolk'],'A seed grows into a plant; an egg hatches into a bird.',4],['rain','umbrella','sun','sunscreen',['beach','hot','sky'],'An umbrella protects you from rain; sunscreen protects you from the sun.',5]];
+function bqAnalogy(){const g=+P.yk.grade;const L=BL_AN.filter(x=>x[6]<=g);const x=pick(L);const c=bqChoices(x[3],x[4]);
+  return{q:`<div style="font-size:24px;font-weight:900"><b>${x[0].toUpperCase()}</b> : <b>${x[1].toUpperCase()}</b> &nbsp;::&nbsp; <b>${x[2].toUpperCase()}</b> : ?</div>`,ch:c.ch,a:c.a,why:'🌉 '+x[5]}}
+// ⭕ circle logic (made-up words, so only the rules count)
+const BL_NONSENSE=[['bloops','razzies','lazzies'],['zips','mobs','tinks'],['fribs','glims','dorks'],['wugs','bembas','kalots'],['plinks','vorns','zebbles']];
+const BL_SYL=[[['All A are B.','All B are C.'],'All A are C.','T','A is inside B, and B is inside C — so A is inside C.'],
+ [['All A are B.','Some B are C.'],'Some A are C.','U','You can draw C touching only the part of B that is outside A. The rules are true, but no A is C.'],
+ [['All A are B.','No B are C.'],'No A are C.','T','A is inside B, and B never touches C — so A never touches C.'],
+ [['All A are B.','No B are C.'],'Some A are C.','F','A is inside B and B never touches C, so no A can be C.'],
+ [['Some A are B.','All B are C.'],'Some A are C.','T','The A\'s that are B are inside C too.'],
+ [['All A are B.'],'All B are A.','U','A can be a small circle inside a big circle B. Then many B are not A.'],
+ [['No A are B.'],'No B are A.','T','If the circles never touch, it works both ways.'],
+ [['Some A are B.','Some B are C.'],'Some A are C.','U','The A part of B and the C part of B can be in different places.'],
+ [['All A are B.','Some C are not B.'],'Some C are not A.','T','Those C\'s are outside B, and A is inside B — so they are outside A too.'],
+ [['No A are B.','Some C are A.'],'Some C are not B.','T','The C\'s that are A can\'t be B.']];
+function bqLogic(){const [a,b,c]=pick(BL_NONSENSE);const T=pick(BL_SYL);const f=s=>s.replace(/\bA\b/g,a).replace(/\bB\b/g,b).replace(/\bC\b/g,c);
+  const ch=['Definitely TRUE','Definitely FALSE','Can\'t be sure'];return{q:`<div style="text-align:left;font-size:20px;line-height:1.6">${T[0].map(s=>'📜 '+f(s)).join('<br>')}<br>❓ So: <b>${f(T[1])}</b></div>`,ch,a:{T:0,F:1,U:2}[T[2]],why:'⭕ '+f(T[3])}}
+function bqMake(k){return k==='pattern'?bqPattern():k==='zipper'?bqZipper():k==='cube'?bqCube():k==='analogy'?bqAnalogy():bqLogic()}
+function bqStart(k){const items=[],seen=new Set();let t=0;while(items.length<8&&t++<80){const x=bqMake(k);if(!seen.has(x.q)){seen.add(x.q);items.push(x)}}BQ={k,items,i:0,ok:0,t0:Date.now()};bqQ()}
+function bqQ(){const B=BQ;if(!B)return;const it=B.items[B.i];if(!it)return bqEnd();B.lock=false;
+  screen(`<div class="kid">${ytop()}<div class="card"><div style="display:flex;justify-content:space-between;font-weight:800"><span>${BL_TECH[B.k][0]}</span><span>${B.i+1}/${B.items.length}</span><span>✅ ${B.ok}</span></div>
+   <div class="center" style="margin:14px 0">${it.q}</div><div style="display:grid;grid-template-columns:${it.ch.length>3||String(it.ch[0]).length>12?'1fr':'1fr 1fr 1fr'};gap:8px">${it.ch.map((c,k)=>`<button class="btn sec" style="font-size:22px" onclick="bqAns(${k},this)">${c}</button>`).join('')}</div>
+   <div id="bqfb"></div><div class="center" style="margin-top:6px"><button class="btn sec sm" onclick="blTeach('${B.k}')">🥷 Technique</button></div></div></div>`);if(it.say)try{say(it.say,.95,null,'en')}catch(e){}}
+function bqAns(k,el){const B=BQ;if(!B||B.lock)return;B.lock=true;const it=B.items[B.i];const ok=k===it.a;if(ok){B.ok++;SFX.coin&&SFX.coin()}else SFX.miss&&SFX.miss();
+  document.querySelectorAll('.card .btn.sec').forEach((b,j)=>{if(j===it.a)b.style.background='#d9f5e3';else if(b===el)b.style.background='#fde2e0'});
+  const fb=document.getElementById('bqfb');if(fb)fb.innerHTML=`<div class="lesson" style="margin-top:10px;text-align:left">${ok?'✅ <b>Tama!</b> ':'❌ '}${it.why}</div><div class="center" style="margin-top:6px"><button class="btn green" onclick="BQ.i++;bqQ()">Next ▶</button></div>`}
+function bqEnd(){const B=BQ;BQ=null;P.bl=P.bl||{};const nb=B.ok>(P.bl[B.k]||0);if(nb)P.bl[B.k]=B.ok;gain({gold:Math.max(2,B.ok)});save();if(B.ok>=7)confetti(60);
+  screen(`<div class="kid">${ytop()}<div class="card center"><div style="font-size:56px">${B.ok>=7?'🏆':B.ok>=5?'🌟':'💪'}</div><h2>${B.ok} of ${B.items.length}!</h2><p>Best: <b>${P.bl[B.k]}/8</b>${nb&&B.ok?' — 🎉 new record!':''}</p>
+   <p class="muted">${B.ok>=7?'You are using the technique like a pro!':'Read the 🥷 technique again, then try once more — it gets easier fast.'}</p>
+   <button class="btn green" onclick="bqStart('${B.k}')">🔁 Again</button><button class="btn sec" onclick="blTeach('${B.k}')">🥷 Technique</button><button class="btn sec" onclick="blHome()">◀ Brain Lab</button></div></div>`)}
+
+// ---------- where it lives: next to Mini-games on the map, and in the Brain Puzzles reviewer notes ----------
+{const _y=scrYoung;scrYoung=function(){const r=_y.apply(this,arguments);try{const pb=document.getElementById('plbox');if(pb&&!document.getElementById('blbtn')){const mg=[...pb.querySelectorAll('button')].find(b=>/Mini-games/.test(b.textContent));
+  const html=`<button id="blbtn" class="btn" style="width:100%;margin-top:6px;background:linear-gradient(135deg,#6c5ce7,#a55eea);color:#fff" onclick="blHome()">🧠 Brain Lab <small style="font-weight:700">— memory, patterns, logic & secret techniques</small></button>`;
+  if(mg)mg.insertAdjacentHTML('afterend',html);else pb.firstElementChild.insertAdjacentHTML('afterend',html)}}catch(e){}return r}}
+{const _rn=revNotes;revNotes=function(g,s,q){const r=_rn.apply(this,arguments);try{if(s==='brain'&&!document.getElementById('prscx')){const c=document.querySelector('.card');const T=BL_TECH.figure;
+  c&&c.insertAdjacentHTML('beforeend',`<div id="prscx" class="lesson" style="margin-top:10px;text-align:left"><b>🥷 ${T[1]}</b><ol style="margin:6px 0 0;padding-left:20px">${T[2].map(x=>`<li>${x}</li>`).join('')}</ol></div>`)}}catch(e){}return r}}
 
 // TUDLO grade pack — Grade 2 (MATATAG: Filipino, English, Mathematics, GMRC, Makabansa)
 (function(){
