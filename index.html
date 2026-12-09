@@ -1039,7 +1039,7 @@ function scrTitle(){P=null;const profs=Object.entries(STORE.profiles).filter(([i
    <div class="crests">${CRESTS.map(c=>`<button class="${c===newCrest?'on':''}" onclick="newCrest='${c}';document.querySelectorAll('.crests button').forEach(b=>b.classList.toggle('on',b.textContent==='${c}'))">${c}</button>`).join('')}</div>
    <div class="center" style="margin-top:14px"><button class="btn" onclick="createProfile()">🏰 Found my Kingdom</button></div>
    ${MEMONLY?'<p class="muted center">Note: this browser is not allowing saving, so progress lasts only while this page is open.</p>':''}
-  </div><p class="center acr">${ED.foot}</p><p class="center" style="color:#9fb0d8;font-size:12px;margin:2px 0 0">TUDLO v10.14 · 9 Dec 2026 · 🏅 ranks for kids · 📊 DepEd-scale mastery for parents</p>`)}
+  </div><p class="center acr">${ED.foot}</p><p class="center" style="color:#9fb0d8;font-size:12px;margin:2px 0 0">TUDLO v10.15 · 9 Dec 2026 · 💡 hints & why for every question</p>`)}
 function createProfile(){const n=($('#pname').value||'').trim();if(!n){$('#pname').focus();toast('✍️ Type your name first, Commander!');return}
   const id='p'+Date.now();STORE.profiles[id]=newProfile(n,newCrest);STORE.current=id;P=STORE.profiles[id];if(newMode!=='g6'){P.young=true;P.yk.grade=newGrade;P.intro=true;P.assess={done:true,skipped:true,res:{}};save();scrYoung();return}save();scrKingdom()}
 function pickProfile(id){STORE.current=id;P=STORE.profiles[id];migrate();save();P.young?scrYoung():scrKingdom()}
@@ -8356,7 +8356,7 @@ const MATH_IDEAS=[
  [/add|sum|plus/i,['Adding puts groups together to find the total.','Add the ones first, then the tens; carry (regroup) when a place reaches 10.','You can add in any order: 3 + 5 = 5 + 3.']],
  [/subtract|minus|difference|take away/i,['Subtracting finds what is left, or the difference between two numbers.','Subtract the ones first; borrow (regroup) from the tens when needed.','Check: difference + smaller number = bigger number.']],
  [/multipl|times|product/i,['Multiplying is adding equal groups: 4 × 3 = 3 + 3 + 3 + 3.','Order does not matter: 4 × 3 = 3 × 4.','Knowing the times tables by heart makes every harder topic easier.']],
- [/divi|quotient|share/i,['Dividing splits a number into equal groups.','Division undoes multiplication: 12 ÷ 3 = 4 because 4 × 3 = 12.','The remainder is what is left over and must be smaller than the divisor.']],
+ [/divi(?!sib)|quotient|share/i,['Dividing splits a number into equal groups.','Division undoes multiplication: 12 ÷ 3 = 4 because 4 × 3 = 12.','The remainder is what is left over and must be smaller than the divisor.']],
  [/factor|multiple|prime|gcf|lcm|divisib/i,['A factor divides a number exactly (no remainder); a multiple is the number times 1, 2, 3, …','A prime number has exactly two factors: 1 and itself.','GCF = greatest common factor; LCM = least common multiple.']],
  [/fraction|numerator|denominator/i,['A fraction is part of a whole: the bottom number (denominator) is how many equal parts, the top (numerator) is how many we take.','To add or subtract fractions, the denominators must be the same.','Simplify by dividing top and bottom by the same number.']],
  [/decimal/i,['Decimals are another way to write fractions of 10, 100, 1000: 0.5 = 5/10.','Line up the decimal points when you add or subtract.','When multiplying, count all the decimal places in the factors.']],
@@ -8457,6 +8457,56 @@ function scrMastery(){const g=+P.yk.grade;const L=subjMastery();const kid=g>=100
 // periodical mock exams (Grade 4+, not entrance reviewers): add the DepEd descriptor to the score
 {const _xe=rvExamEnd;rvExamEnd=function(){const R=RV;const r=_xe.apply(this,arguments);try{if(R&&!R.retry&&+R.g>=4&&+R.g<100&&!exIs(R.s)&&R.s!=='brain'&&R.s!=='mist'){const pct=Math.round(R.list.filter((it,i)=>R.pick[i]===it.a).length*100/R.list.length);const b=depedBand(pct);
   const c=document.querySelector('.card .center');if(c&&!document.getElementById('depband'))c.insertAdjacentHTML('beforeend',`<div id="depband" style="margin-top:4px;font-weight:800;color:${b[1]}">DepEd scale: ${b[0]}</div>`)}}catch(e){}return r}}
+// ---- 💳 payment screens: a quote about investing in knowledge ----
+function payQuoteHtml(){return `<div id="payquote" style="background:#f4f0ff;border-left:5px solid #8e44ad;border-radius:10px;padding:8px 10px;margin:8px 0"><i style="font-size:16px">“An investment in knowledge pays the best interest.”</i><br><small><b>— attributed to Benjamin Franklin</b></small></div>`}
+for(const n of ['payWall','exPay']){const f=window[n];if(typeof f!=='function')continue;window[n]=function(){const r=f.apply(this,arguments);try{if(!document.getElementById('payquote')){const c=[...document.querySelectorAll('.card')].find(x=>x.offsetParent!==null);const h=c&&(c.querySelector('h2')||c.firstElementChild);const box=h&&(h.closest('div[style*="display:flex"]')||h);if(box)box.insertAdjacentHTML('afterend',payQuoteHtml())}}catch(e){}return r}}
+
+// ================= v10.15 — 💡 hints & techniques under every lesson question · ✅ "why" after every correct answer =================
+// 1) 💡 Hint button under each question: a technique for this subject/topic (never the answer).
+//    Shown by itself after a while if the child is still thinking (Kinder–G3 25 s, G4+ 35 s).
+// 2) ✂️ "Remove one wrong answer" (after the hint): crosses out a wrong choice; the question then counts as "with help".
+// 3) After a correct answer, the explanation ("Why?") is shown and read before moving on (Grade 1 and up).
+const HINT_SUBJ={
+ read:['Say each sound, then blend them together slowly.','Look at the first letter and the last letter of the word.','Read the whole sentence, then ask: who? what? where?'],
+ lang:['Read the sentence out loud — which one sounds right?','Naming words (nouns) name people, places and things; action words (verbs) tell what someone does.'],
+ eng:['Read the question twice and find the key word.','Try each choice in the sentence and read it out loud — which sounds correct?','Cross out the choices you are sure are wrong first.'],
+ fil:['Basahin nang dalawang beses ang tanong at hanapin ang susing salita.','Subukan ang bawat sagot sa pangungusap — alin ang tama ang tunog?','Alisin muna ang mga sagot na sigurado kang mali.'],
+ sci:['Think: what do I already know about this topic?','Picture it in real life — what really happens?','Cross out the choices that cannot be true.'],
+ ap:['Isipin ang lugar, panahon at mga tao na pinag-uusapan.','Hanapin ang susing salita sa tanong (sino, ano, saan, kailan).','Alisin muna ang mga sagot na hindi akma.'],
+ epp:['Isipin: paano ito ginagawa sa bahay o sa paaralan?','Piliin ang pinakaligtas at pinakatamang paraan.'],
+ tle:['Isipin: paano ito ginagawa sa bahay, bukid o opisina?','Piliin ang pinakaligtas at pinakatamang paraan.'],
+ mak:['Think about what you see in your home, school and community.','Which choice is safe, kind and helpful?'],
+ gmrc:['Ask yourself: what would a kind, honest and respectful person do?','Think about how the other person would feel.'],
+ mapeh:['Music: count the beats. Art: think of colors and lines. PE & Health: what keeps the body safe and strong?','Cross out the choices you are sure are wrong.'],
+ biz:['Write the numbers down. Price × how many = total; money given − total = change.'],
+ art:['There is no wrong idea — choose what you think fits best!']};
+const HINT_MATH_GEN=['Read the question twice. What is given? What is asked?','Draw it or use your fingers / scratch paper.','Estimate first, then check which choice is close.'];
+function hintFor(L,road){const out=[];const key=(L.name||'')+' '+(L.sub||'');
+  if(road&&road.k==='math'||/math|numbers?|add|subtract|multipl|divi|fraction|decimal|percent|ratio|money|time|measure|shape|count/i.test(key)){for(const [re,arr] of (typeof MATH_IDEAS!=='undefined'?MATH_IDEAS:[]))if(re.test(key)){out.push(...arr.slice(0,2));break}out.push(...HINT_MATH_GEN.slice(0,2))}
+  else{const k=String(road&&road.k||'');out.push(...(HINT_SUBJ[k]||(k.startsWith('tz')?['Look carefully and point to your answer. A grown-up can help!']:['Read the question twice and find the key word.','Cross out the choices you are sure are wrong.'])))}
+  return out.slice(0,3)}
+let HINT_T=null;
+{const _r=renderMathQ;renderMathQ=function(){clearTimeout(HINT_T);const r=_r.apply(this,arguments);try{if(!P||!P.young||!YL||YL.kind!=='math')return r;const it=YL.items[YL.i];if(!it||!it.q)return r;
+  const ch=document.querySelector('.kch');if(ch&&!document.getElementById('hintbox'))ch.insertAdjacentHTML('afterend',`<div id="hintbox" style="margin-top:8px"><button class="btn sec sm" onclick="showHint()">💡 ${T('Hint','Pahiwatig')}</button></div>`);
+  const g=+P.yk.grade;const tok=YL.tok;HINT_T=setTimeout(()=>{try{if(YL&&YL.tok===tok&&!YL.cur.done&&YL.items[YL.i]===it)showHint(true)}catch(e){}},(g>=100||g<=3?25:35)*1000)}catch(e){}return r}}
+function showHint(auto){const Y=YL;if(!Y||Y.kind!=='math'||Y.cur.done)return;const it=Y.items[Y.i];const road=(LVM[Y.L.id]||{}).road||(ROADS||[]).find(r=>r.list&&r.list.includes(Y.L))||{};
+  const tips=hintFor(Y.L,road);const box=document.getElementById('hintbox');if(!box)return;const kid=+P.yk.grade>=100;
+  const canCut=!it.cut&&it.q.ch.length>2&&[...document.querySelectorAll('.kch .kbtn')].filter(b=>!b.disabled).length>2;
+  box.innerHTML=`<div class="lesson" style="margin-top:4px;text-align:left"><b>💡 ${auto?T('Taking a while? Here is a tip:','Medyo matagal? Heto ang tip:'):T('Tip','Tip')}</b><ul style="margin:4px 0 0 18px;padding:0">${tips.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>
+   ${canCut?`<button class="btn sec sm" style="margin-top:6px" onclick="hintCut()">✂️ ${T('Remove one wrong answer','Alisin ang isang maling sagot')}</button>`:''}</div>`;
+  try{if(kid||auto)say(tips[0],.9,null,/[ñ]|\b(ang|ng|mga|sa)\b/i.test(tips[0])?'fil':'en')}catch(e){}}
+function hintCut(){const Y=YL;if(!Y||Y.cur.done)return;const it=Y.items[Y.i];const q=it.q;const bs=[...document.querySelectorAll('.kch .kbtn')];
+  const wrong=bs.map((b,k)=>({b,k})).filter(x=>q.ch[x.k].v!==q.a&&!x.b.disabled);if(wrong.length<2)return;const x=wrong[Math.floor(Math.random()*wrong.length)];
+  x.b.disabled=true;x.b.style.opacity='.35';x.b.style.textDecoration='line-through';it.cut=true;it.tries=Math.max(it.tries,1);   // counts as "with help" (no first-try stars; comes back for review)
+  const c=document.querySelector('#hintbox button[onclick="hintCut()"]');if(c)c.remove()}
+// ✅ explanation after a correct answer (Grade 1 and up): show "Why" and wait a little longer before the next question
+let YHOLD=0;
+{const _n=yNext;yNext=function(force){if(!force&&YHOLD&&Date.now()<YHOLD){const w=YHOLD-Date.now();YHOLD=0;const i0=YL&&YL.i;setTimeout(()=>{try{if(YL&&YL.i===i0)yNext(true)}catch(e){}},w);return}YHOLD=0;clearTimeout(HINT_T);return _n.apply(this,arguments)}}
+{const _m=yMath;yMath=function(j,btn){const Y=YL;const it=Y&&Y.items[Y.i];const was=Y&&Y.cur&&Y.cur.done;const first=it&&it.tries===0;const r=_m.apply(this,arguments);
+  try{if(!was&&Y&&Y.cur.done){clearTimeout(HINT_T);const hb=document.getElementById('hintbox');if(hb)hb.remove()}
+   const q=it&&it.q;const g=P&&+P.yk.grade;if(!was&&Y.cur.done&&q&&q.ch[j]&&q.ch[j].v===q.a&&first&&g<100&&q.why){const chk=document.getElementById('chk');
+    if(chk&&!chk.querySelector('.whybox')){chk.insertAdjacentHTML('beforeend',`<div class="whybox lesson" style="margin-top:8px;text-align:left"><b>✅ ${T('Why?','Bakit?')}</b> ${q.why}</div><div class="center" style="margin-top:6px"><button class="btn green sm" onclick="yNext(true)">${T('Next','Susunod')} ▶</button></div>`);
+     YHOLD=Date.now()+(g<=3?4500:4000)}}}catch(e){}return r}}
 
 // TUDLO grade pack — Grade 2 (MATATAG: Filipino, English, Mathematics, GMRC, Makabansa)
 (function(){
