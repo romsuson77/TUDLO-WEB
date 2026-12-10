@@ -1039,7 +1039,7 @@ function scrTitle(){P=null;const profs=Object.entries(STORE.profiles).filter(([i
    <div class="crests">${CRESTS.map(c=>`<button class="${c===newCrest?'on':''}" onclick="newCrest='${c}';document.querySelectorAll('.crests button').forEach(b=>b.classList.toggle('on',b.textContent==='${c}'))">${c}</button>`).join('')}</div>
    <div class="center" style="margin-top:14px"><button class="btn" onclick="createProfile()">🏰 Found my Kingdom</button></div>
    ${MEMONLY?'<p class="muted center">Note: this browser is not allowing saving, so progress lasts only while this page is open.</p>':''}
-  </div><p class="center acr">${ED.foot}</p><p class="center" style="color:#9fb0d8;font-size:12px;margin:2px 0 0">TUDLO v10.36 · 10 Dec 2026 · 🎓 Grade 7–12 bottom dock</p>`)}
+  </div><p class="center acr">${ED.foot}</p><p class="center" style="color:#9fb0d8;font-size:12px;margin:2px 0 0">TUDLO v10.42 · 11 Dec 2026 · 📱 Tablet layout</p>`)}
 function createProfile(){const n=($('#pname').value||'').trim();if(!n){$('#pname').focus();toast('✍️ Type your name first, Commander!');return}
   const id='p'+Date.now();STORE.profiles[id]=newProfile(n,newCrest);STORE.current=id;P=STORE.profiles[id];if(newMode!=='g6'){P.young=true;P.yk.grade=newGrade;P.intro=true;P.assess={done:true,skipped:true,res:{}};save();scrYoung();return}save();scrKingdom()}
 function pickProfile(id){STORE.current=id;P=STORE.profiles[id];migrate();save();P.young?scrYoung():scrKingdom()}
@@ -2513,7 +2513,7 @@ function fqToBisaya(i){const g=glPick(true);const dir=Math.random()<.5;const oth
   if(dir)return{html:`<div class="kq">🌴 Unsa ang <u>Tagalog</u> sa "<b>${g[2]}</b>"?</div><div class="bigpic">${g[3]}</div>${trBox(`What is the Tagalog word for "${g[2]}" (${g[1]})?`,'')}`,say:`Ano ang Tagalog ng ${g[2]}?`,lang:'fil',ch:shuffle([g,...others]).map(x=>({h:`<span class="kword">${x[0]}</span>`,v:x[0]})),a:g[0],help:{html:`<p class="ktip">💡 ${g[3]} = 🌴 ${g[2]} = 🇬🇧 ${g[1]}</p>`,say:`Ang Tagalog ng ${g[2]} ay ${g[0]}.`},why:`🌴 ${g[2]} = Tagalog: ${g[0]}`};
   return{html:`<div class="kq">🇵🇭 Ano ang "<b>${g[0]}</b>" sa <u>Bisaya</u>?</div><div class="bigpic">${g[3]}</div>${trBox(`What is "${g[0]}" (${g[1]}) in Bisaya?`,'')}`,say:`Ano ang ${g[0]} sa Bisaya?`,lang:'fil',ch:shuffle([g,...others]).map(x=>({h:`<span class="kword">${x[2]}</span>`,v:x[2]})),a:g[2],help:{html:`<p class="ktip">💡 ${g[3]} = 🇵🇭 ${g[0]} = 🇬🇧 ${g[1]}</p>`,say:`${g[0]}.`},why:`🇵🇭 ${g[0]} = 🌴 ${g[2]}`}}
 function fqToEnglish(i){const g=glPick(false);const dir=Math.random()<.5;const others=shuffle(GLOSS.filter(x=>x!==g&&x[1]!==g[1])).slice(0,2);
-  if(dir)return{html:`<div class="kq">🇬🇧 What is "<b>${g[0]}</b>" in <u>English</u>?</div>${trBox('',`Unsa ang "${g[0]}" sa English? (Bisaya: ${g[2]})`)}`,say:`What is ${g[0]} in English?`,lang:'en',ch:shuffle([g,...others]).map(x=>({h:`<span class="kem">${x[3]}</span><small>${x[1]}</small>`,v:x[1]})),a:g[1],help:{html:`<p class="ktip">💡 Look at the pictures! ${g[0]} = ${g[3]}</p>`,say:'Look at the pictures.'},why:`${g[0]} = ${g[1]} = 🌴 ${g[2]}`};
+  if(dir)return{html:`<div class="kq">🇬🇧 What is "<b>${g[0]}</b>" in <u>English</u>?</div>${trBox('',`Unsa ang "${g[0]}" sa English? (Bisaya: ${g[2]})`)}`,say:`What is ⟦${g[0]}⟧ in English?`,lang:'en',ch:shuffle([g,...others]).map(x=>({h:`<span class="kem">${x[3]}</span><small>${x[1]}</small>`,v:x[1]})),a:g[1],help:{html:`<p class="ktip">💡 Look at the pictures! ${g[0]} = ${g[3]}</p>`,say:'Look at the pictures.'},why:`${g[0]} = ${g[1]} = 🌴 ${g[2]}`};
   return{html:`<div class="kq">🇵🇭 How do you say "<b>${g[1]}</b>" in <u>Tagalog</u>?</div><div class="bigpic">${g[3]}</div>${trBox('',`Unsa ang Tagalog sa "${g[1]}"? (Bisaya: ${g[2]})`)}`,say:`How do you say ${g[1]} in Tagalog?`,lang:'en',ch:shuffle([g,...others]).map(x=>({h:`<span class="kword">${x[0]}</span>`,v:x[0]})),a:g[0],help:{html:`<p class="ktip">💡 Bisaya: ${g[2]}</p>`,say:'Think of the Bisaya word first.'},why:`${g[1]} = ${g[0]} (🌴 ${g[2]})`}}
 FLANDS.unshift({k:'salin',e:'🌴',name:'Salin: Bisaya ↔ Tagalog ↔ English',sub:'For Bisaya kids learning Tagalog — open any time!',bg:'#e2f7e9'});
 YFIL.unshift(
@@ -9899,7 +9899,7 @@ function mxBanner(){const roads=typeof ROADS!=='undefined'?ROADS:[];const i=Math
 {const _pv=pickVoice;pickVoice=function(){_pv();try{const vs=speechSynthesis.getVoices().filter(v=>/^(fil|tl)/i.test(v.lang));
   VOICE.fil=vs.find(v=>/natural|neural|online/i.test(v.name))||vs.find(v=>/google/i.test(v.name))||vs[0]||null}catch(e){}};
   try{speechSynthesis.onvoiceschanged=pickVoice;pickVoice()}catch(e){}}
-function vsEnv(){const ua=navigator.userAgent||'';if(window.AndroidTTS)return window.AndroidTTS.installFil?'app':'oldapp';let nv=0;try{nv=window.speechSynthesis?speechSynthesis.getVoices().length:0}catch(e){}if(!window.speechSynthesis||nv===0||/FBAN|FBAV|Instagram|Messenger|; wv\)/.test(ua))return 'viewer';if(/Android/i.test(ua))return 'android';if(/iPhone|iPad|iPod|Macintosh/i.test(ua)&&!/Windows/i.test(ua))return 'apple';if(/Edg\//.test(ua))return 'edge';return 'pc'}
+function vsEnv(){const ua=navigator.userAgent||'';if(window.AndroidTTS){try{if(AndroidTTS.isReady&&!AndroidTTS.isReady())return 'noengine'}catch(e){}return window.AndroidTTS.installFil?'app':'oldapp'}if(/FBAN|FBAV|Instagram|Messenger|; wv\)/.test(ua))return 'viewer';let nv=0;try{nv=window.speechSynthesis?speechSynthesis.getVoices().length:0}catch(e){}if(!window.speechSynthesis||window.__vsSilent||(nv===0&&!window.__vsOk))return 'noengine';if(nv===0)return 'nolist';if(/Android/i.test(ua))return 'android';if(/iPhone|iPad|iPod|Macintosh/i.test(ua)&&!/Windows/i.test(ua))return 'apple';if(/Edg\//.test(ua))return 'edge';return 'pc'}
 function vsHasFilRoad(){try{return (typeof ROADS!=='undefined')&&ROADS.some(r=>/^(fil|tag)/.test(r.k)||/Tagalog|Filipino/i.test(r.name||''))}catch(e){return false}}
 function voiceSetup(){const ok=hasFilVoice(),env=vsEnv();const nm=VOICE.fil?VOICE.fil.name:'';
   const step=(n,t)=>`<div style="display:flex;gap:8px;margin:6px 0;text-align:left"><b style="background:#2f6fe0;color:#fff;border-radius:50%;min-width:24px;height:24px;display:flex;align-items:center;justify-content:center;font-size:13px">${n}</b><span>${t}</span></div>`;
@@ -9909,13 +9909,17 @@ function voiceSetup(){const ok=hasFilVoice(),env=vsEnv();const nm=VOICE.fil?VOIC
      <button class="btn sec sm" style="margin-top:6px" onclick="AndroidTTS.openSettings()">⚙️ Phone voice settings</button><p class="muted" style="font-size:12px">In voice settings, the <b>Preferred engine</b> should be <b>Speech Services by Google</b>.</p>`;
   else if(env==='oldapp'||env==='android')how=`${step(1,'Open the phone <b>Settings</b> and search for <b>Text-to-speech</b>.')}${step(2,'Preferred engine: <b>Speech Services by Google</b> → tap ⚙️.')}${step(3,'<b>Install voice data</b> → <b>Filipino (Philippines)</b> → download.')}${step(4,env==='oldapp'?'Close TUDLO completely and open it again.':'Close Chrome completely and open TUDLO again.')}
      ${env==='oldapp'?'<p class="muted" style="font-size:12px">💡 Update the TUDLO app to get a one-tap install button.</p>':''}`;
+  else if(env==='nolist')how=`<p style="text-align:left">So either English or Tagalog will sound wrong in Chrome on this phone. <b>Best fix: use the TUDLO app</b> — it picks the English voice for English and the Filipino voice for Tagalog, every time.</p><a class="btn green" style="width:100%;display:block;text-decoration:none" href="https://tudlo.madyaw.com/apps.html" target="_blank" rel="noopener">📲 Get the TUDLO app</a>`;
+  else if(env==='noengine')how=`<a class="btn green" style="width:100%;display:block;text-decoration:none" href="https://play.google.com/store/apps/details?id=com.google.android.tts" target="_blank" rel="noopener">⬇️ Get Google's voice app (free)</a>
+     ${step(1,'Install <b>Speech Recognition and Synthesis from Google</b> from the Play Store (or tap <b>Update</b> if it is there).')}${step(2,'Phone <b>Settings</b> → search <b>Text-to-speech</b> → <b>Preferred engine</b> = <b>Google</b>.')}${step(3,'Tap ⚙️ next to it → <b>Install voice data</b> → download <b>English (US)</b> and <b>Filipino (Philippines)</b>.')}${step(4,'Turn the phone volume up (media volume, not ringtone). Then close '+(window.AndroidTTS?'TUDLO':'Chrome')+' completely and open it again.')}
+     ${window.AndroidTTS&&AndroidTTS.installFil?'<button class="btn sec sm" style="margin-top:6px" onclick="AndroidTTS.openSettings()">⚙️ Phone voice settings</button>':''}`;
   else if(env==='viewer')how=`<div style="background:#fff1e6;border-radius:12px;padding:8px 10px;text-align:left">📱 TUDLO is open inside <b>another app's viewer</b> (Messenger, Facebook, a file preview…). These viewers <b>can't use the phone's voices</b>, even when Filipino is installed.</div>${step(1,'Open <b>tudlo.madyaw.com</b> in <b>Google Chrome</b>, or use the <b>TUDLO app</b>.')}${step(2,'Tap <b>🔊 Test Tagalog</b> again.')}`;
   else if(env==='apple')how=`<p>Apple phones, iPads and Macs <b>don't have a Filipino voice yet</b>. For real Tagalog, use TUDLO on an <b>Android phone</b> or in <b>Microsoft Edge</b> on a computer.</p>`;
   else if(env==='edge')how=`<p>Microsoft Edge has free natural Filipino voices (<b>Blessica</b>, <b>Angelo</b>), but they need <b>internet</b>.</p>${step(1,'Check that the computer is online.')}${step(2,'Reload TUDLO, then tap <b>🔊 Test</b>.')}`;
   else how=`<div style="background:#eaf6ff;border-radius:12px;padding:8px 10px;text-align:left">⭐ <b>Easiest:</b> open <b>tudlo.madyaw.com</b> in <b>Microsoft Edge</b>. Edge has free natural Filipino voices (Blessica, Angelo) when online.</div>
      <p class="muted" style="margin:8px 0 2px">Or add a voice to Windows:</p>${step(1,'<b>Settings</b> → <b>Time &amp; language</b> → <b>Speech</b> → <b>Add voices</b>.')}${step(2,'Search <b>Filipino</b>. If it is not in the list, this Windows version has none. Use Edge instead.')}`;
   modal(`<div class="kid" style="text-align:center"><h2>🔊 Tagalog voice</h2>
-    <div style="border-radius:14px;padding:10px;margin:6px 0 10px;font-weight:800;${ok?'background:#e3f8ea;color:#1f7a45':'background:#fff1e6;color:#b4540c'}">${ok?`✅ Real Filipino voice is ready${nm?`<br><small style="font-weight:600">${esc(nm)}</small>`:''}`:(env==='viewer'?`⚠️ This screen can't reach the phone's voices.<br><small style="font-weight:600">So the Tagalog sounds English here.</small>`:`⚠️ No Filipino voice on this device yet.<br><small style="font-weight:600">The English voice reads the Tagalog, so it sounds English.</small>`)}</div>
+    <div style="border-radius:14px;padding:10px;margin:6px 0 10px;font-weight:800;${ok?'background:#e3f8ea;color:#1f7a45':'background:#fff1e6;color:#b4540c'}">${ok?`✅ Real Filipino voice is ready${nm?`<br><small style="font-weight:600">${esc(nm)}</small>`:''}`:(env==='nolist'?`⚠️ Chrome on this phone won't let TUDLO pick the voice.<br><small style="font-weight:600">It uses the phone's default text-to-speech language for both English and Tagalog.</small>`:(env==='noengine'?`🔇 TUDLO can't find a working voice on this phone.<br><small style="font-weight:600">Some phones (e.g. Tecno, Infinix, itel) need Google's voice app first.</small>`:(env==='viewer'?`⚠️ This screen can't reach the phone's voices.<br><small style="font-weight:600">So the Tagalog sounds English here.</small>`:`⚠️ No Filipino voice on this device yet.<br><small style="font-weight:600">The English voice reads the Tagalog, so it sounds English.</small>`)))}</div>
     <button class="btn" onclick="say('Magandang umaga po! Tara, magbasa tayo.',.85,null,'fil')">🔊 Test Tagalog</button>
     ${ok?'':`<div style="margin-top:10px">${how}</div>`}
     <p class="muted" style="font-size:12px;margin-top:10px">🌴 Phones don't have a Bisaya voice yet, so Bisaya is shown as text.</p>
@@ -10073,6 +10077,111 @@ function hsDock(tab){try{if(!P||!P.yk)return;const g=+P.yk.grade;if(!(g>=7&&g<=1
 {const _m=mmHome;mmHome=function(){const r=_m.apply(this,arguments);hsDock('dojo');return r}}
 {const _s=snapHome;snapHome=function(){const r=_s.apply(this,arguments);hsDock('snap');return r}}
 {const _b=btHome;btHome=function(){const r=_b.apply(this,arguments);hsDock('bt');return r}}
+
+// ================= v10.37 — mixed-language speech: words inside ⟦ ⟧ are spoken by the Filipino voice =================
+// "What is ⟦ate⟧ in English?" → English voice: "What is" · Filipino voice: "ate" · English voice: "in English?"
+// Before, the English voice read the Tagalog word too ("ate" → "eight", "tasa" → "tasar").
+{const _say=say;say=function(t,rate,onb,lang){if(typeof t==='string'&&t.indexOf('⟦')>=0){const parts=t.split(/[⟦⟧]/);let p=Promise.resolve();
+  parts.forEach((seg,i)=>{seg=seg.trim();if(!seg||/^[?.!,]+$/.test(seg)&&!i)return;p=p.then(()=>_say(seg,rate,null,i%2?'fil':(lang||'en')))});return p}return _say(t,rate,onb,lang)}}
+// v10.38 — silent-voice watchdog: if the phone never starts speaking, show a one-tap fix (Tecno / Infinix / itel often ship without a working voice engine)
+window.__vsOk=false;window.__vsSilent=false;
+function vsSilent(){if(window.__vsOk||window.__vsSilent)return;window.__vsSilent=true;try{if(P&&P.settings&&P.settings.voice===false)return;
+  const d=document.createElement('div');d.id='vsquiet';d.style.cssText='position:fixed;left:10px;right:10px;top:66px;z-index:9998;background:#fff7e0;border:2px solid #f2c14e;border-radius:16px;padding:10px 12px;display:flex;gap:8px;align-items:center;box-shadow:0 6px 18px rgba(0,0,0,.2);font-weight:800;color:#6b4a00;max-width:520px;margin:0 auto';
+  d.innerHTML='<span style="font-size:24px">🔇</span><div style="flex:1;font-size:13px">Can\'t hear TUDLO?<br><small style="font-weight:600">This phone may need a voice app.</small></div><button class="btn sm" style="min-height:44px" onclick="this.parentNode.remove();voiceSetup()">Fix</button><button class="btn sec sm" style="min-height:44px" onclick="this.parentNode.remove()">✕</button>';
+  if(!document.getElementById('vsquiet'))document.body.appendChild(d)}catch(e){}}
+(function(){try{if(window.AndroidTTS||!window.speechSynthesis)return;const S=window.speechSynthesis;const _sp=S.speak.bind(S);
+  S.speak=function(u){let started=false;try{u.addEventListener('start',()=>{started=true;window.__vsOk=true;const q=document.getElementById('vsquiet');if(q)q.remove()});
+    u.addEventListener('error',e=>{const er=e&&e.error;if(er&&!/interrupted|canceled|not-allowed/.test(er))setTimeout(vsSilent,200)});
+    setTimeout(()=>{if(!started&&!window.__vsOk&&!S.speaking&&navigator.userActivation&&navigator.userActivation.hasBeenActive)vsSilent()},3000)}catch(e){}return _sp(u)}}catch(e){}})();
+(function(){try{if(window.AndroidTTS&&AndroidTTS.isReady)setTimeout(()=>{try{if(!AndroidTTS.isReady())vsSilent()}catch(e){}},4000)}catch(e){}})();
+// v10.39 — voice details on the Tagalog voice screen (to find out what a phone's browser really gives TUDLO) + Test English button
+function vsDiag(){let n=0,en='',fil='',eng=window.AndroidTTS?'TUDLO app (phone engine)':'Browser';try{const vs=window.speechSynthesis?speechSynthesis.getVoices():[];n=vs.length;en=VOICE.v?VOICE.v.name+' ('+VOICE.v.lang+')':'—';fil=VOICE.fil?VOICE.fil.name+' ('+VOICE.fil.lang+')':'—'}catch(e){}
+  let app='';try{if(window.AndroidTTS)app=' · ready: '+(AndroidTTS.isReady?AndroidTTS.isReady():'?')+' · Filipino installed: '+(AndroidTTS.hasFil?AndroidTTS.hasFil():'?')}catch(e){}
+  return `<details style="margin-top:8px;text-align:left"><summary class="muted" style="font-size:12px">🔧 Voice details (send a screenshot of this if it still sounds wrong)</summary><div class="muted" style="font-size:11.5px;line-height:1.4">Where: <b>${eng}</b>${app}<br>Voices the browser shared: <b>${n}</b><br>English voice: ${esc(en)}<br>Filipino voice: ${esc(fil)}<br>${n===0&&!window.AndroidTTS?'⚠️ This browser shares no voice list, so the phone\'s <b>default</b> text-to-speech language is used for everything. Use the <b>TUDLO app</b> for the right voice per language.':''}<br>${esc(navigator.userAgent.slice(0,120))}</div></details>`}
+{const _vs=voiceSetup;voiceSetup=function(){_vs.apply(this,arguments);try{const t=[...document.querySelectorAll('#mbox button')].find(b=>/Test Tagalog/.test(b.textContent));if(t&&!document.getElementById('vsen')){t.insertAdjacentHTML('afterend',` <button id="vsen" class="btn sec" onclick="say('Hello! Let us read together.',.85,null,'en')">🔊 Test English</button>`)}
+  const done=[...document.querySelectorAll('#mbox .row')].pop();if(done)done.insertAdjacentHTML('beforebegin',vsDiag())}catch(e){}}}
+// v10.40 — from Gemini's idea: when the browser has NO Filipino voice, read Tagalog with a close-sounding voice
+// (Indonesian → Malay → Spanish: same pure a-e-i-o-u vowels) instead of respelling it for the English voice ("ahteh").
+{const _pv2=pickVoice;pickVoice=function(){_pv2();try{VOICE.filAlt=false;if(!VOICE.fil){const vs=speechSynthesis.getVoices();
+  const alt=vs.find(v=>/^(id|in)[-_]/i.test(v.lang))||vs.find(v=>/^ms[-_]/i.test(v.lang))||vs.find(v=>/^es[-_](US|MX|ES)/i.test(v.lang))||vs.find(v=>/^es/i.test(v.lang));
+  if(alt){VOICE.fil=alt;VOICE.filAlt=true}}}catch(e){}};try{speechSynthesis.onvoiceschanged=pickVoice;pickVoice()}catch(e){}}
+// Tagalog words the close voice would still say the English way
+{const _fp=filPrep;filPrep=function(t){const r=_fp(t);try{if(VOICE.filAlt&&!window.AndroidTTS&&r[1]==='fil')r[0]=r[0].replace(/\bpo\b/gi,'poh').replace(/\bho\b/gi,'hoh').replace(/\byung\b/gi,'yong')}catch(e){}return r}}
+// voice screen: say honestly when the close voice is being used
+{const _vs2=voiceSetup;voiceSetup=function(){_vs2.apply(this,arguments);try{if(VOICE.filAlt&&!window.AndroidTTS){const box=[...document.querySelectorAll('#mbox div')].find(d=>/Real Filipino voice is ready/.test(d.textContent)&&d.children.length<=3);
+  if(box){box.style.background='#fff7e0';box.style.color='#8a5a00';box.innerHTML=`🟡 Using a close voice for Tagalog<br><small style="font-weight:600">${esc(VOICE.fil.name)} — better than English. Install the Filipino voice for the real thing.</small>`}}}catch(e){}}}
+
+// ================= v10.41 — 💻 Laptop layout (phones unchanged) =================
+// Research used: persistent visible navigation on wide screens (side rail, NN/g); primary action top-left where the eye starts (F-pattern eye-tracking, NN/g);
+// "my day" progress next to "learn & play" so nothing important is below the fold; lessons in a narrower centred column so the question,
+// picture and answers sit close together (Mayer's spatial-contiguity principle) and the eyes travel less; hover feedback for mouse users.
+const DESK_Q='(min-width: 900px)';function isDesk(){try{return matchMedia(DESK_Q).matches}catch(e){return false}}
+(function(){const st=document.createElement('style');st.textContent=`
+@media (min-width: 900px){
+ body.dsk-map #app{max-width:1240px!important;padding-left:116px!important;padding-right:20px!important}
+ body.dsk-les #app{max-width:880px!important}
+ body.dsk-map .mapx{padding-bottom:30px!important}
+ /* bottom bar → left rail */
+ body.dsk-map .mapx > .bnav{position:fixed!important;top:0;bottom:0;left:0;right:auto!important;width:100px;display:flex!important;flex-direction:column;justify-content:center;gap:12px;
+   padding:12px 8px!important;border-top:0!important;border-right:3px solid #c98a12;z-index:40;box-shadow:3px 0 12px rgba(0,0,0,.18)}
+ body.dsk-map .mapx > .bnav button{width:100%;min-height:76px;border-radius:16px;font-size:13px}
+ body.dsk-map .mapx > .bnav button span{font-size:28px}
+ /* two columns on Home */
+ .mapx .mxcols{display:grid;grid-template-columns:minmax(330px,5fr) 7fr;gap:18px;align-items:start;margin-top:8px}
+ .mapx .mxL,.mapx .mxR{min-width:0}.mapx .mxL > *,.mapx .mxR > *{margin-top:0}
+ .mapx .mxL > * + *,.mapx .mxR > * + *{margin-top:12px!important}
+ .mapx .mxL .mxfab{position:static!important;transform:none!important;width:100%!important;margin:10px 0 0!important;font-size:20px;padding:16px 10px}
+ .mapx .mxL .mxfab:active{transform:translateY(3px)!important}
+ .mapx .mxL .duo{grid-template-columns:1fr 1fr}
+ .mapx .mxR .mxcards{grid-template-columns:repeat(3,1fr)!important}
+ .mapx .mxR .mxapps{grid-template-columns:repeat(6,1fr)!important}
+ .mapx[data-band=little] .mxR .mxapps{grid-template-columns:repeat(4,1fr)!important}
+ /* subject page: more lessons per row */
+ body.dsk-map .mapx[data-v=subj] .lgrid{gap:12px!important}
+ body.dsk-map .mapx[data-v=subj] .lgrid > .nwrap{flex:0 1 230px!important;width:auto!important;max-width:none!important}
+ body.dsk-map .mapx[data-v=subj] .nwrap > .knode{width:100%!important;max-width:none!important}
+}
+.mapx > .mxsec,.mapx .mxR > .mxsec{display:inline-flex!important;background:rgba(255,253,247,.92);border-radius:999px;padding:4px 12px!important;box-shadow:0 2px 6px rgba(0,0,0,.12);width:auto}
+@media (hover:hover){.mapx .mxcard,.mapx .mxapp .ic,.mapx .knode,.mapx .mxfoot button{transition:transform .12s,filter .12s}
+ .mapx .mxcard:hover,.mapx .knode:hover,.mapx .mxfoot button:hover{transform:translateY(-3px);filter:brightness(1.05)}
+ .mapx .mxapp:hover .ic{transform:translateY(-3px) scale(1.05)}}`;document.head.appendChild(st)})();
+function dskMark(){try{const m=!!document.querySelector('#app > .kid.mapx');document.body.classList.toggle('dsk-map',m&&isDesk());
+  const les=!m&&!!document.querySelector('#app > .kid');document.body.classList.toggle('dsk-les',les&&isDesk())}catch(e){}}
+{const _l=mapxLayout;mapxLayout=function(){_l.apply(this,arguments);try{dskMark();const kid=document.querySelector('#app > .kid.mapx');if(!kid||!isDesk()||kid.querySelector('.mxcols'))return;
+  const q=s=>kid.querySelector(':scope > '+s);const cols=document.createElement('div');cols.className='mxcols v-h';const L=document.createElement('div');L.className='mxL';const R=document.createElement('div');R.className='mxR';cols.append(L,R);
+  const anchor=q('#qotd')||q('.mxhero');if(!anchor)return;kid.insertBefore(cols,anchor);
+  const left=['#qotd','.mxhero','.mxfab','#vsban','#mxnext','#mxprog','.duo.v-h','.rankc','.mxfoot'];
+  left.forEach(s=>{const e=q(s);if(e)L.appendChild(e)});
+  [...kid.querySelectorAll(':scope > .mxsec, :scope > .mxcards, :scope > .mxapps')].forEach(e=>R.appendChild(e))}catch(e){console.warn('dsk',e)}}}
+{const _sc=screen;screen=function(){const r=_sc.apply(this,arguments);dskMark();return r}}
+let __dskW=isDesk();window.addEventListener('resize',()=>{const d=isDesk();if(d!==__dskW){__dskW=d;try{if(document.querySelector('#app > .kid.mapx'))scrYoung();else dskMark()}catch(e){}}});
+// keyboard on laptops: press 1–9 to pick an answer in lessons (Enter/Space for Next already works); small number shown on each answer
+(function(){const st=document.createElement('style');st.textContent=`@media (hover:hover) and (min-width:900px){#app{counter-reset:kb}#app .kbtn{position:relative;counter-increment:kb}
+ #app .kbtn::after{content:counter(kb);position:absolute;top:4px;left:7px;font-size:11px;font-weight:900;opacity:.45;font-family:system-ui,sans-serif}}`;document.head.appendChild(st)})();
+addEventListener('keydown',e=>{try{if(!YL||e.ctrlKey||e.metaKey||e.altKey)return;if(/INPUT|TEXTAREA|SELECT/.test((e.target||{}).tagName||''))return;const m=document.getElementById('modal');if(m&&m.classList.contains('on'))return;
+  const n=parseInt(e.key,10);if(!(n>=1&&n<=9))return;const bs=[...document.querySelectorAll('#app .kbtn')].filter(b=>b.offsetParent&&!b.disabled);if(n<=bs.length){e.preventDefault();bs[n-1].click()}}catch(err){}});
+// v10.42 — 📱➡️ tablets held upright (600–899 px wide). Landscape tablets already get the laptop layout above (touch-friendly: no hover-only parts).
+// More per row instead of stretched phone cards; the Start button sits under the picture instead of floating over the subjects
+// (tablets are held at the sides or laid flat, so the middle of the screen is the easy reach — not the bottom edge).
+const TAB_Q='(min-width: 600px) and (max-width: 899px)';function isTabP(){try{return matchMedia(TAB_Q).matches}catch(e){return false}}
+(function(){const st=document.createElement('style');st.textContent=`
+@media (min-width: 600px) and (max-width: 899px){
+ #app{max-width:860px!important}
+ .mapx{padding-bottom:96px!important}
+ .mapx .mxcards{grid-template-columns:repeat(3,1fr)!important;gap:10px}
+ .mapx[data-band=little] .mxcards .mxcard{min-height:112px}
+ .mapx .mxapps{grid-template-columns:repeat(6,1fr)!important}
+ .mapx[data-band=little] .mxapps{grid-template-columns:repeat(4,1fr)!important}
+ .mapx > .mxfoot{grid-template-columns:repeat(4,1fr)!important}
+ .mapx > .duo{gap:12px}
+ .mapx .mxfab.tabfab{position:static!important;transform:none!important;width:100%!important;margin:10px 0!important;font-size:21px;padding:17px 10px}
+ .mapx .mxfab.tabfab:active{transform:translateY(3px)!important}
+ .mapx > .bnav button{min-height:62px}.mapx > .bnav span{font-size:28px}
+ body.dsk-les #app,#app{max-width:860px!important}
+}`;document.head.appendChild(st)})();
+{const _l=mapxLayout;mapxLayout=function(){_l.apply(this,arguments);try{const kid=document.querySelector('#app > .kid.mapx');if(!kid||!isTabP())return;const f=kid.querySelector(':scope > .mxfab'),h=kid.querySelector(':scope > .mxhero');
+  if(f&&h){f.classList.add('tabfab','v-h');h.after(f)}}catch(e){}}}
+let __tabW=isTabP();window.addEventListener('resize',()=>{const t=isTabP();if(t!==__tabW){__tabW=t;try{if(document.querySelector('#app > .kid.mapx'))scrYoung()}catch(e){}}});
 
 // TUDLO grade pack — Grade 2 (MATATAG: Filipino, English, Mathematics, GMRC, Makabansa)
 (function(){
