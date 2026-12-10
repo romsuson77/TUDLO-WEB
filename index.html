@@ -1039,7 +1039,7 @@ function scrTitle(){P=null;const profs=Object.entries(STORE.profiles).filter(([i
    <div class="crests">${CRESTS.map(c=>`<button class="${c===newCrest?'on':''}" onclick="newCrest='${c}';document.querySelectorAll('.crests button').forEach(b=>b.classList.toggle('on',b.textContent==='${c}'))">${c}</button>`).join('')}</div>
    <div class="center" style="margin-top:14px"><button class="btn" onclick="createProfile()">🏰 Found my Kingdom</button></div>
    ${MEMONLY?'<p class="muted center">Note: this browser is not allowing saving, so progress lasts only while this page is open.</p>':''}
-  </div><p class="center acr">${ED.foot}</p><p class="center" style="color:#9fb0d8;font-size:12px;margin:2px 0 0">TUDLO v10.21 · 9 Dec 2026 · 🧠 Brain Lab + 🥷 Ninja tricks</p>`)}
+  </div><p class="center acr">${ED.foot}</p><p class="center" style="color:#9fb0d8;font-size:12px;margin:2px 0 0">TUDLO v10.36 · 10 Dec 2026 · 🎓 Grade 7–12 bottom dock</p>`)}
 function createProfile(){const n=($('#pname').value||'').trim();if(!n){$('#pname').focus();toast('✍️ Type your name first, Commander!');return}
   const id='p'+Date.now();STORE.profiles[id]=newProfile(n,newCrest);STORE.current=id;P=STORE.profiles[id];if(newMode!=='g6'){P.young=true;P.yk.grade=newGrade;P.intro=true;P.assess={done:true,skipped:true,res:{}};save();scrYoung();return}save();scrKingdom()}
 function pickProfile(id){STORE.current=id;P=STORE.profiles[id];migrate();save();P.young?scrYoung():scrKingdom()}
@@ -8042,7 +8042,8 @@ remWeek=function(){const a=remAttendance(7);return{due:a.length,done:a.filter(x=
 const remEvTxt=e=>{const nm=P.name;if(e.kind==='mock')return[`📝 Mock exam time, ${nm}!`,`No classes today${e.why?' ('+e.why+')':''} — take a timed mock exam in the 🏫 Entrance Exams reviewer.`];
   if(e.kind==='ome')return[`🏆 TUDLO Official Mock Exam is open!`,`${nm}, the national mock exam is open until Sunday 9:00 PM. Results and ranking come right after.`];
   if(e.kind==='omeres')return[`🏆 Official Mock Exam results are out`,`${nm}, see your final rank and the subjects to review more.`];
-  return[`⏰ Review time, ${nm}!`,`${remPlan().min} minutes of TUDLO review now. ${typeof quoteFor==='function'?quoteFor(e.at):'Little by little, every day.'}`]};
+  if(new Date(e.at).getHours()<12)return[`⚡ 5-minute Baon Blitz, ${nm}?`,`Optional — 5 quick minutes before school. Your main session is tonight. 🌙`];
+  return[`⏰ Review time, ${nm}!`,`${remPlan().min} minutes of TUDLO tonight — your main session. ${typeof quoteFor==='function'?quoteFor(e.at):'Little by little, every day.'}`]};
 remPush=function(){try{const R=remPlan();if(!window.AndroidReminder||!AndroidReminder.set)return;const ev=remEvents(45).filter(e=>e.at>new Date()).slice(0,150).map(e=>{const [t,x]=remEvTxt(e);return[e.at.getTime(),t,x]});
   AndroidReminder.set(JSON.stringify({on:!!R.on,times:R.times,days:R.days,title:`⏰ Review time, ${P.name}!`,text:`${R.min}–30 minutes of TUDLO review now. Tap to start — little by little, every day you choose.`,ev}))}catch(e){}};
 function remOffToggle(k){const R=remPlan();const base=(()=>{const s=R.sch.indexOf(k),o=R.off.indexOf(k);if(s>=0)R.sch.splice(s,1);if(o>=0)R.off.splice(o,1);return noClass(new Date(k+'T12:00'))})();
@@ -9071,10 +9072,11 @@ let MG=null;
 function mgStart(){const b=blBand();MG={n:b===0?2:b===1?3:4,best:0,round:0,rounds:10,show:b===0?2600:b===1?2000:1500};mgRound()}
 function mgRound(){const M=MG;if(!M)return;if(M.round>=M.rounds)return mgEnd();M.round++;const size=M.n>=7?5:4;const cells=shuffle([...Array(size*size).keys()]).slice(0,M.n);M.cells=cells;M.size=size;M.next=1;M.hidden=false;
   screen(`<div class="kid">${ytop()}<div class="card center"><div style="display:flex;justify-content:space-between;font-weight:800"><span>🧩 Memory Grid</span><span>Round ${M.round}/${M.rounds}</span><span>🔢 ${M.n} numbers</span></div>
-   <p id="mgmsg" style="font-weight:800;margin:6px 0">👀 Remember where each number is!</p>
+   <p id="mgmsg" style="font-weight:800;margin:6px 0">👀 Remember where each number is! <small class="muted">(${((M.show+Math.max(0,M.n-4)*250+Math.max(0,M.n-6)*700)/1000).toFixed(1)} s)</small></p>
    <div id="mggrid" style="display:grid;grid-template-columns:repeat(${size},1fr);gap:6px;max-width:${size*78}px;margin:0 auto">${[...Array(size*size).keys()].map(i=>{const k=cells.indexOf(i);
      return `<button class="btn ${k>=0?'':'sec'}" style="aspect-ratio:1;font-size:30px;padding:0;${k>=0?'':'opacity:.35'}" onclick="mgTap(${i})" id="mg${i}">${k>=0?k+1:''}</button>`}).join('')}</div></div></div>`);
-  clearTimeout(M.tm);M.tm=setTimeout(()=>{if(MG!==M)return;M.hidden=true;M.cells.forEach(i=>{const b=document.getElementById('mg'+i);if(b){b.textContent='';b.style.background='#14213d'}});const m=document.getElementById('mgmsg');if(m)m.textContent='👆 Tap them in order: 1, 2, 3…'},M.show)}
+  const showMs=M.show+Math.max(0,M.n-4)*250+Math.max(0,M.n-6)*700;   // more numbers → more time to look (7 → +1.2 s, 9 → +2.6 s)
+  clearTimeout(M.tm);M.tm=setTimeout(()=>{if(MG!==M)return;M.hidden=true;M.cells.forEach(i=>{const b=document.getElementById('mg'+i);if(b){b.textContent='';b.style.background='#14213d'}});const m=document.getElementById('mgmsg');if(m)m.textContent='👆 Tap them in order: 1, 2, 3…'},showMs)}
 function mgTap(i){const M=MG;if(!M||!M.hidden)return;const k=M.cells.indexOf(i);const b=document.getElementById('mg'+i);
   if(k===M.next-1){M.next++;if(b){b.textContent=k+1;b.style.background='#2e9d5b'}SFX.coin&&SFX.coin();try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}
     if(M.next>M.n){M.best=Math.max(M.best,M.n);M.n=Math.min(M.n+1,12);M.hidden=false;setTimeout(()=>{if(MG===M)mgRound()},600)}}
@@ -9183,6 +9185,894 @@ function bqEnd(){const B=BQ;BQ=null;P.bl=P.bl||{};const nb=B.ok>(P.bl[B.k]||0);i
   if(mg)mg.insertAdjacentHTML('afterend',html);else pb.firstElementChild.insertAdjacentHTML('afterend',html)}}catch(e){}return r}}
 {const _rn=revNotes;revNotes=function(g,s,q){const r=_rn.apply(this,arguments);try{if(s==='brain'&&!document.getElementById('prscx')){const c=document.querySelector('.card');const T=BL_TECH.figure;
   c&&c.insertAdjacentHTML('beforeend',`<div id="prscx" class="lesson" style="margin-top:10px;text-align:left"><b>🥷 ${T[1]}</b><ol style="margin:6px 0 0;padding-left:20px">${T[2].map(x=>`<li>${x}</li>`).join('')}</ol></div>`)}}catch(e){}return r}}
+
+// ================= v10.22 — ✍️ type-the-answer drills (recall, not just recognition) + ⚡ optional morning Baon Blitz =================
+// In reviewer DRILLS for Grades 3–12 Math and Science, every other question with a short answer asks the student to TYPE it.
+// "Show choices" is always there. Mock exams stay multiple choice.
+function rvPlain(h){const d=document.createElement('div');d.innerHTML=String(h);return (d.textContent||'').trim()}
+function rvNorm(s){return rvPlain(s).toLowerCase().replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}]/gu,'').replace(/[−–]/g,'-').replace(/₱|php/g,'').replace(/(\d),(\d{3})/g,'$1$2')
+  .replace(/^(a|an|the|ang|mga|ng)\s+/,'').replace(/[^a-z0-9ñ./%:\- ]/g,' ').replace(/\s+/g,' ').trim()}
+function rvLev(a,b){if(Math.abs(a.length-b.length)>1)return 9;const m=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){let p=m[0];m[0]=i;for(let j=1;j<=b.length;j++){const t=m[j];m[j]=Math.min(m[j]+1,m[j-1]+1,p+(a[i-1]===b[j-1]?0:1));p=t}}return m[b.length]}
+function rvTypeKind(R,it){const g=+R.g;if(!(g>=3&&g<=12)||R.s==='mist'||String(R.s).startsWith('dk_'))return null;const S=REV[g]&&REV[g][R.s];const nm=(S&&S.name)||'';
+  const math=R.s==='math'||/Math/i.test(nm),sci=R.s==='sci'||/Science/i.test(nm);if(!math&&!sci)return null;const ans=rvNorm(it.choices[it.a]);if(!ans||/<svg|<img/i.test(it.choices.join('')))return null;
+  if(math&&/^-?[\d.\/:% ]+[a-z²³ ]{0,5}$/.test(ans)&&ans.length<=14&&/\d/.test(ans))return 'num';
+  if(sci&&/^[a-zñ\- ]+$/.test(ans)&&ans.length<=18&&ans.split(' ').length<=3)return 'word';return null}
+function rvTypedOk(kind,typed,ans){const t=rvNorm(typed),a=rvNorm(ans);if(!t)return 0;if(t===a)return 2;
+  if(kind==='num'){const num=x=>{const m=x.match(/-?[\d.]+(\/[\d.]+)?/);if(!m)return NaN;return m[1]?parseFloat(m[0])/parseFloat(m[1].slice(1)):parseFloat(m[0])};const nt=num(t),na=num(a);
+    if(isFinite(nt)&&isFinite(na)&&Math.abs(nt-na)<1e-9&&(t.replace(/[\d.\/\- ]/g,'')===''||t.replace(/[\d.\/\- ]/g,'')===a.replace(/[\d.\/\- ]/g,'')))return 2;return 0}
+  if(a.length>=5&&rvLev(t,a)<=1)return 1;if(a.endsWith('s')&&t===a.slice(0,-1)||t.endsWith('s')&&a===t.slice(0,-1))return 1;return 0}
+{const _q=rvDrillQ;rvDrillQ=function(){const r=_q.apply(this,arguments);try{const R=RV;const it=R&&R.cur;const kind=it&&rvTypeKind(R,it);if(!kind)return r;R.tyN=(R.tyN||0)+1;if(R.tyN%2===0)return r;
+  const ch=document.getElementById('rvch');if(!ch)return r;ch.style.display='none';R.typing=kind;
+  ch.insertAdjacentHTML('beforebegin',`<div id="rvtype"><div class="muted" style="font-size:13px;margin-bottom:4px">✍️ <b>Type the answer</b> — remembering it yourself makes it stick for the real exam.</div>
+   <div class="row" style="gap:8px"><input id="rvtin" class="txt" style="flex:1;font-size:20px" ${kind==='num'?'inputmode="decimal"':''} autocomplete="off" spellcheck="false" placeholder="${kind==='num'?'e.g. 42, 3/4, 12 cm':'your answer'}"><button class="btn green" onclick="rvTypeCheck()">✔ Check</button></div>
+   <button class="btn sec sm" style="margin-top:6px" onclick="rvTypeShow()">🔤 Show choices</button></div>`);
+  const inp=document.getElementById('rvtin');if(inp){inp.focus();inp.addEventListener('keydown',e=>{if(e.key==='Enter')rvTypeCheck()})}}catch(e){}return r}}
+function rvTypeShow(){const t=document.getElementById('rvtype');if(t)t.remove();const ch=document.getElementById('rvch');if(ch)ch.style.display='';if(RV)RV.typing=null}
+function rvTypeCheck(){const R=RV;if(!R||R.done||!R.typing)return;const it=R.cur;const typed=(document.getElementById('rvtin')||{}).value||'';if(!typed.trim())return toast('✍️ Type your answer first');
+  const res=rvTypedOk(R.typing,typed,it.choices[it.a]);const bs=[...document.querySelectorAll('#rvch button')];const k=res?it.a:bs.findIndex((_,i)=>i!==it.a);
+  const t=document.getElementById('rvtype');if(t)t.innerHTML=`<div class="muted" style="font-size:14px">You typed: <b>${esc(typed)}</b>${res===1?' — ✔ close enough! Check the spelling below.':''}</div>`;
+  const ch=document.getElementById('rvch');if(ch)ch.style.display='';R.typing=null;rvDrillPick(k,bs[k]);if(res){R.typedOk=(R.typedOk||0)+1}}
+
+// ---------- ⚡ morning = optional 5-minute Baon Blitz; evening = the main session ----------
+{const _y=scrYoung;scrYoung=function(){const r=_y.apply(this,arguments);try{const pb=document.getElementById('plbox');const h=new Date().getHours();
+  if(pb&&h>=4&&h<12&&+P.yk.grade>=1&&+P.yk.grade<100&&!document.getElementById('baonbtn')){pb.insertAdjacentHTML('afterbegin',`<button id="baonbtn" class="btn" style="width:100%;margin-bottom:6px;background:linear-gradient(135deg,#ffb347,#ffcc33);color:#14213d" onclick="tfStart()">⚡ 5-minute Baon Blitz <small style="font-weight:700">— optional before school</small></button>`)}}catch(e){}return r}}
+
+// ================= v10.23 — Grades 8–12: sales paused while their reviewers are written (free preview) =================
+// Keep this list the same as PAUSED_GRADES on the GURO server. Remove a grade here (and there) when its reviewers are done.
+const PAUSED_G=[8,9,10,11,12];
+function gPaused(g){return PAUSED_G.includes(+g)}
+{const _ha=hasAccess;hasAccess=function(){if(P&&P.young&&gPaused(P.yk.grade))return true;return _ha.apply(this,arguments)}}
+{const _pw=payWall;payWall=function(){if(P&&P.young&&gPaused(P.yk.grade)){modal(`<div class="center"><div style="font-size:54px">📚</div><h2>${esc(GRADE_NAMES[P.yk.grade]||'This grade')} is a free preview</h2>
+   <p>The full ${esc(GRADE_NAMES[P.yk.grade]||'')} subject reviewers are still being written, so there is <b>nothing to pay</b> for this grade yet. Everything that is ready — Brain Puzzles, Brain Lab, Mental Math Dojo, Snap Notes and battles — is free for now.</p><button class="btn green" onclick="closeModal()">OK</button></div>`);return}
+  const r=_pw.apply(this,arguments);try{document.querySelectorAll('#app option, #mbox option').forEach(o=>{if(gPaused(o.value))o.remove()})}catch(e){}return r}}
+// grade tiles and the map chip say "free preview"
+{const _g=scrGrades;scrGrades=function(){const r=_g.apply(this,arguments);try{document.querySelectorAll('.gtile').forEach(t=>{const m=/tlGrade\((\d+)\)/.exec(t.getAttribute('onclick')||'');if(m&&gPaused(m[1])&&!t.querySelector('.gpv'))t.insertAdjacentHTML('beforeend','<span class="gpv" style="display:inline-block;margin-top:4px;background:#2e9d5b;color:#fff;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:800">FREE PREVIEW · reviewers coming</span>')})}catch(e){}return r}}
+{const _y=scrYoung;scrYoung=function(){const r=_y.apply(this,arguments);try{if(P&&gPaused(P.yk.grade))document.querySelectorAll('button.trial').forEach(b=>{b.textContent='🆓 Free preview';b.setAttribute('onclick','payWall()')})}catch(e){}return r}}
+
+// ================= v10.24 — 🚦 Left & Right Dojo (Kinder 1 · Kinder 2 · Grade 1) =================
+// Directionality practice, rebuilt from the user's Gemini prototype in TUDLO's own style (works offline, no Tailwind/CDN):
+//  👟 Shoe Match (half stickers meet in the middle when the shoes are on the right feet)
+//  ✋ Left or Right? (hands from above: the LEFT thumb and pointer make an "L")
+//  🛏️ b d p q — the "bed" picture: b is the headboard (line first), d is the footboard (line last)
+//  🚦 Green-to-Red Spelling: fill the boxes from green to red; a mirror spelling (w-o-c for cow) is rescued kindly, then blend with the slider
+// Mirror writing and letter reversals are normal up to about age 7–8. TUDLO never buzzes or takes points for them.
+const DIR_WORDS=[['cat','🐱'],['dog','🐶'],['sun','☀️'],['pig','🐷'],['bed','🛏️'],['bus','🚌'],['hat','👒'],['fox','🦊'],['bat','🦇'],['hen','🐔'],['map','🗺️'],['net','🥅'],['cow','🐄'],['box','📦'],['web','🕸️'],['cup','☕'],['jam','🍓'],['van','🚐']];
+function dirSt(){P.dir=P.dir||{shoes:0,hands:0,bd:0,words:0,tries:0,rescue:0,log:[]};return P.dir}
+function dirOk(){const g=+P.yk.grade;return g===101||g===102||g===1||g===2}
+function dirSay(t){try{say(t,.92,null,'en')}catch(e){}}
+function dirHome(){const D=dirSt();
+  screen(`<div class="kid">${ytop()}<div class="card"><div style="display:flex;gap:8px;align-items:center"><button class="btn sec sm" onclick="go('young')">◀</button><h2 style="margin:0;flex:1">🚦 Left & Right Dojo</h2></div>
+   <p class="muted" style="margin:6px 0 10px">Reading and writing go from <b style="color:#2e9d5b">🟢 green (left)</b> to <b style="color:#e74c3c">🔴 red (right)</b>. Practise left and right with your body, shoes and letters!</p>
+   <button class="btn" style="width:100%;text-align:left" onclick="shoeStart()">👟 <b>Shoe Match</b> <small>— are the shoes on the right feet?</small></button>
+   <button class="btn" style="width:100%;text-align:left;margin-top:8px" onclick="handStart()">✋ <b>Left or Right?</b> <small>— find the L hand</small></button>
+   <button class="btn" style="width:100%;text-align:left;margin-top:8px" onclick="bdStart2()">🛏️ <b>b d p q</b> <small>— the "bed" trick</small></button>
+   <button class="btn" style="width:100%;text-align:left;margin-top:8px" onclick="g2rStart()">🚦 <b>Green-to-Red Spelling</b> <small>— spell, then slide to read</small></button>
+   <div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn sm ${P.lefty?'green':'sec'}" onclick="P.lefty=!P.lefty;save();dirHome()">✋ I write with my left hand: <b>${P.lefty?'YES':'no'}</b></button><button class="btn sec sm" onclick="grownGate(dirParent)">📊 For parents</button></div>
+   ${P.lefty?`<div class="lesson" style="margin-top:8px;font-size:14px">✋ <b>Lefty tips:</b> put the paper a little to the <b>left</b> of the middle of your body and tilt it slightly <b>clockwise</b>, so your hand stays <b>below</b> the line and you can see what you wrote. Hold the pencil a bit higher up.</div>`:''}
+   <p class="muted" style="font-size:13px;margin-top:8px">⭐ ${D.shoes} shoes · ${D.hands} hands · ${D.bd} letters · ${D.words} words</p></div></div>`);dirSay('Left and Right Dojo! Green is left, red is right.')}
+
+// ---------- 👟 Shoe Match ----------
+// A left shoe: inner arch (scoop) on its RIGHT side, big toe at the top right. Half a sticker sits on the inner heel edge.
+const SHOE_ST=[['#f39c12','★'],['#e84393','♥'],['#27ae60','▲'],['#2980b9','●'],['#8e44ad','✿']];
+function shoeSVG(left,st,uid){const path='M46 8 C74 4 90 26 88 56 C86 78 74 92 76 116 C79 144 70 170 48 172 C26 174 16 152 18 120 C20 92 12 62 16 40 C19 20 30 10 46 8 Z';
+  const cx=86,cy=140;const cl='shc'+uid;
+  return `<svg viewBox="0 0 96 180" style="width:110px;height:auto;display:block"><g ${left?'':'transform="translate(96,0) scale(-1,1)"'}>
+   <path d="${path}" fill="#7fc8f8" stroke="#1d5f8a" stroke-width="4"/><path d="M30 40 Q50 30 72 42" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M28 60 Q50 50 74 62" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round"/>
+   <ellipse cx="54" cy="130" rx="28" ry="36" fill="#fff8dc" stroke="#c99a2e" stroke-width="3"/>
+   <defs><clipPath id="${cl}"><rect x="0" y="0" width="${cx}" height="180"/></clipPath></defs>
+   <g clip-path="url(#${cl})"><circle cx="${cx}" cy="${cy}" r="18" fill="${st[0]}"/><text x="${cx}" y="${cy+9}" text-anchor="middle" font-size="26" fill="#fff">${st[1]}</text></g></g></svg>`}
+let SH=null;
+function shoeStart(){SH={round:0,ok:0};shoeRound()}
+function shoeRound(){const S=SH;if(!S)return;if(S.round>=8)return dirDone('👟','Shoe Match',S.ok,8,'shoes');S.round++;S.swapped=Math.random()<.6;S.st=pick(SHOE_ST);S.fixed=false;shoeDraw();dirSay('Are the shoes on the right feet?')}
+function shoeDraw(){const S=SH;const L=shoeSVG(true,S.st,'a'+S.round),R=shoeSVG(false,S.st,'b'+S.round);const done=S.fixed;
+  screen(`<div class="kid">${ytop()}<div class="card center"><div style="display:flex;justify-content:space-between;font-weight:800"><span>👟 Shoe Match</span><span>${S.round}/8</span><span>✅ ${S.ok}</span></div>
+   <p style="font-weight:800;margin:6px 0">${done?'💖 The sticker halves meet in the middle!':'Look inside the heels. Are the shoes on the right feet?'}</p>
+   <div style="display:flex;justify-content:space-between;max-width:260px;margin:0 auto;font-weight:800;font-size:13px"><span style="color:#2e9d5b">🟢 LEFT foot</span><span style="color:#e74c3c">RIGHT foot 🔴</span></div>
+   <div style="display:flex;justify-content:center;gap:0;margin:6px 0 10px">${S.swapped?R+L:L+R}</div>
+   ${done?`<button class="btn green" onclick="shoeRound()">👣 Next pair ▶</button>`:`<div class="row" style="gap:10px;justify-content:center"><button class="btn green" style="font-size:20px" onclick="shoeAns(true)">✅ Yes, ready!</button><button class="btn" style="font-size:20px" onclick="shoeAns(false)">🔄 Swap them</button></div>`}
+   <p class="muted" style="font-size:13px;margin-top:8px">💡 Tip: the curvy inside edges face each other, and the sticker halves make one whole picture.</p></div></div>`)}
+function shoeAns(ready){const S=SH;if(!S||S.fixed)return;const right=ready===!S.swapped;
+  if(right){S.ok++;SFX.coin&&SFX.coin();dirSt().shoes++;save()}else SFX.miss&&SFX.miss();
+  if(S.swapped&&!ready){S.swapped=false}else if(S.swapped&&ready){toast('💡 Look again — the sticker halves are apart. Let\'s swap!');S.swapped=false}else if(!S.swapped&&!ready){toast('💡 They were already right — the halves were touching!')}
+  S.fixed=true;shoeDraw();if(right){confetti(20);dirSay('Yes! The sticker halves meet in the middle!')}}
+
+// ---------- ✋ Left or Right? (hands from above) ----------
+function handSVG(left,hi){const f='#f8c9a0',s='#b5651d';const fingers=left?[[18,46,15,50],[36,32,16,62],[55,26,17,66],[75,36,16,58]]:[[22,36,16,58],[41,26,17,66],[61,32,16,62],[80,46,15,50]];
+  const thumb=left?'M90 104 Q118 94 124 110 Q127 124 92 132 Z':'M24 104 Q-4 94 -10 110 Q-13 124 22 132 Z';
+  return `<svg viewBox="-14 0 142 190" style="width:130px;height:auto">${fingers.map(([x,y,w,h])=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${w/2}" fill="${f}" stroke="${s}" stroke-width="3"/>`).join('')}
+   <rect x="16" y="76" width="82" height="80" rx="26" fill="${f}" stroke="${s}" stroke-width="3"/><path d="${thumb}" fill="${f}" stroke="${s}" stroke-width="3"/><rect x="28" y="148" width="58" height="40" rx="12" fill="${f}" stroke="${s}" stroke-width="3"/>
+   ${hi&&left?'<path d="M84 44 L84 118 L118 118" fill="none" stroke="#2e9d5b" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="7 5"/>':''}</svg>`}
+let HD=null;
+function handStart(){HD={round:0,ok:0};handRound()}
+function handRound(){const H=HD;if(!H)return;if(H.round>=8)return dirDone('✋','Left or Right?',H.ok,8,'hands');H.round++;H.ask=Math.random()<.5?'left':'right';H.flip=Math.random()<.5;H.done=false;handDraw();dirSay(`Tap the ${H.ask.toUpperCase()} hand!`)}
+function handDraw(){const H=HD;const a=`<button class="btn sec" style="padding:6px" onclick="handAns('left')">${handSVG(true,H.done)}</button>`,b=`<button class="btn sec" style="padding:6px" onclick="handAns('right')">${handSVG(false,false)}</button>`;
+  screen(`<div class="kid">${ytop()}<div class="card center"><div style="display:flex;justify-content:space-between;font-weight:800"><span>✋ Left or Right?</span><span>${H.round}/8</span><span>✅ ${H.ok}</span></div>
+   <p style="font-size:22px;font-weight:900;margin:8px 0">Tap the <span style="color:${H.ask==='left'?'#2e9d5b':'#e74c3c'}">${H.ask==='left'?'🟢 LEFT':'🔴 RIGHT'}</span> hand!</p>
+   <p class="muted" style="margin:0 0 8px;font-size:14px">Both hands are flat on the table, seen from above.</p>
+   <div style="display:flex;justify-content:center;gap:10px">${a}${b}</div>
+   <div id="hdfb" style="min-height:40px;margin-top:8px"></div>
+   <p class="muted" style="font-size:13px">💡 Put your own hands flat on the table: your <b>left</b> pointer finger and thumb make an <b>L</b>.</p></div></div>`)}
+function handAns(side){const H=HD;if(!H||H.done)return;const ok=side===H.ask;H.done=true;if(ok){H.ok++;dirSt().hands++;save();SFX.coin&&SFX.coin()}else SFX.miss&&SFX.miss();
+  handDraw();const fb=document.getElementById('hdfb');if(fb)fb.innerHTML=`<b>${ok?'✅ Yes!':'💡 Look for the L!'}</b> The <b style="color:#2e9d5b">left</b> hand's pointer and thumb make an <b>L</b>. <button class="btn green sm" onclick="handRound()">Next ▶</button>`;dirSay(ok?'Yes! Great job!':'Look for the L shape. That is your left hand.')}
+
+// ---------- 🛏️ b d p q ----------
+const BD_HINT={b:'b is the HEADBOARD of the bed: first the straight line, then the round belly → b.',d:'d is the FOOTBOARD: first the round belly, then the straight line → d.',p:'p: the line goes DOWN first on the left, then the round belly → p.',q:'q: first the round face, then the tail goes DOWN on the right → q.'};
+const BD_WORD={b:['ball','🏀'],d:['dog','🐶'],p:['pig','🐷'],q:['queen','👑']};
+function bedSVG(){return `<svg viewBox="0 0 460 150" style="width:100%;max-width:420px"><rect x="70" y="86" width="320" height="30" rx="10" fill="#bde3fb" stroke="#1d7fc4" stroke-width="3"/><rect x="96" y="66" width="66" height="22" rx="10" fill="#fff" stroke="#999" stroke-width="2"/>
+  <circle cx="30" cy="84" r="13" fill="#2e9d5b"/><circle cx="430" cy="84" r="13" fill="#e74c3c"/><line x1="76" y1="20" x2="76" y2="136" stroke="#2e9d5b" stroke-width="14" stroke-linecap="round"/><circle cx="110" cy="100" r="30" fill="none" stroke="#2e9d5b" stroke-width="10"/>
+  <text x="230" y="114" text-anchor="middle" font-size="72" font-weight="900" fill="#f39c12" font-family="system-ui">e</text><line x1="384" y1="20" x2="384" y2="136" stroke="#e74c3c" stroke-width="14" stroke-linecap="round"/><circle cx="350" cy="100" r="30" fill="none" stroke="#e74c3c" stroke-width="10"/></svg>`}
+let BB=null;
+function bdStart2(){BB={round:0,ok:0,miss:0};bdRound2()}
+function bdRound2(){const B=BB;if(!B)return;if(B.round>=10)return dirDone('🛏️','b d p q',B.ok,10,'bd');B.round++;const g=+P.yk.grade;const pool=g===101?['b','d']:['b','d','p','q'];let x;do{x=pick(pool)}while(x===B.cur&&pool.length>1);B.cur=x;B.tried=false;bdDraw2();dirSay('Which letter is this?')}
+function bdDraw2(fb){const B=BB;const pool=+P.yk.grade===101?['b','d']:['b','d','p','q'];
+  screen(`<div class="kid">${ytop()}<div class="card center"><div style="display:flex;justify-content:space-between;font-weight:800"><span>🛏️ b d p q</span><span>${B.round}/10</span><span>✅ ${B.ok}</span></div>
+   ${bedSVG()}<p class="muted" style="margin:2px 0 8px;font-size:14px">In the word <b>bed</b>, <b style="color:#2e9d5b">b</b> is the headboard on the left and <b style="color:#e74c3c">d</b> is the footboard on the right.</p>
+   <div style="font-size:96px;font-weight:900;line-height:1;margin:6px auto;width:130px;background:#fff3c4;border-radius:22px;border:4px solid #f2b632;font-family:system-ui">${B.cur}</div>
+   <div style="display:grid;grid-template-columns:repeat(${pool.length},1fr);gap:8px;margin-top:10px">${pool.map(l=>`<button class="btn sec" style="font-size:20px" onclick="bdPick('${l}')"><span style="font-size:34px;font-weight:900;font-family:system-ui">${l}</span><br><small>${BD_WORD[l][1]} ${BD_WORD[l][0]}</small></button>`).join('')}</div>
+   <div style="min-height:44px;margin-top:8px">${fb||''}</div></div></div>`)}
+function bdPick(l){const B=BB;if(!B)return;if(l===B.cur){if(!B.tried){B.ok++;dirSt().bd++;save()}SFX.coin&&SFX.coin();dirSay(`Yes! ${B.cur} as in ${BD_WORD[B.cur][0]}!`);bdDraw2(`<b>✅ Yes — ${B.cur} as in ${BD_WORD[B.cur][1]} ${BD_WORD[B.cur][0]}!</b>`);setTimeout(()=>{if(BB===B)bdRound2()},1100)}
+  else{B.tried=true;try{SFX.click&&SFX.click()}catch(e){}dirSay(BD_HINT[B.cur]);bdDraw2(`<div class="lesson" style="font-size:15px">💡 ${BD_HINT[B.cur]}</div>`)}}
+
+// ---------- 🚦 Green-to-Red Spelling with Mirror-Rescue ----------
+let GR=null;
+function g2rStart(){GR={i:0,words:shuffle(DIR_WORDS.slice()).slice(0,6),ok:0};g2rWord()}
+function g2rWord(){const G=GR;if(!G)return;if(G.i>=G.words.length)return dirDone('🚦','Green-to-Red Spelling',G.ok,G.words.length,'words');const [w,e]=G.words[G.i];G.w=w;G.e=e;G.slots=[];G.used=[];G.ready=false;G.rescued=false;
+  const extra=pick('mrlnfst'.split('').filter(c=>!w.includes(c)));G.tiles=shuffle((w+extra).split(''));g2rDraw('Tap the letters. Start on the 🟢 green box!');dirSay(`Spell ${w}. Start on the green box.`)}
+function g2rDraw(msg,cls){const G=GR;const n=G.w.length;const col=i=>i===0?'#2e9d5b':i===n-1?'#e74c3c':'#f2b632';
+  screen(`<div class="kid">${ytop()}<div class="card center"><div style="display:flex;justify-content:space-between;font-weight:800"><span>🚦 Green-to-Red</span><span>${G.i+1}/${G.words.length}</span><span>✅ ${G.ok}</span></div>
+   <div style="display:flex;align-items:center;justify-content:center;gap:12px;margin:6px 0"><span style="font-size:64px">${G.e}</span><button class="btn sec sm" onclick="dirSay(GR.w)">🔊 Hear it</button></div>
+   <div style="display:flex;align-items:center;gap:6px;max-width:360px;margin:4px auto"><span style="font-weight:900;color:#2e9d5b">🟢 START</span><div style="flex:1;height:8px;border-radius:6px;background:linear-gradient(90deg,#2e9d5b,#f2b632,#e74c3c)"></div><span style="font-weight:900;color:#e74c3c">FINISH 🔴</span></div>
+   <div id="grbox" style="display:grid;grid-template-columns:repeat(${n},1fr);gap:10px;max-width:${n*96}px;margin:10px auto">${[...Array(n)].map((_,i)=>`<div class="grb" onclick="g2rClear(${i})" style="height:88px;border:5px solid ${col(i)};border-radius:18px;background:#fff;display:flex;align-items:center;justify-content:center;font-size:52px;font-weight:900;font-family:system-ui;cursor:pointer">${G.slots[i]||''}</div>`).join('')}</div>
+   <div class="${cls||''}" style="font-weight:800;margin:6px 0;min-height:24px">${msg||''}</div>
+   ${G.ready?`<div style="max-width:360px;margin:10px auto"><div style="font-weight:800;font-size:14px;margin-bottom:4px">🚗 Slide from 🟢 to 🏁 to read the word!</div><input id="grslide" type="range" min="0" max="100" value="0" style="width:100%;height:44px;accent-color:#2e9d5b" oninput="g2rSlide(this.value)"></div>`
+     :`<div style="display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:8px">${G.tiles.map((c,k)=>`<button class="btn ${G.used[k]?'sec':''}" ${G.used[k]?'disabled style="opacity:.35;font-size:34px;min-width:64px"':'style="font-size:34px;min-width:64px;font-family:system-ui"'} onclick="g2rTap(${k})">${c}</button>`).join('')}</div>`}
+   </div></div>`)}
+function g2rTap(k){const G=GR;if(!G||G.ready||G.used[k])return;const at=G.slots.length;if(at>=G.w.length)return;G.slots.push(G.tiles[k]);G.used[k]=true;try{SFX.click&&SFX.click()}catch(e){}
+  if(G.slots.length<G.w.length)return g2rDraw(at===0?'Good start on 🟢 green! Keep going →':'Keep going → toward 🔴 red!');
+  const typed=G.slots.join(''),rev=G.w.split('').reverse().join('');const D=dirSt();D.tries++;
+  if(typed===G.w){G.ready=true;G.ok++;D.words++;save();SFX.coin&&SFX.coin();g2rDraw('🌟 Great letters! Now slide the car from green to red.');dirSay('Great! Now slide from green to red to read it!')}
+  else if(typed===rev&&rev!==G.w){D.rescue++;D.log=[`${typed} → ${G.w}`].concat(D.log||[]).slice(0,12);save();G.rescued=true;try{SFX.click&&SFX.click()}catch(e){}
+    g2rDraw(`✨ <b>Mirror-Rescue!</b> You found all the right letters (${typed.toUpperCase()})! Words start on 🟢 green — watch them flip!`);dirSay('You found all the right letters! Words start on the green side. Watch them flip!');
+    setTimeout(()=>{if(GR!==G)return;document.querySelectorAll('.grb').forEach(b=>{b.style.transition='transform .35s';b.style.transform='rotateY(90deg)'});
+      setTimeout(()=>{if(GR!==G)return;G.slots=G.w.split('');G.ready=true;D.words++;save();g2rDraw('✨ Now they go from 🟢 green to 🔴 red. Slide the car to read!')},380)},900)}
+  else{dirSay(`Almost! Listen: ${G.w}. Tap a box to take a letter out.`);g2rDraw('Almost! 🔊 Listen again, then tap a box to take a letter out.')}}
+function g2rClear(i){const G=GR;if(!G||G.ready||i!==G.slots.length-1)return;const c=G.slots.pop();const k=G.tiles.findIndex((t,j)=>t===c&&G.used[j]);if(k>=0)G.used[k]=false;g2rDraw('Try again →')}
+function g2rSlide(v){const G=GR;if(!G||!G.ready||G.read)return;v=+v;const n=G.w.length;const bs=document.querySelectorAll('.grb');const upto=Math.min(n,Math.floor(v/100*n+0.15));
+  bs.forEach((b,i)=>{b.style.background=i<upto?'#d9f5e3':'#fff'});if(upto>(G.lit||0)){G.lit=upto;try{SFX.click&&SFX.click()}catch(e){}}
+  if(v>=96){G.read=true;confetti(30);SFX.win&&SFX.win();dirSay(G.w+'!');const s=document.getElementById('grslide');if(s)s.disabled=true;
+    setTimeout(()=>{if(GR!==G)return;screenAppend(`<div class="center"><b style="font-size:24px">🏁 ${G.w.toUpperCase()} ${G.e}</b><br><button class="btn green" style="margin-top:8px" onclick="GR.i++;GR.read=false;GR.lit=0;g2rWord()">Next word ▶</button></div>`)},300)}}
+function screenAppend(h){const c=document.querySelector('.card');if(c)c.insertAdjacentHTML('beforeend',h)}
+
+// ---------- end screen + parent view ----------
+function dirDone(e,name,ok,n,k){gain({gold:Math.max(2,ok)});save();if(ok>=n-1)confetti(60);
+  screen(`<div class="kid">${ytop()}<div class="card center"><div style="font-size:60px">${e}</div><h2>${name}: ${ok} of ${n}!</h2><p>${ok>=n-1?'Superstar! Left and right are getting easy!':'Every try makes your brain stronger. Practise again tomorrow!'}</p>
+   <button class="btn green" onclick="dirHome()">◀ Left & Right Dojo</button></div></div>`);dirSay(ok>=n-1?'Superstar!':'Good practice!')}
+function dirParent(){const D=dirSt();const rate=D.tries?Math.round(D.rescue/D.tries*100):0;
+  modal(`<h2 style="margin:0 0 6px">📊 Left & Right — for parents</h2>
+   <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0"><div class="lesson">👟 Shoes right: <b>${D.shoes}</b></div><div class="lesson">✋ Hands right: <b>${D.hands}</b></div><div class="lesson">🛏️ b/d/p/q right: <b>${D.bd}</b></div><div class="lesson">🚦 Words read: <b>${D.words}</b></div></div>
+   <p><b>Mirror spellings rescued:</b> ${D.rescue} of ${D.tries} words (${rate}%)${(D.log||[]).length?` — e.g. ${D.log.slice(0,4).map(esc).join(', ')}`:''}</p>
+   <div class="lesson" style="font-size:14px;text-align:left">🧠 <b>Is this normal?</b> Yes. Mixing up b/d, writing letters backwards or spelling a word from right to left is common in Kinder and Grade 1 — the brain has to learn that a letter facing the other way is a different letter. Most children outgrow it by about age 7–8. It is not a sign of low intelligence, and it happens with right- and left-handed children.<br><br>
+   👀 <b>When to ask for help:</b> if reversals are still frequent in Grade 2–3, or come with trouble learning letter sounds, talk to the teacher or a reading specialist.</div>
+   <div class="lesson" style="font-size:14px;text-align:left;margin-top:8px">🏠 <b>At home:</b> ① Cut a sticker in half and put one half inside each shoe heel — when the halves meet, the shoes are right. ② A green dot on the left edge of the notebook = "start here". ③ Let the child slide a finger under each word from left to right while reading.${P.lefty?' ④ Left-handed: paper a little to the left of the body, tilted slightly clockwise.':''}</div>
+   <button class="btn green" style="width:100%;margin-top:10px" onclick="closeModal()">Close</button>`)}
+
+// ---------- where it lives: on the map for Kinder 1 – Grade 2, and in the Brain Lab ----------
+{const _y=scrYoung;scrYoung=function(){const r=_y.apply(this,arguments);try{const pb=document.getElementById('plbox');if(pb&&P&&dirOk()&&!document.getElementById('dirbtn')){const after=document.getElementById('blbtn')||[...pb.querySelectorAll('button')].find(b=>/Mini-games|Start today/.test(b.textContent));
+  const html=`<button id="dirbtn" class="btn" style="width:100%;margin-top:6px;background:linear-gradient(90deg,#2e9d5b,#f2b632,#e74c3c);color:#fff" onclick="dirHome()">🚦 Left & Right Dojo <small style="font-weight:700">— shoes, hands, b/d, spelling</small></button>`;if(after)after.insertAdjacentHTML('afterend',html);else pb.insertAdjacentHTML('beforeend',html)}}catch(e){}return r}}
+{const _b=blHome;blHome=function(){const r=_b.apply(this,arguments);try{if(dirOk()){const c=document.querySelector('.card');const last=c&&[...c.querySelectorAll('button')].pop();if(last)last.insertAdjacentHTML('beforebegin',`<button class="btn" style="width:100%;text-align:left;margin:4px 0" onclick="dirHome()">🚦 Left & Right Dojo <small style="font-weight:700">— shoes, hands, b/d, spelling</small></button>`)}}catch(e){}return r}}
+
+// ================= v10.25 — 👀 eye-tracking games in the Left & Right Dojo (for every child, extra helpful for left-handed readers) =================
+//  🎭 Curtain Reveal — a word uncovers letter by letter from the left (first letter green), then pick its picture
+//  🎯 First-Sound Sniper — a word flashes somewhere on the screen; which letter was FIRST?
+//  🐒 Zipline — a monkey rides under each row left → right, then ziplines back to the start of the next row; count the ★
+const DIR_PIC=DIR_WORDS.concat([['ant','🐜'],['egg','🥚'],['owl','🦉'],['bee','🐝'],['car','🚗'],['ink','🖋️'],['pen','🖊️'],['nut','🥜'],['rat','🐀'],['jet','✈️']]);
+function onsetHtml(w,n){return w.split('').map((c,i)=>`<span style="color:${i===0?'#2e9d5b':'#14213d'};${i>=n?'visibility:hidden':''}">${c}</span>`).join('')}
+
+// ---------- 🎭 Curtain Reveal ----------
+let CR=null;
+function crStart(){CR={round:0,ok:0};crRound()}
+function crRound(){const C=CR;if(!C)return;if(C.round>=8)return dirDone('🎭','Curtain Reveal',C.ok,8,'words');C.round++;const [w,e]=pick(DIR_PIC);C.w=w;C.e=e;C.n=0;C.done=false;
+  const others=shuffle(DIR_PIC.filter(x=>x[0]!==w&&x[0][0]!==w[0])).slice(0,2);C.ch=shuffle([[w,e],...others]);crDraw();const step=+P.yk.grade>=1&&+P.yk.grade<100?650:900;
+  clearInterval(C.tm);C.tm=setInterval(()=>{if(CR!==C)return clearInterval(C.tm);C.n++;try{SFX.click&&SFX.click()}catch(e){}crDraw();if(C.n>=C.w.length){clearInterval(C.tm);setTimeout(()=>{if(CR===C){dirSay(C.w);crDraw()}},400)}},step)}
+function crDraw(fb){const C=CR;const open=C.n>=C.w.length;
+  screen(`<div class="kid">${ytop()}<div class="card center"><div style="display:flex;justify-content:space-between;font-weight:800"><span>🎭 Curtain Reveal</span><span>${C.round}/8</span><span>✅ ${C.ok}</span></div>
+   <p style="font-weight:800;margin:6px 0">Watch the curtain open from 🟢 left to 🔴 right. Sound out each letter!</p>
+   <div style="position:relative;display:inline-block;margin:10px auto;padding:6px 18px;border-radius:18px;background:#fff;border:4px solid #eadfc8">
+    <div style="font-size:86px;font-weight:900;font-family:system-ui;letter-spacing:10px;line-height:1.1">${onsetHtml(C.w,C.n)}</div>
+    <div style="position:absolute;top:0;right:0;bottom:0;width:${Math.max(0,100-C.n/C.w.length*100)}%;background:repeating-linear-gradient(90deg,#c0392b 0 14px,#a93226 14px 28px);border-radius:0 14px 14px 0;transition:width .25s"></div></div>
+   ${open?`<p style="font-weight:800;margin:6px 0">Which picture is it?</p><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">${C.ch.map(([x,e])=>`<button class="btn sec" style="font-size:54px" onclick="crPick('${x}')">${e}</button>`).join('')}</div>`:'<p class="muted">🎭 …</p>'}
+   <div style="min-height:30px;margin-top:6px">${fb||''}</div></div></div>`)}
+function crPick(x){const C=CR;if(!C||C.done)return;C.done=true;const ok=x===C.w;if(ok){C.ok++;dirSt().words++;save();SFX.coin&&SFX.coin();dirSay(`Yes! ${C.w}!`)}else{SFX.miss&&SFX.miss();dirSay(`This word is ${C.w}.`)}
+  crDraw(`<b>${ok?'✅ Yes!':'💡 It says'} ${C.w.toUpperCase()} ${C.e}</b> <button class="btn green sm" onclick="crRound()">Next ▶</button>`)}
+
+// ---------- 🎯 First-Sound Sniper ----------
+let FS=null;
+function fsStart(){FS={round:0,ok:0};fsRound()}
+function fsRound(){const F=FS;if(!F)return;if(F.round>=10)return dirDone('🎯','First-Sound Sniper',F.ok,10,'words');F.round++;const [w,e]=pick(DIR_PIC);F.w=w;F.e=e;F.phase='show';F.done=false;
+  const g=+P.yk.grade;const ms=g===101?3200:g===102?2600:2000;F.x=Math.floor(Math.random()*55)+5;F.y=Math.floor(Math.random()*120);
+  screen(`<div class="kid">${ytop()}<div class="card center" style="min-height:420px;position:relative"><div style="display:flex;justify-content:space-between;font-weight:800"><span>🎯 First-Sound Sniper</span><span>${F.round}/10</span><span>✅ ${F.ok}</span></div>
+   <p style="font-weight:800;margin:6px 0">👀 Look at the word — jump to its <b style="color:#2e9d5b">first letter</b> on the left!</p>
+   <div style="position:relative;height:220px"><div id="fsw" style="position:absolute;left:${F.x}%;top:${F.y}px;font-size:64px;font-weight:900;font-family:system-ui;letter-spacing:6px">${w}</div></div></div></div>`);
+  clearTimeout(F.tm);F.tm=setTimeout(()=>{if(FS!==F)return;fsAsk()},ms)}
+function fsAsk(){const F=FS;F.phase='ask';const opts=shuffle([...new Set([F.w[0],F.w[F.w.length-1],F.w[1]])]);while(opts.length<3){const c=pick('abdefghmnoprstu'.split(''));if(!opts.includes(c))opts.push(c)}F.opts=shuffle(opts);
+  screen(`<div class="kid">${ytop()}<div class="card center" style="min-height:420px"><div style="display:flex;justify-content:space-between;font-weight:800"><span>🎯 First-Sound Sniper</span><span>${F.round}/10</span><span>✅ ${F.ok}</span></div>
+   <p style="font-size:22px;font-weight:900;margin:24px 0 12px">What was the <span style="color:#2e9d5b">FIRST</span> letter?</p>
+   <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px">${F.opts.map(c=>`<button class="btn sec" style="font-size:44px;font-weight:900;font-family:system-ui" onclick="fsPick('${c}')">${c}</button>`).join('')}</div><div id="fsfb" style="min-height:60px;margin-top:10px"></div></div></div>`)}
+function fsPick(c){const F=FS;if(!F||F.done)return;F.done=true;const ok=c===F.w[0];if(ok){F.ok++;SFX.coin&&SFX.coin()}else SFX.miss&&SFX.miss();
+  const fb=document.getElementById('fsfb');if(fb)fb.innerHTML=`<div style="font-size:44px;font-weight:900;font-family:system-ui">${onsetHtml(F.w,9)} ${F.e}</div><b>${ok?'✅ Sharp eyes!':'💡 Words start on the green side: '+F.w[0]}</b><br><button class="btn green sm" style="margin-top:6px" onclick="fsRound()">Next ▶</button>`;dirSay(ok?`Yes! ${F.w} starts with ${F.w[0]}.`:`${F.w} starts with ${F.w[0]}.`)}
+
+// ---------- 🐒 Zipline (eye jumps + return sweep) ----------
+const ZP_SYM=['★','●','▲','■','♥'];
+let ZP=null;
+function zpStart(){ZP={round:0,ok:0};zpRound()}
+function zpRound(){const Z=ZP;if(!Z)return;if(Z.round>=4)return dirDone('🐒','Zipline',Z.ok,4,'hands');Z.round++;const g=+P.yk.grade;const rows=g===101?2:3,cols=g===101?4:5;
+  Z.rows=[...Array(rows)].map(()=>[...Array(cols)].map(()=>pick(ZP_SYM)));Z.stars=Z.rows.flat().filter(s=>s==='★').length;if(!Z.stars){Z.rows[0][2]='★';Z.stars=1}Z.r=0;Z.c=-1;Z.zip=false;Z.phase='ride';zpDraw();
+  dirSay('Follow the monkey with your eyes only. Count the stars!');const speed=g===101?900:g===102?750:600;
+  clearInterval(Z.tm);setTimeout(()=>{Z.tm=setInterval(()=>{if(ZP!==Z)return clearInterval(Z.tm);if(Z.zip){Z.zip=false;Z.c=0}else{Z.c++;if(Z.c>=cols){if(Z.r+1>=rows){clearInterval(Z.tm);Z.phase='ask';return zpDraw()}Z.r++;Z.c=-1;Z.zip=true;try{SFX.click&&SFX.click()}catch(e){}}}zpDraw()},speed)},900)}
+function zpDraw(fb){const Z=ZP;const cell=44;
+  screen(`<div class="kid">${ytop()}<div class="card center"><div style="display:flex;justify-content:space-between;font-weight:800"><span>🐒 Zipline</span><span>${Z.round}/4</span><span>✅ ${Z.ok}</span></div>
+   <p style="font-weight:800;margin:6px 0">Keep your head still 🙂 — follow the monkey with your <b>eyes</b>. Count the ★!</p>
+   <div style="display:inline-block;text-align:left;background:#fff;border-radius:16px;padding:8px 10px;border:3px solid #eadfc8">${Z.rows.map((row,ri)=>`<div style="display:flex;align-items:center;gap:4px;margin:4px 0"><span style="width:8px;height:${cell}px;background:#2e9d5b;border-radius:4px"></span><span style="width:30px;font-size:18px;text-align:center">${Z.phase==='ride'&&Z.zip&&Z.r===ri?'↙️🐒':''}</span>
+     ${row.map((s,ci)=>`<div style="width:${cell}px;text-align:center"><div style="font-size:28px;color:${{'★':'#f39c12','●':'#e74c3c','▲':'#27ae60','■':'#2980b9','♥':'#e84393'}[s]}">${s}</div><div style="height:26px;font-size:24px">${Z.phase==='ride'&&Z.r===ri&&Z.c===ci?'🐒':''}</div></div>`).join('')}</div>`).join('')}</div>
+   ${Z.phase==='ask'?`<p style="font-size:22px;font-weight:900;margin:10px 0">How many ★ stars?</p><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px">${[...new Set([Z.stars,Z.stars+1,Math.max(0,Z.stars-1),Z.stars+2])].slice(0,4).sort((a,b)=>a-b).map(n=>`<button class="btn sec" style="font-size:28px" onclick="zpPick(${n})">${n}</button>`).join('')}</div>`:''}
+   <div style="min-height:30px;margin-top:6px">${fb||''}</div></div></div>`)}
+function zpPick(n){const Z=ZP;if(!Z||Z.phase!=='ask')return;Z.phase='done';const ok=n===Z.stars;if(ok){Z.ok++;SFX.coin&&SFX.coin()}else SFX.miss&&SFX.miss();
+  zpDraw(`<b>${ok?'✅ Great tracking!':'💡 There were '+Z.stars+' stars.'}</b> <button class="btn green sm" onclick="zpRound()">Next ▶</button>`);dirSay(ok?'Great tracking!':`There were ${Z.stars} stars.`)}
+
+// ---------- add them to the Dojo, and the at-home eye-tracking tips to the parent page ----------
+{const _h=dirHome;dirHome=function(){const r=_h.apply(this,arguments);try{const b=[...document.querySelectorAll('.card button')].find(x=>/Green-to-Red Spelling/.test(x.textContent));
+  if(b&&!document.getElementById('eyegames'))b.insertAdjacentHTML('afterend',`<div id="eyegames"><div style="font-weight:900;margin:10px 0 2px">👀 Eye-tracking games</div>
+   <button class="btn" style="width:100%;text-align:left" onclick="crStart()">🎭 <b>Curtain Reveal</b> <small>— the word opens from the left</small></button>
+   <button class="btn" style="width:100%;text-align:left;margin-top:8px" onclick="fsStart()">🎯 <b>First-Sound Sniper</b> <small>— jump to the first letter</small></button>
+   <button class="btn" style="width:100%;text-align:left;margin-top:8px" onclick="zpStart()">🐒 <b>Zipline</b> <small>— eyes go left → right, then back to the start</small></button></div>`)}catch(e){}return r}}
+{const _p=dirParent;dirParent=function(){const r=_p.apply(this,arguments);try{const m=document.querySelector('#modal.on #mbox');const last=m&&[...m.querySelectorAll('button')].pop();
+  if(last&&!document.getElementById('eyetips'))last.insertAdjacentHTML('beforebegin',`<details id="eyetips" style="margin-top:8px;text-align:left"><summary><b>👀 Eye-tracking exercises at home</b> (very helpful for left-handed readers)</summary><ul style="font-size:14px;padding-left:18px;margin:6px 0">
+   <li><b>Pointer under the line:</b> a left-handed child's hand can cover the word while pointing. Give a popsicle stick and point from <b>below</b> the line, so the whole word stays visible.</li>
+   <li><b>Sliding window card:</b> cover the word with an index card and slide it to the right, showing one letter at a time (c → co → cow).</li>
+   <li><b>Flashlight sweep:</b> on a wall chart of big words, move a small flashlight under each word from left to right while the child sounds it out.</li>
+   <li><b>First-letter hunt:</b> 5 short words on paper; in 10 seconds, highlight only the <b>first</b> letter of each.</li>
+   <li><b>Green first letter:</b> write the first letter of each practice word in green (like TUDLO does).</li>
+   <li><b>Symbol strips:</b> rows of ★ ● ▲ with a green line on the left; read the shapes left to right with the eyes only, then jump back to the green line.</li>
+   <li><b>Toy-car word road:</b> tape across the table, letter cards C – O – W on it; drive a car over each letter from left to right while stretching the sounds.</li>
+   <li><b>Salt or rice tray:</b> trace 3-letter words with two fingers, always left to right, before writing them on paper.</li></ul>
+   <div class="muted" style="font-size:13px">👁️ If the child often loses the line, turns the whole head a lot, rubs the eyes or complains of headaches when reading, have the eyes checked by an eye doctor.</div></details>`)}catch(e){}return r}}
+
+// ================= v10.26 — 🔁 how many times each level was played + ⭐ stars and "aim for 80%" on every Dojo =================
+function starRow(pct){const s=pct>=90?3:pct>=80?2:pct>0?1:0;return '⭐'.repeat(s)+'☆'.repeat(3-s)}
+function needMore(pct){return pct>0&&pct<80}
+const PM_NOTE='<span style="display:inline-block;margin-top:2px;background:#fff3c4;color:#8a5a00;border-radius:999px;padding:1px 8px;font-size:11px;font-weight:800">💪 Practise more — aim for 80%</span>';
+
+// ---------- 🔁 lessons: times played ----------
+// st.plays already counts every finished play of a level. Show it on the level buttons (2+ plays), after the lesson, and for parents.
+{const _y=scrYoung;scrYoung=function(){const r=_y.apply(this,arguments);try{if(!P||!P.young)return r;
+  document.querySelectorAll('button.knode[onclick*="startLevel"]').forEach(b=>{const m=b.getAttribute('onclick').match(/startLevel\('([^']+)'\)/);if(!m||b.querySelector('.plays'))return;const st=(P.yk.st||{})[m[1]];
+    if(!st||!st.plays||st.plays<2)return;b.insertAdjacentHTML('beforeend',`<span class="plays" style="display:block;font-size:10px;font-weight:800;color:#5b4b7a">🔁 ${st.plays}×</span>`)})}catch(e){}return r}}
+{const _e=endLesson;endLesson=function(){const L=YL&&YL.L;const r=_e.apply(this,arguments);try{const st=L&&(P.yk.st||{})[L.id];const m=document.querySelector('#modal.on #mbox');
+  if(st&&st.plays>=2&&m&&!document.getElementById('playsln')){const h=m.querySelector('h2');(h||m.firstElementChild).insertAdjacentHTML('afterend',`<p id="playsln" class="muted" style="margin:2px 0;font-size:14px">🔁 You have played this level <b>${st.plays} times</b> · best ${st.best}%${st.best>=80?' — well done!':' — keep going, aim for 80%!'}</p>`)}}catch(e){}return r}}
+// parents: the levels played most, with the best score (low best + many plays = needs help)
+function playsList(){const out=[];for(const id in (P.yk.st||{})){const s=P.yk.st[id];if(!s||!s.plays)continue;const m=LVM[id];if(!m||!m.L||m.L.synthetic)continue;out.push({id,name:m.L.name,sub:(m.road&&m.road.name)||'',plays:s.plays,best:s.best||0})}
+  return out.sort((a,b)=>(b.plays-a.plays)||(a.best-b.best))}
+function scrPlays(){const L=playsList();const help=L.filter(x=>x.plays>=3&&x.best<80);
+  screen(`<div class="kid">${ytop()}<div class="card"><div style="display:flex;gap:8px;align-items:center"><button class="btn sec sm" onclick="go('young')">◀</button><h2 style="margin:0">🔁 Times each level was played</h2></div>
+   <p class="muted" style="margin:6px 0">Playing a level again is good practice! A level played <b>3 or more times</b> but still <b>below 80%</b> may need a grown-up's help.</p>
+   ${help.length?`<div class="lesson" style="margin:6px 0"><b>🤝 Help with these:</b> ${help.slice(0,6).map(x=>`${esc(x.name)} (${x.plays}×, best ${x.best}%)`).join(' · ')}</div>`:''}
+   ${L.length?`<table style="width:100%;border-collapse:collapse;font-size:14px"><tr style="text-align:left;color:#7a6a50"><th>Level</th><th>Played</th><th>Best</th></tr>
+    ${L.slice(0,40).map(x=>`<tr style="border-top:1px solid #eadfc8;background:${x.plays>=3&&x.best<80?'#fff3c4':'transparent'}"><td style="padding:4px">${esc(x.name)}<br><small class="muted">${esc(x.sub)}</small></td><td><b>${x.plays}×</b></td><td>${starRow(x.best)}<br><small>${x.best}%</small></td></tr>`).join('')}</table>`:'<p>No levels played yet.</p>'}
+   <button class="btn sec" style="margin-top:10px" onclick="go('young')">🏰 Back to the map</button></div></div>`)}
+{const _m=scrMastery;scrMastery=function(){const r=_m.apply(this,arguments);try{const c=document.querySelector('.card');if(c&&!document.getElementById('playsbtn'))c.insertAdjacentHTML('beforeend',`<button id="playsbtn" class="btn sec" style="width:100%;margin-top:8px" onclick="scrPlays()">🔁 Times each level was played</button>`)}catch(e){}return r}}
+{const _g=grownSettings;grownSettings=function(){const r=_g.apply(this,arguments);try{const m=document.querySelector('#modal.on #mbox')||document.querySelector('.card');const first=m&&m.querySelector('button');
+  if(first&&!document.getElementById('playsbtn2'))first.insertAdjacentHTML('beforebegin',`<button id="playsbtn2" class="btn sec" style="width:100%;margin:4px 0" onclick="closeModal();scrPlays()">🔁 Times each level was played</button>`)}catch(e){}return r}}
+
+// ---------- ⭐ Mental Math Dojo: best accuracy → stars ----------
+{const _s=mmSprintEnd;mmSprintEnd=function(){const R=MM;const acc=R&&R.n?Math.round(R.ok*100/R.n):0;const id=R&&R.id;const r=_s.apply(this,arguments);try{if(id&&id!=='mix'){const x=mmRec(id);x.bacc=Math.max(x.bacc||0,acc);x.lacc=acc;save()
+  if(acc<80){const c=document.querySelector('.card.center');if(c&&!document.getElementById('mmmore'))c.insertAdjacentHTML('beforeend',`<div id="mmmore" class="lesson" style="margin-top:8px">💪 ${acc}% this time. Read 📖 Learn again, then sprint once more — aim for <b>80%</b>!</div>`)}}}catch(e){}return r}}
+{const _h=mmHome;mmHome=function(){const r=_h.apply(this,arguments);try{const L=mmList();const rows=[...document.querySelectorAll('.card > div')].filter(d=>d.querySelector('button[onclick^="mmSprint"]'));
+  rows.forEach(d=>{const m=(d.querySelector('button[onclick^="mmSprint"]').getAttribute('onclick').match(/mmSprint\('([^']+)'\)/)||[])[1];if(!m)return;const x=mmRec(m);if(!x.plays||d.querySelector('.mmst'))return;const pct=x.bacc||x.acc||0;
+    const b=d.querySelector('div[style*="flex:1"]');if(b)b.insertAdjacentHTML('beforeend',`<div class="mmst" style="font-size:14px">${starRow(pct)} <small class="muted">best ${pct}% · ${x.plays}×</small>${needMore(pct)?'<br>'+PM_NOTE:''}</div>`)})}catch(e){}return r}}
+
+// ---------- ⭐ Brain Lab ----------
+{const _b=blHome;blHome=function(){const r=_b.apply(this,arguments);try{document.querySelectorAll('.card button[onclick^="blOpen"]').forEach(b=>{const k=(b.getAttribute('onclick').match(/blOpen\('([^']+)'\)/)||[])[1];const v=(P.bl||{})[k];if(v==null||b.querySelector('.blst'))return;
+  let pct;if(k==='memory')pct=Math.min(100,Math.round(v/7*100));else if(k==='back')pct=Math.min(100,Math.round(v/6*100));else pct=Math.round(v/8*100);   // memory 7 & backward 6 = typical adult level = 100%
+  b.insertAdjacentHTML('beforeend',`<span class="blst" style="display:block;font-size:14px">${starRow(pct)}${needMore(pct)?' '+PM_NOTE:''}</span>`)})}catch(e){}return r}}
+
+// ---------- ⭐ Left & Right Dojo ----------
+{const _d=dirDone;dirDone=function(e,name,ok,n,k){try{P.dirBest=P.dirBest||{};const pct=Math.round(ok/n*100);P.dirBest[name]=Math.max(P.dirBest[name]||0,pct);save()}catch(err){}const r=_d.apply(this,arguments);
+  try{if(ok/n<.8){const c=document.querySelector('.card.center');const b=c&&c.querySelector('button');if(b)b.insertAdjacentHTML('beforebegin',`<div class="lesson" style="margin:6px 0">💪 ${Math.round(ok/n*100)}% — play once more and aim for <b>80%</b>!</div>`)}}catch(err){}return r}}
+{const _h=dirHome;dirHome=function(){const r=_h.apply(this,arguments);try{const B=P.dirBest||{};const map={'Shoe Match':'shoeStart','Left or Right?':'handStart','b d p q':'bdStart2','Green-to-Red Spelling':'g2rStart','Curtain Reveal':'crStart','First-Sound Sniper':'fsStart','Zipline':'zpStart'};
+  for(const [name,fn] of Object.entries(map)){const pct=B[name];if(pct==null)continue;const b=document.querySelector(`.card button[onclick="${fn}()"]`);if(b&&!b.querySelector('.dst'))b.insertAdjacentHTML('beforeend',`<span class="dst" style="display:block;font-size:14px">${starRow(pct)} <small>best ${pct}%</small>${needMore(pct)?' '+PM_NOTE:''}</span>`)}}catch(e){}return r}}
+
+// ================= v10.27 — 🏰 new map layout for Elementary (Toddler – Grade 6), arranged like the user's Gemini mock-up =================
+// Order: top bar · today strip · quote bubble · scene with review-days pill and a big "Start today's session" button
+// · Today's Quest | Family Quest · subject pills · current level (lessons as 2-column tiles) + a path of the other levels
+// · Mini-games | Brain Lab · rank card · coloured shortcut buttons · footer · bottom navigation bar.
+(function(){const st=document.createElement('style');st.textContent=`
+.mapx{padding-bottom:86px}
+.mapx #qotd{position:relative;background:#fff;border-radius:16px;padding:8px 12px;margin:8px 4px 4px 34px;font-size:14px;line-height:1.35;box-shadow:0 2px 6px rgba(0,0,0,.08)}
+.mapx #qotd:before{content:'';position:absolute;left:-9px;top:12px;border:9px solid transparent;border-left:0;border-right-color:#fff}
+.mapx .mxhero{position:relative;margin:8px 0 38px}
+.mapx .mxhero .tscene{margin:0}
+.mapx .mxhero #rembar{display:block;margin:0 auto 6px;background:rgba(255,255,255,.95);border-radius:999px;padding:3px 12px;font-size:11.5px;line-height:1.3;width:max-content;max-width:90%;text-align:center;box-shadow:0 2px 6px rgba(0,0,0,.12);color:#5a4a33}
+.mapx .mxhero .gostart{position:absolute;left:50%;bottom:-28px;transform:translateX(-50%);z-index:4;width:88%;margin:0;border-radius:999px;font-size:21px;padding:14px 10px;box-shadow:0 6px 0 #1e6b3e,0 10px 18px rgba(0,0,0,.25)}
+.mapx .mxhero .gostart small{display:block;font-size:12px;font-weight:700;opacity:.9}
+.mapx .duo{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0;align-items:stretch}
+.mapx .duo>*{margin:0!important;min-width:0}
+.mapx .duo .questcard{display:grid;grid-template-columns:auto 1fr;gap:4px 8px;align-items:center;padding:10px;font-size:13px}
+.mapx .duo .questcard>div:first-child{font-size:30px;line-height:1}
+.mapx .duo .questcard>div:nth-child(2) b,.mapx .duo .questcard>div:nth-child(2) h3{font-size:15px}
+.mapx .duo .questcard button{grid-column:1/3;width:100%;margin:2px 0 0;padding:8px}
+.mapx .duo #fambar{padding:10px;font-size:12px}
+.mapx .duo #fambar>div:first-child{flex-direction:column;align-items:flex-start!important;gap:0!important}
+.mapx .duo #fambar>div:last-child{flex-direction:column;align-items:stretch!important}
+.mapx .duo #fambar button{width:100%}
+.mapx .duo>button{height:100%;font-size:15px;padding:12px 8px;line-height:1.25}
+.mapx .duo>button small{display:block;font-size:11.5px}
+.mapx .rtabs{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto;gap:6px;padding:2px 2px 6px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.mapx .rtabs::-webkit-scrollbar{display:none}
+.mapx .rtabs button{flex:0 0 auto;min-width:84px;padding:6px 10px;border-radius:16px;font-size:12.5px}
+.mapx .lgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
+.mapx .lgrid .nwrap{margin:0}
+.mapx .lgrid .knode{flex-direction:column;text-align:center;height:100%;min-height:150px;padding:10px 6px;justify-content:flex-start;gap:4px;margin:0}
+.mapx .lgrid .knode .ic{font-size:38px;margin:0}
+.mapx .lgrid .knode>span[style*="flex:1"]{text-align:center!important;font-size:15px;line-height:1.2}
+.mapx .lgrid .knode small{font-size:11.5px}
+.mapx .lgrid .knode .stars{margin:auto 0 0}
+.mapx .lvpath{display:flex;overflow-x:auto;gap:4px;padding:10px 2px 4px;align-items:flex-start;scrollbar-width:none}
+.mapx .lvpath::-webkit-scrollbar{display:none}
+.mapx .lvchip{flex:0 0 86px;text-align:center;font-size:11px;line-height:1.2;color:#6b5a40;cursor:pointer}
+.mapx .lvchip .ico{width:46px;height:46px;margin:0 auto 4px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:22px;background:#efe3c8;border:3px solid #d9c49a}
+.mapx .lvchip.dn .ico{background:#d9f5e3;border-color:#2e9d5b}
+.mapx .lvchip.adv .ico{background:#ece6ff;border-color:#7b61ff}
+.mapx .lvchip b{display:block;font-size:12px;color:#14213d}
+.mapx .lvdots{flex:0 0 14px;align-self:center;margin-top:-26px;color:#c9b48a;font-weight:900;letter-spacing:-1px}
+.mapx .tgrid{display:grid!important;grid-template-columns:1fr 1fr!important;gap:8px!important}
+.mapx .tgrid .tile{display:flex!important;flex-direction:row!important;align-items:center;justify-content:flex-start;gap:8px;min-height:0!important;padding:10px 12px!important;border-radius:16px!important;color:#fff!important;font-weight:800;font-size:15px;text-align:left;border:0!important;box-shadow:0 4px 0 rgba(0,0,0,.18)!important}
+.mapx .tgrid .tile *{color:#fff!important}
+.mapx .tgrid .tile>span:first-child,.mapx .tgrid .tile .ti{width:34px!important;height:34px!important;min-width:34px;font-size:20px!important;margin:0!important;background:rgba(255,255,255,.25)!important}
+.mapx .rankc{padding:10px 14px}
+.mapx .rankc h2{font-size:19px;margin:0 0 2px}
+.mapx .rankc p{margin:2px 0;font-size:13px}
+.bnav{position:fixed;left:0;right:0;bottom:0;z-index:50;display:grid;grid-template-columns:repeat(5,1fr);background:linear-gradient(#8a5a2b,#6e4520);border-top:3px solid #c98a12;padding:4px 2px calc(4px + env(safe-area-inset-bottom))}
+.bnav button{background:none;border:0;color:#fff;font-weight:800;font-size:11px;padding:4px 0;display:flex;flex-direction:column;align-items:center;gap:1px;cursor:pointer;border-radius:10px}
+.bnav button span{font-size:24px;line-height:1.1}
+.bnav button.on{background:rgba(255,255,255,.18)}`;document.head.appendChild(st)})();
+const TILE_COL=[[/Reviewer/,'#2f80ed'],[/Mental/,'#16a085'],[/Battle/,'#27ae60'],[/Mock|Exam/,'#e74c3c'],[/Why/,'#f39c12'],[/Sticker/,'#e1a400'],[/surprise/i,'#d68910'],[/Parent/,'#8e44ad'],[/Entrance/,'#c0392b'],[/Story/,'#2980b9']];
+function mapxOn(){return P&&P.young&&!P.guest&&(+P.yk.grade>=100||+P.yk.grade<=6)}
+function mapxLayout(){const kid=document.querySelector('#app > .kid');if(!kid||kid.classList.contains('mapx'))return;const q=s=>kid.querySelector(':scope > '+s);
+  const top=q('.top'),stat=q('.ystat'),rem=q('#rembar'),qotd=q('#qotd'),pl=q('#plbox'),scene=q('.tscene'),grid=q('.tgrid'),quest=q('.questcard'),tabs=q('.rtabs'),foot=q('div.center:last-child')||[...kid.children].pop();
+  const cards=[...kid.querySelectorAll(':scope > .card')];const rank=cards.find(c=>/warriors/.test(c.textContent)&&c.querySelector('.prog'));const lvcard=cards.find(c=>c.querySelector('.lv6'));
+  if(!top||!scene||!pl)return;kid.classList.add('mapx');
+  // hero: scene + review-days pill + big start button
+  {const qq=kid.querySelector('#qotd');if(qq&&!(qq.innerText||'').trim())qq.remove()}const hero=document.createElement('div');hero.className='mxhero';scene.before(hero);if(rem)hero.appendChild(rem);hero.appendChild(scene);
+  const start=[...pl.querySelectorAll('button')].find(b=>/today.s session/i.test(b.textContent));if(start){start.classList.add('gostart');start.innerHTML=start.innerHTML.replace(/<small[^>]*>\(?about 20 min\)?<\/small>/,'').replace(/\(about 20 min\)/,'')+'<small>about 20 min</small>';hero.appendChild(start)}
+  // duos
+  const fam=pl.querySelector('#fambar');const mg=[...pl.querySelectorAll('button')].find(b=>/Mini-games/.test(b.textContent));const bl=pl.querySelector('#blbtn');
+  const duo1=document.createElement('div');duo1.className='duo';if(quest)duo1.appendChild(quest);if(fam)duo1.appendChild(fam);
+  const duo2=document.createElement('div');duo2.className='duo';if(mg){mg.innerHTML='🎮 <b>Mini-games</b><small>True/False Blitz · Match-Pairs</small>';mg.className='btn';mg.style.background='linear-gradient(135deg,#2bb3c0,#2f80ed)';mg.style.color='#fff';duo2.appendChild(mg)}
+  if(bl){bl.innerHTML='🧠 <b>Brain Lab</b><small>memory, patterns, logic</small>';duo2.appendChild(bl)}
+  if(duo2.children.length===1){duo2.style.gridTemplateColumns='1fr'}
+  // level card: current level open, the others as a path
+  if(lvcard)mapxLevels(lvcard);
+  // shortcut buttons: coloured
+  if(grid)grid.querySelectorAll('.tile').forEach(t=>{const c=TILE_COL.find(([re])=>re.test(t.textContent));t.style.background=c?c[1]:'#5d6d7e'});
+  if(rank)rank.classList.add('rankc');
+  // new order (anything we don't know stays right after the hero)
+  const order=[top,stat,qotd,hero];const rest=[...kid.children].filter(c=>![top,stat,qotd,hero,pl,grid,quest,tabs,rank,lvcard,foot,duo1,duo2].includes(c));
+  const tail=[pl.children.length?pl:null,duo1.children.length?duo1:null,tabs,lvcard,duo2.children.length?duo2:null,rank,grid,foot];
+  for(const el of order.concat(rest,tail))if(el)kid.appendChild(el);
+  // bottom navigation
+  const par=grid&&[...grid.querySelectorAll('.tile')].find(t=>/Parent/.test(t.textContent));const g=+P.yk.grade;
+  const nav=document.createElement('nav');nav.className='bnav';
+  nav.innerHTML=`<button class="on" onclick="window.scrollTo({top:0,behavior:'smooth'})"><span>🏰</span>Map</button>
+   <button onclick="${g<100?'mgHome()':(typeof dirOk==='function'&&dirOk()?'dirHome()':'btHome()')}"><span>🎮</span>Games</button>
+   <button onclick="blHome()"><span>🧠</span>Brain Lab</button>
+   <button onclick="btHome()"><span>⚔️</span>Battle</button>
+   <button onclick="${par?par.getAttribute('onclick').replace(/"/g,'&quot;'):'grownGate(grownSettings)'}"><span>👨‍👩‍👧</span>Parents</button>`;kid.appendChild(nav)}
+function mapxLevels(card){const box=card.querySelector('.lv6')&&card.querySelector('.lv6').parentNode;if(!box)return;const groups=[...box.querySelectorAll(':scope > .lv6')];
+  const info=groups.map(gp=>{const sp=[...gp.querySelectorAll('h3 > span')];const n=(sp[0]||{}).textContent||'';const title=(sp[1]||{}).textContent||'';const m=((sp[2]||{}).textContent||'').match(/(\d+)\/(\d+)/);
+    return{gp,n,title,lk:gp.classList.contains('lk'),adv:gp.classList.contains('adv'),done:!!(m&&+m[1]===+m[2]&&+m[2]>0)}});
+  let cur=info.find(x=>!x.lk&&!x.adv&&!x.done)||info.filter(x=>!x.lk&&!x.adv).pop()||info[0];if(!cur)return;
+  // lessons of the open level as 2-column tiles
+  const toGrid=gp=>{const ws=[...gp.querySelectorAll(':scope > .nwrap')];if(!ws.length||gp.querySelector('.lgrid'))return;const lg=document.createElement('div');lg.className='lgrid';ws[0].before(lg);ws.forEach(w=>lg.appendChild(w))};
+  toGrid(cur.gp);
+  const path=document.createElement('div');path.className='lvpath';let first=true;
+  info.forEach((x,i)=>{if(x===cur)return;x.gp.style.display='none';if(!first)path.insertAdjacentHTML('beforeend','<span class="lvdots">• • •</span>');first=false;
+    const chip=document.createElement('div');chip.className='lvchip'+(x.done?' dn':'')+(x.adv?' adv':'');const price=x.adv?(x.gp.querySelector('h3 > span:last-child')||{}).textContent||'':'';
+    chip.innerHTML=`<div class="ico">${x.done?'✅':x.adv?'🚀':'🔒'}</div><b>${esc(x.n)}</b>${esc(x.title)}${price?`<div style="color:#7b61ff;font-weight:800">${esc(price)}</div>`:''}`;
+    chip.onclick=()=>{if(x.lk){toast('🔒 '+((x.gp.querySelector('small')||{}).textContent||'Finish the level before it'));return}
+      if(x.adv&&!x.gp.querySelector('.knode:not(.locked)')){const k=x.gp.querySelector('.knode');if(k)k.click();return}
+      const open=x.gp.style.display!=='none';x.gp.style.display=open?'none':'';if(!open){toGrid(x.gp);x.gp.scrollIntoView({behavior:'smooth',block:'nearest'})}};path.appendChild(chip)});
+  const sep=box.querySelector(':scope > .lvsep');if(sep)sep.style.display='none';
+  if(path.children.length){cur.gp.after(path);const lab=document.createElement('div');lab.className='muted';lab.style.cssText='font-size:12px;font-weight:800;margin-top:8px';lab.textContent='🗺️ Your road — tap a level';path.before(lab)}}
+{const _y=scrYoung;scrYoung=function(){const r=_y.apply(this,arguments);try{if(mapxOn())mapxLayout()}catch(e){console.warn('mapx',e)}return r}}
+// ---------- v10.27.1 — compact: the whole map fits on one phone screen (like the Gemini mock-up) ----------
+(function(){const st=document.createElement('style');st.textContent=`
+.mapx{padding:6px 8px 64px!important}
+.mapx>*{margin-top:0!important;margin-bottom:6px!important}
+.mapx .top{padding:6px 8px!important;min-height:0}
+.mapx .top .who{font-size:15px}
+.mapx .top .res{font-size:13px;padding:3px 7px}
+.mapx .mxstat{display:flex;flex-direction:column;align-items:center;justify-content:center;background:#fff;border-radius:10px;padding:2px 6px;line-height:1.1;font-size:10.5px;font-weight:800;color:#14213d;min-width:64px;cursor:pointer}
+.mapx .mxstat i{display:block;height:4px;width:100%;background:#eadfc8;border-radius:3px;margin:2px 0;overflow:hidden}.mapx .mxstat i b{display:block;height:100%;background:linear-gradient(90deg,#2e9d5b,#f2b632)}
+.mapx .mxstat small{color:#e67e22;font-size:9.5px}
+.mapx>.ystat{display:none!important}
+.mapx #qotd{margin:0 2px 6px 26px!important;padding:5px 10px;font-size:11.5px;line-height:1.25}
+.mapx .mxhero{margin:0 0 26px!important}
+.mapx .mxhero #rembar{position:absolute;top:5px;left:50%;transform:translateX(-50%);z-index:3;margin:0;padding:2px 10px;font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:94%}
+.mapx .tscene{height:128px;overflow:hidden;padding:0!important}
+.mapx .tscene svg{height:128px!important;width:100%!important}
+.mapx .tscene .cap{font-size:19px!important;top:16px!important}
+.mapx .mxhero .gostart{bottom:-20px;font-size:17px;padding:8px 10px;width:82%}
+.mapx .mxhero .gostart small{font-size:10.5px}
+.mapx .duo{gap:6px;margin:0 0 6px}
+.mapx .duo .questcard{padding:6px 8px;grid-template-columns:auto 1fr;font-size:11px;gap:2px 6px}
+.mapx .duo .questcard>div:first-child{font-size:22px}
+.mapx .duo .questcard>div:nth-child(2){font-size:11px;line-height:1.2}
+.mapx .duo .questcard>div:nth-child(2) b,.mapx .duo .questcard>div:nth-child(2) h3{font-size:13px;margin:0}
+.mapx .duo .questcard button{padding:4px;font-size:13px}
+.mapx .duo #fambar{padding:6px 8px;font-size:10.5px}
+.mapx .duo #fambar>div:first-child b{font-size:13px}
+.mapx .duo #fambar>div:nth-child(2){height:7px!important;margin:4px 0!important}
+.mapx .duo #fambar>div:last-child>span{display:none}
+.mapx .duo #fambar button{padding:3px;font-size:12px}
+.mapx .duo>button{font-size:13px;padding:6px 4px}
+.mapx .duo>button small{font-size:10px}
+.mapx .duo.tri{grid-template-columns:1fr 1fr 1fr}
+.mapx #plbox{margin:0 0 6px!important}
+.mapx #plbox>button{padding:6px;font-size:13px;margin:0 0 4px!important}
+.mapx .rtabs{padding:0 0 4px;gap:5px}
+.mapx .rtabs button{min-width:66px;padding:3px 6px;font-size:10.5px;line-height:1.15;border-radius:12px}
+.mapx .rtabs button *{font-size:inherit}
+.mapx .rtabs button:first-line{font-size:17px}
+.mapx>.card:has(.lv6){padding:6px 8px!important}
+.mapx>.card:has(.lv6)>h2{font-size:14px;margin:0 0 2px}
+.mapx>.card:has(.lv6)>p.muted{display:none}
+.mapx .lv6{padding:5px 7px!important;margin:0!important}
+.mapx .lv6 h3{font-size:13px!important;margin:0!important;gap:6px}
+.mapx .lv6 h3 .lvn{font-size:11px;padding:1px 7px}
+.mapx .lv6>small.muted{display:none}
+.mapx .lgrid{display:flex!important;overflow-x:auto;gap:6px;margin-top:5px;scrollbar-width:none}
+.mapx .lgrid::-webkit-scrollbar{display:none}
+.mapx .lgrid .nwrap{flex:0 0 84px}
+.mapx .lgrid .knode{min-height:94px;padding:5px 3px;gap:1px;border-radius:12px}
+.mapx .lgrid .knode .ic{font-size:26px}
+.mapx .lgrid .knode>span[style*="flex:1"]{font-size:10.5px;line-height:1.15;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.mapx .lgrid .knode small,.mapx .lgrid .knode .plays{display:none!important}
+.mapx .lgrid .knode .stars{font-size:11px}
+.mapx .lvpath{padding:4px 0 0;gap:2px}
+.mapx .lvchip{flex:0 0 58px;font-size:9px;line-height:1.1}
+.mapx .lvchip .ico{width:30px;height:30px;font-size:14px;border-width:2px;margin-bottom:2px}
+.mapx .lvchip b{font-size:10px}
+.mapx .lvdots{flex:0 0 8px;margin-top:-20px;font-size:9px}
+.mapx>.card:has(.lv6)>.muted[style*="font-weight:800"]{display:none}
+.mapx .rankc{padding:5px 10px!important}
+.mapx .rankc h2{font-size:13px;margin:0}
+.mapx .rankc p{font-size:11px;margin:1px 0}
+.mapx .rankc p.muted{display:none}
+.mapx .rankc .prog{height:7px!important;margin:3px 0 0!important}
+.mapx .tgrid{grid-template-columns:repeat(4,1fr)!important;gap:5px!important}
+.mapx .tgrid .tile{flex-direction:column!important;justify-content:center;gap:2px;padding:5px 2px!important;font-size:10.5px!important;line-height:1.1;text-align:center;border-radius:12px!important;min-height:52px!important}
+.mapx .tgrid .tile>span:first-child,.mapx .tgrid .tile .ti{width:26px!important;height:26px!important;min-width:26px;font-size:16px!important}
+.mapx>div.center:last-of-type button{font-size:11px;padding:4px 8px;margin:2px}
+.bnav button{font-size:10px;padding:2px 0}.bnav button span{font-size:20px}`;document.head.appendChild(st)})();
+{const _l=mapxLayout;mapxLayout=function(){_l.apply(this,arguments);try{const kid=document.querySelector('#app > .kid.mapx');if(!kid||kid.querySelector('.mxstat'))return;
+  // today + trial into the top bar
+  const top=kid.querySelector(':scope > .top'),stat=kid.querySelector(':scope > .ystat');if(top&&stat){const tm=stat.querySelector('.tm'),tr=stat.querySelector('.trial');const t=(tm&&tm.textContent||'').match(/(\d+)\s*\/\s*(\d+)/);const done=t&&+t[1]>=+t[2];
+    const chip=document.createElement('div');chip.className='mxstat';chip.innerHTML=`<span>${t?`⏱ ${t[1]}/${t[2]} min`:'⏱ today'}${done?' ✅':''}</span><i><b style="width:${t?Math.min(100,Math.round(t[1]/t[2]*100)):0}%"></b></i>${tr?`<small>${esc(tr.textContent.replace(/^\W+/,''))}</small>`:''}`;
+    if(tr)chip.setAttribute('onclick',tr.getAttribute('onclick')||'');const snd=top.querySelector('button');snd?snd.before(chip):top.appendChild(chip)}
+  // the scene shows the middle of the picture
+  const sv=kid.querySelector('.tscene svg');if(sv)sv.setAttribute('preserveAspectRatio','xMidYMid slice');
+  // Left & Right Dojo joins Mini-games and Brain Lab in one row (Kinder – Grade 2)
+  const dir=kid.querySelector('#dirbtn'),duo2=[...kid.querySelectorAll('.duo')].find(d=>d.querySelector('#blbtn'));if(dir&&duo2){dir.innerHTML='🚦 <b>Left & Right</b><small>shoes · b/d · spelling</small>';duo2.appendChild(dir);duo2.classList.add('tri');duo2.style.gridTemplateColumns=''}
+  const pl=kid.querySelector('#plbox');if(pl&&!pl.children.length)pl.remove()}catch(e){console.warn('mapx2',e)}}}
+(function(){const st=document.createElement('style');st.textContent=`
+.mapx .top{padding:4px 8px!important}
+.mapx #qotd{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:4px 10px;font-size:11px}
+.mapx .tscene,.mapx .tscene svg{height:112px!important}
+.mapx .duo .questcard{grid-template-columns:auto 1fr auto;padding:6px}
+.mapx .duo .questcard>div:nth-child(2) *:not(b):not(h3){display:none}
+.mapx .duo .questcard>div:nth-child(2){font-size:0}
+.mapx .duo .questcard>div:nth-child(2) b,.mapx .duo .questcard>div:nth-child(2) h3{font-size:13px!important;line-height:1.1;display:block}
+.mapx .duo .questcard button{grid-column:auto;width:auto;padding:5px 8px;font-size:12px}
+.mapx .duo #fambar>div:first-child small{font-size:10px}
+.mapx .rtabs button{padding:2px 5px;min-width:60px}
+.mapx .lgrid .nwrap{flex:0 0 78px}
+.mapx .lgrid .knode{min-height:82px}
+.mapx .lgrid .knode .ic{font-size:22px}
+.mapx .lvchip{flex:0 0 54px}
+.mapx .lvchip>:not(.ico):not(b):not(div){display:none}
+.mapx .lvchip{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mapx .rankc{padding:4px 10px!important}
+.mapx .rankc h2{font-size:13px!important;margin:0!important;line-height:1.2}
+.mapx .rankc p{font-size:10.5px!important;margin:0!important;line-height:1.25}
+.mapx .duo>button{padding:5px 3px;line-height:1.15}
+.mapx .tgrid .tile{min-height:48px!important;padding:4px 2px!important}`;document.head.appendChild(st)})();
+{const _l=mapxLayout;mapxLayout=function(){_l.apply(this,arguments);try{const q=document.querySelector('.mapx #qotd');if(q&&!q.onclick){q.title=q.innerText;q.onclick=()=>{const on=q.style.whiteSpace==='normal';q.style.whiteSpace=on?'':'normal'}}
+  // path chips: number + short title only
+  document.querySelectorAll('.mapx .lvchip').forEach(c=>{const b=c.querySelector('b');if(!b)return;const rest=[...c.childNodes].filter(n=>n.nodeType===3);rest.forEach(n=>{const s=n.textContent.trim();if(s){const sp=document.createElement('div');sp.textContent=s.replace(/ & more$/,'');sp.style.cssText='overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:9px';n.replaceWith(sp)}})})}catch(e){}}}
+(function(){const st=document.createElement('style');st.textContent=`
+.mapx>.card:has(.lv6)>h2{display:none}
+.mapx .lgrid{align-items:center}
+.mapx .lgrid .lvchip{flex:0 0 52px}
+.mapx .lgrid .lvdots{margin-top:-14px}
+.mapx .lgsep{flex:0 0 auto;align-self:stretch;border-left:2px dashed #d9c49a;margin:0 4px}
+.mapx .duo:not(.tri){max-height:76px}`;document.head.appendChild(st)})();
+{const _l=mapxLayout;mapxLayout=function(){_l.apply(this,arguments);try{const card=[...document.querySelectorAll('.mapx > .card')].find(c=>c.querySelector('.lv6'));if(!card)return;
+  const lg=[...card.querySelectorAll('.lgrid')].find(x=>x.offsetParent);const path=card.querySelector('.lvpath');if(lg&&path&&!lg.querySelector('.lvchip')){lg.insertAdjacentHTML('beforeend','<span class="lgsep"></span>');[...path.children].forEach(c=>lg.appendChild(c));path.remove()}
+  const h=card.querySelector('h2'),h3=card.querySelector('.lv6:not([style*="none"]) h3');if(h&&h3&&!h3.dataset.sub){h3.dataset.sub=1;const sp=h3.querySelector('span:nth-child(2)');if(sp)sp.textContent=h.textContent.replace(/^\W+/,'').trim()+' · '+sp.textContent}}catch(e){}}}
+(function(){const st=document.createElement('style');st.textContent=`
+.mapx .lv6 h3{white-space:nowrap;flex-wrap:nowrap!important}
+.mapx .lv6 h3>span:nth-child(2){overflow:hidden;text-overflow:ellipsis;min-width:0}
+.mapx .rtabs button{max-height:44px;overflow:hidden}
+.mapx .tgrid .tile{min-height:44px!important}
+.mapx .tgrid .tile>span:first-child,.mapx .tgrid .tile .ti{width:22px!important;height:22px!important;min-width:22px;font-size:14px!important}
+.mapx .mxhero{margin-bottom:24px!important}`;document.head.appendChild(st)})();
+(function(){const st=document.createElement('style');st.textContent=`
+.mapx .top{flex-wrap:nowrap!important;gap:5px}
+.mapx .top .who{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;flex:1 1 auto}
+.mapx .top .who small,.mapx .top .who .rank{display:none}
+.mapx .top .res,.mapx .top .mxstat,.mapx .top>button{flex:0 0 auto}
+.mapx .tgrid.five{grid-template-columns:repeat(5,1fr)!important}
+.mapx .tgrid.five .tile{font-size:9.5px!important}`;document.head.appendChild(st)})();
+{const _l=mapxLayout;mapxLayout=function(){_l.apply(this,arguments);try{const g=document.querySelector('.mapx .tgrid');if(g&&g.querySelectorAll('.tile').length>8)g.classList.add('five')}catch(e){}}}
+(function(){const st=document.createElement('style');st.textContent=`
+.mapx .mxhero{margin-top:9px!important;margin-bottom:26px!important}
+.mapx .mxhero #rembar{top:-10px;font-size:9.5px;padding:1px 9px;box-shadow:0 1px 4px rgba(0,0,0,.15)}
+.mapx .tscene,.mapx .tscene svg{height:118px!important}
+.mapx .mxhero .gostart{bottom:-24px;font-size:16px;padding:6px 10px;width:76%;box-shadow:0 4px 0 #1e6b3e,0 6px 12px rgba(0,0,0,.25)}
+.mapx .mxhero .gostart small{font-size:10px}
+.mapx .rankc p:not(.muted){white-space:nowrap;overflow:hidden;text-overflow:ellipsis}`;document.head.appendChild(st)})();
+{const _l=mapxLayout;mapxLayout=function(){_l.apply(this,arguments);try{document.querySelectorAll('.mapx .card .muted').forEach(e=>{if(/Your road/.test(e.textContent))e.remove()})}catch(e){}}}
+(function(){const st=document.createElement('style');st.textContent=`
+.mapx .tscene,.mapx .tscene svg{height:124px!important}
+.mapx .mxhero{margin-bottom:28px!important}
+.mapx .mxhero .gostart{bottom:-26px;font-size:15px;padding:4px 10px;width:70%;line-height:1.15}
+.mapx .mxhero .gostart small{font-size:9.5px}`;document.head.appendChild(st)})();
+(function(){const st=document.createElement('style');st.textContent=`.mapx .mxhero .gostart{width:72%!important;padding:4px 10px!important;font-size:15px!important;min-height:0!important;bottom:-24px!important}`;document.head.appendChild(st)})();
+// v10.28.1 — no overlaps: boxes keep their natural height (big system fonts too), rows leave room for the 3-D shadows
+(function(){const st=document.createElement('style');st.textContent=`
+.mapx>*{margin-bottom:9px!important}
+.mapx .duo:not(.tri){max-height:none!important}
+.mapx .duo{gap:8px!important;align-items:stretch}
+.mapx .duo>*{overflow:visible}
+.mapx .rtabs button{max-height:none!important;overflow:visible!important;padding:3px 6px!important}
+.mapx .rtabs{padding-bottom:6px!important}
+.mapx .tgrid{row-gap:10px!important;column-gap:6px!important}
+.mapx .lgrid{padding-bottom:5px}
+.mapx .mxhero{margin-bottom:30px!important}`;document.head.appendChild(st)})();
+(function(){const st=document.createElement('style');st.textContent=`
+.mapx .duo .questcard{grid-template-columns:auto 1fr!important;align-content:center}
+.mapx .duo .questcard>div:nth-child(2) b,.mapx .duo .questcard>div:nth-child(2) h3{white-space:nowrap;font-size:12.5px!important}
+.mapx .duo .questcard button{grid-column:1/3!important;width:100%!important;padding:3px!important}
+.mapx .duo #fambar>div:first-child small{display:none}
+.mapx .duo #fambar>div:first-child{flex-direction:row!important;align-items:center!important;justify-content:space-between;white-space:nowrap}
+.mapx .duo #fambar>div:first-child b{font-size:12.5px}
+.mapx .duo #fambar button{padding:3px!important}
+.mapx .rtabs button{font-size:10px!important;line-height:1.1!important}
+.mapx .tgrid .tile{min-height:40px!important}`;document.head.appendChild(st)})();
+{const _l=mapxLayout;mapxLayout=function(){_l.apply(this,arguments);try{const f=document.querySelector('.mapx .duo #fambar');if(f&&!f.dataset.c){f.dataset.c=1;const s=f.querySelector('div:first-child small');const b=f.querySelector('div:first-child b');const m=s&&s.textContent.match(/(\d+)\/(\d+)/);if(b&&m)b.insertAdjacentHTML('afterend',`<span style="font-weight:900;font-size:12px">${m[1]}/${m[2]}</span>`)}}catch(e){}}}
+(function(){const st=document.createElement('style');st.textContent=`
+.mapx .duo .questcard>div:first-child,.mapx .duo .questcard>div:first-child *{font-size:24px!important;width:auto!important;height:auto!important;max-width:30px;max-height:30px;line-height:1!important}
+.mapx .duo .questcard>div:first-child svg{width:28px!important;height:28px!important}`;document.head.appendChild(st)})();
+(function(){const st=document.createElement('style');st.textContent=`
+.mapx>*{margin-bottom:8px!important}
+.mapx .tscene,.mapx .tscene svg{height:110px!important}
+.mapx .mxhero{margin-bottom:27px!important}
+.mapx{padding-top:4px!important}`;document.head.appendChild(st)})();
+
+// ================= v10.29 — 🏠 Home / 📚 Subjects / 🎮 Practice: the map is split into three simple pages =================
+// 🏠 Home     — the child's progress: today's minutes, streak, stars, next lesson, each subject's progress, quests, rank
+// 📚 Subjects — subject tabs, the open level as big lesson tiles, the road of the other levels
+// 🎮 Practice — Mini-games, Brain Lab, Left & Right Dojo, Reviewers, Mental Math, Battle, Mock Exam, Stickers …
+let MXV='home';
+(function(){const st=document.createElement('style');st.textContent=`
+.mapx[data-v=home] .v-s,.mapx[data-v=home] .v-p,.mapx[data-v=subj] .v-h,.mapx[data-v=subj] .v-p,.mapx[data-v=prac] .v-h,.mapx[data-v=prac] .v-s{display:none!important}
+.mapx .mxtitle{display:flex;align-items:center;gap:8px;background:#fff;border-radius:14px;padding:8px 12px;font-weight:900;font-size:17px;color:#14213d}
+.mapx .mxtitle small{font-weight:700;font-size:11.5px;color:#7a6a50;margin-left:auto;text-align:right}
+.mapx #mxprog{background:#fffdf6;border-radius:16px;padding:10px 12px;border:2px solid #eadfc8}
+.mapx #mxprog h3{margin:0 0 6px;font-size:14px}
+.mapx .mxstats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:8px}
+.mapx .mxstats div{background:#fff;border-radius:12px;padding:6px 2px;text-align:center;font-size:10px;font-weight:800;color:#7a6a50;box-shadow:0 2px 0 #eadfc8}
+.mapx .mxstats b{display:block;font-size:17px;color:#14213d}
+.mapx .mxsub{display:grid;grid-template-columns:96px 1fr auto;gap:6px;align-items:center;padding:5px 4px;border-radius:10px;cursor:pointer;font-size:12.5px;font-weight:800}
+.mapx .mxsub:active{background:#f6edd8}
+.mapx .mxsub i{display:block;height:9px;border-radius:6px;background:#eee3cc;overflow:hidden}.mapx .mxsub i b{display:block;height:100%;border-radius:6px}
+.mapx .mxsub small{font-size:10.5px;color:#7a6a50;white-space:nowrap}
+.mapx #mxnext{width:100%;text-align:left;display:flex;gap:10px;align-items:center;padding:8px 12px}
+.mapx #mxnext .ic{font-size:30px}.mapx #mxnext small{display:block;font-weight:700;opacity:.85;font-size:11.5px}
+.mapx[data-v=subj] .lgrid{flex-wrap:wrap!important;overflow:visible!important}
+.mapx[data-v=subj] .lgrid .nwrap{flex:0 0 calc(50% - 3px)!important}
+.mapx[data-v=subj] .lgrid .knode{min-height:118px!important;padding:8px 5px!important}
+.mapx[data-v=subj] .lgrid .knode .ic{font-size:34px!important}
+.mapx[data-v=subj] .lgrid .knode>span[style*="flex:1"]{font-size:13px!important;-webkit-line-clamp:3}
+.mapx[data-v=subj] .lgrid .knode small{display:block!important;font-size:10.5px}
+.mapx[data-v=subj] .lgsep{flex:0 0 100%!important;border-left:0!important;border-top:2px dashed #d9c49a;margin:6px 0 2px!important;height:0}
+.mapx[data-v=subj] .lgsep:after{content:'🗺️ Your road — tap a level';display:block;font-size:11px;font-weight:800;color:#7a6a50;margin-top:4px}
+.mapx[data-v=subj] .lgrid .lvchip{flex:0 0 62px!important}
+.mapx[data-v=subj] .rtabs button{font-size:11px!important}
+.mapx[data-v=prac] .duo>button{min-height:64px;font-size:15px}
+.mapx[data-v=prac] .tgrid{grid-template-columns:repeat(3,1fr)!important}
+.mapx[data-v=prac] .tgrid .tile{min-height:64px!important;font-size:12px!important}
+.mapx[data-v=prac] .tgrid .tile>span:first-child,.mapx[data-v=prac] .tgrid .tile .ti{width:30px!important;height:30px!important;font-size:18px!important}`;document.head.appendChild(st)})();
+const MX_COL=['#2f80ed','#e67e22','#9b59b6','#27ae60','#e84393','#16a085','#f1c40f','#c0392b','#8e44ad'];
+function mxProg(){const g=+P.yk.grade;const d=todayStr();const mins=Math.round(tmToday?tmToday():0),goal=tmGoal?tmGoal():15;const run=typeof studyRun==='function'?studyRun():0;
+  const dl=(P.dlog||{})[d]||{};let stars=0;for(const k in (P.yk.st||{}))stars+=(P.yk.st[k].stars||0);
+  const roads=(typeof ROADS!=='undefined'?ROADS:[]);const tabs=[...document.querySelectorAll('.mapx .rtabs button')];
+  const rows=roads.map((r,i)=>{let L=[];try{L=lv6Groups(r).flat().filter(x=>x&&!x.synthetic)}catch(e){L=r.list||[]}const done=L.filter(x=>(P.yk.st||{})[x.id]&&P.yk.st[x.id].done).length;
+    const tab=tabs[i];const on=tab?tab.getAttribute('onclick'):`P.yk.tab='${r.k}';save();scrYoung()`;const lvl=tab?((tab.textContent.match(/Level \d+\/\d+/)||[''])[0]):'';
+    const pct=L.length?Math.round(done/L.length*100):0;return `<div class="mxsub" onclick="MXV='subj';${on.replace(/"/g,'&quot;')}"><span>${r.e||''} ${esc(r.name)}</span><i><b style="width:${pct}%;background:${MX_COL[i%MX_COL.length]}"></b></i><small>${done}/${L.length} · ${esc(lvl.replace('Level','Lv'))}</small></div>`}).join('');
+  return `<div id="mxprog" class="v-h"><h3>📊 ${esc(P.name)}'s progress</h3>
+   <div class="mxstats"><div><b>${mins}/${goal}</b>min today</div><div><b>🔥 ${run}</b>day${run===1?'':'s'} in a row</div><div><b>⭐ ${stars}</b>stars</div><div><b>${dl.l||0}</b>lessons today</div></div>
+   ${rows?`<h3 style="margin-top:4px">📚 My subjects <small class="muted" style="font-weight:700">— tap to open</small></h3>${rows}`:''}</div>`}
+function mxNextHtml(){let id=null;try{id=typeof plLesson==='function'?plLesson():null}catch(e){}const L=id&&LVL(id);if(!L)return'';const road=LVM[id]&&LVM[id].road;
+  return `<button id="mxnext" class="btn v-h" onclick="startLevel('${id}')"><span class="ic">${L.e||L.ic||'📘'}</span><span style="flex:1"><b>Next lesson: ${esc(L.name)}</b><small>${esc(road?road.name:'')} — the subject that needs you most</small></span><span style="font-size:20px">▶</span></button>`}
+function mxGo(v){MXV=v;const k=document.querySelector('#app > .kid.mapx');if(!k)return;k.dataset.v=v;k.querySelectorAll('.bnav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));window.scrollTo({top:0})}
+{const _l=mapxLayout;mapxLayout=function(){_l.apply(this,arguments);try{const kid=document.querySelector('#app > .kid.mapx');if(!kid||kid.dataset.v)return;const q=s=>kid.querySelector(s);
+  const tag=(el,c)=>{if(el)el.classList.add(c)};
+  tag(q(':scope > #qotd'),'v-h');tag(q(':scope > .mxhero'),'v-h');tag(q(':scope > #plbox'),'v-h');tag(q(':scope > .rankc'),'v-h');
+  const duos=[...kid.querySelectorAll(':scope > .duo')];duos.forEach(d=>tag(d,d.querySelector('#blbtn,#dirbtn')||d.querySelector('[onclick^="mgHome"]')?'v-p':'v-h'));
+  tag(q(':scope > .rtabs'),'v-s');const lv=[...kid.querySelectorAll(':scope > .card')].find(c=>c.querySelector('.lv6'));tag(lv,'v-s');tag(q(':scope > .tgrid'),'v-p');
+  const foot=[...kid.children].filter(c=>c.matches('div.center')&&c.querySelector('button')).pop();tag(foot,'v-h');
+  // Home: next lesson + progress (after the quests)
+  const qd=duos.find(d=>d.classList.contains('v-h'));const prog=document.createElement('div');prog.innerHTML=mxNextHtml()+mxProg();const anchor=qd||q(':scope > .mxhero');
+  [...prog.children].reverse().forEach(c=>anchor.after(c));
+  // page titles
+  const rt=q(':scope > .rtabs');if(rt)rt.insertAdjacentHTML('beforebegin',`<div class="mxtitle v-s">📚 My Subjects <small>${esc(GRADE_NAMES[P.yk.grade]||'')}<br>pick a subject, then a lesson</small></div>`);
+  const pd=duos.find(d=>d.classList.contains('v-p'))||q(':scope > .tgrid');if(pd)pd.insertAdjacentHTML('beforebegin',`<div class="mxtitle v-p">🎮 Practice & Exercises <small>games, reviewers,<br>mock exams & more</small></div>`);
+  // bottom bar: Home · Subjects · Practice · Battle · Parents
+  const nav=q(':scope > .bnav');if(nav){const btns=[...nav.querySelectorAll('button')];const par=btns[4]&&btns[4].getAttribute('onclick');
+    nav.innerHTML=`<button data-v="home" onclick="mxGo('home')"><span>🏠</span>Home</button><button data-v="subj" onclick="mxGo('subj')"><span>📚</span>Subjects</button><button data-v="prac" onclick="mxGo('prac')"><span>🎮</span>Practice</button><button onclick="btHome()"><span>⚔️</span>Battle</button><button onclick="${(par||'grownGate(grownSettings)').replace(/"/g,'&quot;')}"><span>👨‍👩‍👧</span>Parents</button>`}
+  mxGo(MXV)}catch(e){console.warn('mx3',e)}}}
+// next lesson that is really open: weakest subject → its first unfinished level → first open lesson in it
+function mxNextPick(){const st=P.yk.st||{};const dn=x=>st[x.id]&&st[x.id].done;let best=null;
+  for(const r of (typeof ROADS!=='undefined'?ROADS:[])){let G=[];try{G=lv6Groups(r)}catch(e){continue}const all=G.flat().filter(x=>x&&!x.synthetic);if(!all.length)continue;const ratio=all.filter(dn).length/all.length;
+    const gp=G.find(g=>g.some(x=>x&&!x.synthetic&&!dn(x)));if(!gp)continue;const list=gp.filter(x=>x&&!x.synthetic);let pickL=null;
+    for(let i=0;i<list.length;i++){if(dn(list[i]))continue;let open=true;try{open=yOpen(list,i)}catch(e){}if(open){pickL=list[i];break}}
+    if(pickL&&(!best||ratio<best.ratio))best={L:pickL,road:r,ratio,tie:best&&ratio===best.ratio}}return best}
+mxNextHtml=function(){const b=mxNextPick();if(!b)return'';const L=b.L;
+  return `<button id="mxnext" class="btn v-h" onclick="startLevel('${L.id}')"><span class="ic">${L.e||L.ic||b.road.e||'📘'}</span><span style="flex:1"><b>Next lesson: ${esc(L.name)}</b><small>${b.road.e||''} ${esc(b.road.name)} · keep your subjects even 💪</small></span><span style="font-size:20px">▶</span></button>`};
+(function(){const st=document.createElement('style');st.textContent=`.mapx[data-v=subj] .lgsep{height:auto!important;padding-top:4px}`;document.head.appendChild(st)})();
+
+// ================= v10.30 — two pages, cleaner look: 🏠 Home (progress · subjects · practice) and 📚 Subject (lessons) =================
+const SUBJ_COL={read:['#4f8df7','#2f6fe0'],fil:['#f0605d','#d63a37'],lang:['#a66be0','#8549c4'],math:['#34c27a','#1f9d5c'],mak:['#f39a3d','#de7b16'],art:['#ef6fae','#d6478d'],gmrc:['#f5c435','#dba512'],
+  eng:['#19b3a6','#0f8f84'],sci:['#25b8d9','#1495b5'],ap:['#e5735b','#c9533b'],epp:['#a7825c','#87633e'],mapeh:['#ff8a5c','#e86a3a'],ve:['#f5c435','#dba512'],tle:['#a7825c','#87633e'],brain:['#7b61ff','#5b43db']};
+const SUBJ_FALL=[['#4f8df7','#2f6fe0'],['#34c27a','#1f9d5c'],['#f39a3d','#de7b16'],['#a66be0','#8549c4'],['#ef6fae','#d6478d'],['#25b8d9','#1495b5']];
+(function(){const st=document.createElement('style');st.textContent=`
+.mapx .v-p{display:none!important}
+.mapx .mxsec{display:flex;align-items:baseline;gap:6px;margin:4px 2px 6px!important;font-weight:900;font-size:15px;color:#14213d}
+.mapx .mxsec small{font-weight:700;font-size:11px;color:#6d5d43}
+.mapx .mxwhite{background:#fffdf7;border-radius:18px;padding:10px;box-shadow:0 3px 10px rgba(60,40,10,.10);border:1px solid #f0e4c8}
+.mapx .mxstats2{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.mapx .mxstats2>div{border-radius:14px;padding:7px 2px 6px;text-align:center;font-size:10px;font-weight:800;color:#fff;line-height:1.15}
+.mapx .mxstats2 b{display:block;font-size:18px}
+.mapx .mxcards{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px}
+.mapx .mxcard{position:relative;border-radius:16px;padding:8px 8px 7px;color:#fff;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.16);overflow:hidden;min-height:0}
+.mapx .mxcard:active{transform:translateY(2px);box-shadow:0 2px 0 rgba(0,0,0,.16)}
+.mapx .mxcard .e{font-size:24px;line-height:1}
+.mapx .mxcard .nm{font-weight:900;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:3px 0 1px;text-shadow:0 1px 1px rgba(0,0,0,.2)}
+.mapx .mxcard .lv{font-size:9.5px;font-weight:800;opacity:.95}
+.mapx .mxcard .bar{height:7px;border-radius:5px;background:rgba(255,255,255,.35);margin-top:6px;overflow:hidden}.mapx .mxcard .bar b{display:block;height:100%;background:#fff;border-radius:5px}
+.mapx .mxcard .go{position:absolute;right:8px;top:6px;font-size:16px;opacity:.85}
+.mapx .mxcard:after{content:'';position:absolute;right:-18px;bottom:-24px;width:70px;height:70px;border-radius:50%;background:rgba(255,255,255,.13)}
+.mapx .mxapps{display:grid;grid-template-columns:repeat(4,1fr);gap:10px 4px}
+.mapx .mxapp{display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;background:none;border:0;padding:0;font-size:10.5px;font-weight:800;color:#14213d;line-height:1.15;text-align:center;position:relative}
+.mapx .mxapp .ic{width:52px;height:52px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:26px;box-shadow:0 3px 0 rgba(0,0,0,.18)}
+.mapx .mxapp:active .ic{transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.18)}
+.mapx .mxapp .nw{position:absolute;top:-4px;right:6px;background:#e74c3c;color:#fff;font-size:8.5px;border-radius:999px;padding:1px 5px}
+.mapx #mxnext{border-radius:18px!important}
+.mapx .mxban{border-radius:20px;padding:12px 14px;color:#fff;display:grid;grid-template-columns:auto 1fr auto;gap:4px 10px;align-items:center;box-shadow:0 4px 0 rgba(0,0,0,.15)}
+.mapx .mxban .e{font-size:40px;grid-column:1;grid-row:1/3}.mapx .mxban h2{grid-column:2;grid-row:1}.mapx .mxban small{grid-column:2;grid-row:2}.mapx .mxban button{grid-column:3;grid-row:1/3}.mapx .mxban .bar{grid-column:1/4!important;grid-row:3}
+.mapx .mxban h2{margin:0;font-size:20px;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.2)}
+.mapx .mxban small{font-weight:800;font-size:11.5px;opacity:.95}
+.mapx .mxban .bar{grid-column:2/4;height:8px;border-radius:5px;background:rgba(255,255,255,.35);overflow:hidden}.mapx .mxban .bar b{display:block;height:100%;background:#fff}
+.mapx .mxban button{grid-row:1/3;background:rgba(255,255,255,.25);border:0;color:#fff;font-weight:900;border-radius:12px;padding:6px 10px;font-size:12px}
+.mapx[data-v=subj] .mxtitle{display:none!important}
+.bnav.four{grid-template-columns:repeat(4,1fr)}`;document.head.appendChild(st)})();
+function subjCol(k,i){return SUBJ_COL[k]||SUBJ_FALL[i%SUBJ_FALL.length]}
+function roadInfo(r){let L=[];try{L=lv6Groups(r).flat().filter(x=>x&&!x.synthetic)}catch(e){L=r.list||[]}const st=P.yk.st||{};const done=L.filter(x=>st[x.id]&&st[x.id].done).length;
+  let lvl=1;try{const G=lv6Groups(r);const i=G.findIndex(g=>g.some(x=>x&&!x.synthetic&&!(st[x.id]&&st[x.id].done)));lvl=i<0?G.length:i+1}catch(e){}return{done,n:L.length,lvl,pct:L.length?Math.round(done/L.length*100):0}}
+function mxHomeHtml(){const d=todayStr();const mins=Math.round(tmToday()),goal=tmGoal();const run=typeof studyRun==='function'?studyRun():0;const dl=(P.dlog||{})[d]||{};let stars=0;for(const k in (P.yk.st||{}))stars+=(P.yk.st[k].stars||0);
+  const roads=typeof ROADS!=='undefined'?ROADS:[];
+  const cards=roads.map((r,i)=>{const c=subjCol(r.k,i),x=roadInfo(r);return `<div class="mxcard" style="background:linear-gradient(135deg,${c[0]},${c[1]})" onclick="MXV='subj';P.yk.tab='${r.k}';save();scrYoung()"><span class="go">›</span>
+    <div class="e">${r.e||'📘'}</div><div class="nm">${esc(r.name)}</div><div class="lv">Level ${x.lvl}/6 · ${x.done}/${x.n}</div><div class="bar"><b style="width:${x.pct}%"></b></div></div>`}).join('');
+  return `<div id="mxprog" class="v-h mxwhite"><div class="mxsec" style="margin-top:0!important">📊 Today <small>${esc(P.name)}'s progress</small></div>
+   <div class="mxstats2"><div style="background:linear-gradient(135deg,#34c27a,#1f9d5c)"><b>${mins}/${goal}</b>minutes</div><div style="background:linear-gradient(135deg,#f39a3d,#de6b16)"><b>🔥${run}</b>day${run===1?'':'s'} in a row</div><div style="background:linear-gradient(135deg,#f5c435,#d9a00f)"><b>⭐${stars}</b>stars</div><div style="background:linear-gradient(135deg,#4f8df7,#2f6fe0)"><b>${dl.l||0}</b>lessons today</div></div></div>
+   ${cards?`<div class="mxsec v-h">📚 My subjects <small>tap a subject to see its lessons</small></div><div class="mxcards v-h">${cards}</div>`:''}`}
+function mxAppsHtml(kid){const items=[];const add=(el,em,label,col,nw)=>{if(!el)return;items.push({on:el.getAttribute('onclick')||'',em,label,col,nw})};
+  add(kid.querySelector('.duo [onclick^="mgHome"]'),'🎮','Mini-games','#2bb3c0');add(kid.querySelector('#blbtn'),'🧠','Brain Lab','#7b61ff');add(kid.querySelector('#dirbtn'),'🚦','Left & Right','#2e9d5b');
+  kid.querySelectorAll('.tgrid .tile').forEach(t=>{const txt=t.textContent.replace('NEW','').trim();if(/Parent/.test(txt))return;const m=txt.match(/^(\p{Extended_Pictographic}|\p{Regional_Indicator})(\uFE0F|\u200D\p{Extended_Pictographic}|\p{Regional_Indicator})*/u);const em=m?m[0]:'⭐';const c=(TILE_COL.find(([re])=>re.test(txt))||[0,'#5d6d7e'])[1];
+    items.push({on:t.getAttribute('onclick')||'',em,label:txt.slice(em.length).replace(/^\s+/,''),col:c,nw:/NEW/.test(t.textContent)})});
+  return `<div class="mxsec v-h">🎮 Practice & games <small>quick brain workouts</small></div><div class="mxapps v-h mxwhite">${items.map(x=>`<button class="mxapp" onclick="${x.on.replace(/"/g,'&quot;')}"><span class="ic" style="background:${x.col}">${x.em}</span>${esc(x.label)}${x.nw?'<span class="nw">NEW</span>':''}</button>`).join('')}</div>`}
+function mxBanner(){const roads=typeof ROADS!=='undefined'?ROADS:[];const i=Math.max(0,roads.findIndex(r=>r.k===P.yk.tab));const r=roads[i];if(!r)return'';const c=subjCol(r.k,i),x=roadInfo(r);
+  return `<div class="mxban v-s" style="background:linear-gradient(135deg,${c[0]},${c[1]})"><span class="e">${r.e||'📘'}</span><h2>${esc(r.full||r.name)}</h2><button onclick="mxGo('home')">◀ Home</button><small>Level ${x.lvl} of 6 · ${x.done}/${x.n} lessons done</small><div class="bar"><b style="width:${x.pct}%"></b></div></div>`}
+{const _l=mapxLayout;mapxLayout=function(){_l.apply(this,arguments);try{const kid=document.querySelector('#app > .kid.mapx');if(!kid||kid.dataset.v2)return;kid.dataset.v2=1;
+  const old=kid.querySelector('#mxprog');if(old){old.insertAdjacentHTML('afterend',mxHomeHtml()+mxAppsHtml(kid));old.remove()}
+  const nx=kid.querySelector('#mxnext');if(nx)nx.style.cssText='background:linear-gradient(135deg,#ffcf4a,#f2a516);border:0;box-shadow:0 4px 0 #c98a12';
+  const rt=kid.querySelector(':scope > .rtabs');if(rt)rt.insertAdjacentHTML('beforebegin',mxBanner());
+  // the quests go under the practice icons; rank + footer stay at the end of Home
+  const duoQ=[...kid.querySelectorAll(':scope > .duo')].find(d=>d.classList.contains('v-h'));const apps=kid.querySelector('.mxapps');if(duoQ&&apps)apps.after(duoQ);
+  const nav=kid.querySelector(':scope > .bnav');if(nav){const btns=[...nav.querySelectorAll('button')];const par=btns[4]&&btns[4].getAttribute('onclick');nav.classList.add('four');
+    nav.innerHTML=`<button data-v="home" onclick="mxGo('home')"><span>🏠</span>Home</button><button data-v="subj" onclick="mxGo('subj')"><span>📚</span>Subjects</button><button onclick="btHome()"><span>⚔️</span>Battle</button><button onclick="${(par||'grownGate(grownSettings)').replace(/"/g,'&quot;')}"><span>👨‍👩‍👧</span>Parents</button>`}
+  if(MXV==='prac')MXV='home';mxGo(MXV)}catch(e){console.warn('mx4',e)}}}
+
+// ================= v10.31 — 🔊 Tagalog voice setup: find the best Filipino voice, one-tap install (app 2.6), step-by-step help =================
+// Without a Filipino voice the English voice reads Tagalog (sounds English). This screen tells the parent and fixes it.
+{const _pv=pickVoice;pickVoice=function(){_pv();try{const vs=speechSynthesis.getVoices().filter(v=>/^(fil|tl)/i.test(v.lang));
+  VOICE.fil=vs.find(v=>/natural|neural|online/i.test(v.name))||vs.find(v=>/google/i.test(v.name))||vs[0]||null}catch(e){}};
+  try{speechSynthesis.onvoiceschanged=pickVoice;pickVoice()}catch(e){}}
+function vsEnv(){const ua=navigator.userAgent||'';if(window.AndroidTTS)return window.AndroidTTS.installFil?'app':'oldapp';let nv=0;try{nv=window.speechSynthesis?speechSynthesis.getVoices().length:0}catch(e){}if(!window.speechSynthesis||nv===0||/FBAN|FBAV|Instagram|Messenger|; wv\)/.test(ua))return 'viewer';if(/Android/i.test(ua))return 'android';if(/iPhone|iPad|iPod|Macintosh/i.test(ua)&&!/Windows/i.test(ua))return 'apple';if(/Edg\//.test(ua))return 'edge';return 'pc'}
+function vsHasFilRoad(){try{return (typeof ROADS!=='undefined')&&ROADS.some(r=>/^(fil|tag)/.test(r.k)||/Tagalog|Filipino/i.test(r.name||''))}catch(e){return false}}
+function voiceSetup(){const ok=hasFilVoice(),env=vsEnv();const nm=VOICE.fil?VOICE.fil.name:'';
+  const step=(n,t)=>`<div style="display:flex;gap:8px;margin:6px 0;text-align:left"><b style="background:#2f6fe0;color:#fff;border-radius:50%;min-width:24px;height:24px;display:flex;align-items:center;justify-content:center;font-size:13px">${n}</b><span>${t}</span></div>`;
+  let how='';
+  if(env==='app')how=`<button class="btn green" style="width:100%" onclick="AndroidTTS.installFil()">⬇️ Install the Filipino voice</button>
+     ${step(1,'Tap the button above. The phone opens <b>Speech Services by Google</b>.')}${step(2,'Choose <b>Filipino (Philippines)</b> and tap download (about 30 MB, needs internet once).')}${step(3,'Come back to TUDLO and tap <b>🔊 Test</b>.')}
+     <button class="btn sec sm" style="margin-top:6px" onclick="AndroidTTS.openSettings()">⚙️ Phone voice settings</button><p class="muted" style="font-size:12px">In voice settings, the <b>Preferred engine</b> should be <b>Speech Services by Google</b>.</p>`;
+  else if(env==='oldapp'||env==='android')how=`${step(1,'Open the phone <b>Settings</b> and search for <b>Text-to-speech</b>.')}${step(2,'Preferred engine: <b>Speech Services by Google</b> → tap ⚙️.')}${step(3,'<b>Install voice data</b> → <b>Filipino (Philippines)</b> → download.')}${step(4,env==='oldapp'?'Close TUDLO completely and open it again.':'Close Chrome completely and open TUDLO again.')}
+     ${env==='oldapp'?'<p class="muted" style="font-size:12px">💡 Update the TUDLO app to get a one-tap install button.</p>':''}`;
+  else if(env==='viewer')how=`<div style="background:#fff1e6;border-radius:12px;padding:8px 10px;text-align:left">📱 TUDLO is open inside <b>another app's viewer</b> (Messenger, Facebook, a file preview…). These viewers <b>can't use the phone's voices</b>, even when Filipino is installed.</div>${step(1,'Open <b>tudlo.madyaw.com</b> in <b>Google Chrome</b>, or use the <b>TUDLO app</b>.')}${step(2,'Tap <b>🔊 Test Tagalog</b> again.')}`;
+  else if(env==='apple')how=`<p>Apple phones, iPads and Macs <b>don't have a Filipino voice yet</b>. For real Tagalog, use TUDLO on an <b>Android phone</b> or in <b>Microsoft Edge</b> on a computer.</p>`;
+  else if(env==='edge')how=`<p>Microsoft Edge has free natural Filipino voices (<b>Blessica</b>, <b>Angelo</b>), but they need <b>internet</b>.</p>${step(1,'Check that the computer is online.')}${step(2,'Reload TUDLO, then tap <b>🔊 Test</b>.')}`;
+  else how=`<div style="background:#eaf6ff;border-radius:12px;padding:8px 10px;text-align:left">⭐ <b>Easiest:</b> open <b>tudlo.madyaw.com</b> in <b>Microsoft Edge</b>. Edge has free natural Filipino voices (Blessica, Angelo) when online.</div>
+     <p class="muted" style="margin:8px 0 2px">Or add a voice to Windows:</p>${step(1,'<b>Settings</b> → <b>Time &amp; language</b> → <b>Speech</b> → <b>Add voices</b>.')}${step(2,'Search <b>Filipino</b>. If it is not in the list, this Windows version has none. Use Edge instead.')}`;
+  modal(`<div class="kid" style="text-align:center"><h2>🔊 Tagalog voice</h2>
+    <div style="border-radius:14px;padding:10px;margin:6px 0 10px;font-weight:800;${ok?'background:#e3f8ea;color:#1f7a45':'background:#fff1e6;color:#b4540c'}">${ok?`✅ Real Filipino voice is ready${nm?`<br><small style="font-weight:600">${esc(nm)}</small>`:''}`:(env==='viewer'?`⚠️ This screen can't reach the phone's voices.<br><small style="font-weight:600">So the Tagalog sounds English here.</small>`:`⚠️ No Filipino voice on this device yet.<br><small style="font-weight:600">The English voice reads the Tagalog, so it sounds English.</small>`)}</div>
+    <button class="btn" onclick="say('Magandang umaga po! Tara, magbasa tayo.',.85,null,'fil')">🔊 Test Tagalog</button>
+    ${ok?'':`<div style="margin-top:10px">${how}</div>`}
+    <p class="muted" style="font-size:12px;margin-top:10px">🌴 Phones don't have a Bisaya voice yet, so Bisaya is shown as text.</p>
+    <div class="row" style="margin-top:8px"><button class="btn green" onclick="closeModal();if(typeof scrYoung==='function'&&P&&P.young&&!YL)scrYoung()">✔ Done</button></div></div>`)}
+window.__voiceBack=function(){pickVoice();setTimeout(()=>{const ok=hasFilVoice();if(ok){toast('✅ Filipino voice ready!');P.voiceHide=true;save()}
+  if(document.querySelector('#modal.on #mbox h2')&&/Tagalog voice/.test(document.querySelector('#mbox h2').textContent))voiceSetup()},400)};
+// grown-up settings: a Voice row
+{const _g=grownSettings;grownSettings=function(){_g.apply(this,arguments);try{const rows=document.querySelector('#mbox .kid .row:last-child');if(!rows)return;const ok=hasFilVoice();
+  rows.insertAdjacentHTML('beforebegin',`<div style="display:flex;gap:10px;align-items:center;background:#fff;border-radius:14px;padding:10px;margin:8px 0;border:2px solid #eadfc8"><span style="font-size:30px">🔊</span><div style="flex:1"><b>Tagalog voice</b><br><small class="muted">${ok?'✅ Real Filipino voice':'⚠️ Sounds English. Install the Filipino voice'}</small></div><button class="btn sm ${ok?'sec':''}" onclick="voiceSetup()">${ok?'Test':'Fix'}</button></div>`)}catch(e){}}}
+// home: a small banner when Tagalog would sound English; the old text tip becomes a button
+{const _s=scrYoung;scrYoung=function(){const r=_s.apply(this,arguments);try{
+  document.querySelectorAll('#app p.muted').forEach(p=>{if(/clearer Tagalog voice/.test(p.textContent))p.innerHTML=`🔊 Tagalog sounds English? <button class="btn sm" onclick="voiceSetup()">Get the Filipino voice</button>`});
+  const kid=document.querySelector('#app > .kid.mapx');if(kid&&!kid.querySelector('#vsban')&&!hasFilVoice()&&!P.voiceHide&&vsHasFilRoad()){const at=kid.querySelector('#mxprog');
+    if(at)at.insertAdjacentHTML('beforebegin',`<div id="vsban" class="v-h" style="display:flex;align-items:center;gap:8px;background:#fff7e0;border:2px solid #f2c14e;border-radius:16px;padding:8px 10px;margin:8px 0">
+      <span style="font-size:24px">🔊</span><div style="flex:1;font-size:12.5px;font-weight:800;color:#6b4a00">Tagalog sounds like English?<br><small style="font-weight:600">Install the real Filipino voice (grown-up).</small></div>
+      <button class="btn sm" onclick="voiceSetup()">Fix</button><button class="btn sec sm" style="padding:4px 8px" onclick="P.voiceHide=true;save();this.parentNode.remove()">✕</button></div>`)}}catch(e){}return r}}
+
+// ================= v10.32 — 🧒➡️🧑 Grade-band layout (research-based button size & placement) =================
+// Bands: little (Toddler/K1/K2/G1 · ages ~3–7), early (G2–3), mid (G4–5), upper (G6).
+// • Touch targets grow as the child is younger (children miss small targets far more often than adults — Anthony et al. 2012/2019).
+// • The main action sits low and centred in the thumb zone (Hoober 2013 / Clark): bottom of the screen is easiest to reach.
+// • Grown-up controls go to the top corner, the hardest spot for small thumbs, and stay behind the grown-up gate.
+// • Fewer choices on screen for younger kids (Hick's law; NN/g kids cognition): little = 6 games + "More".
+// • Older kids get a denser, more mature screen (NN/g: tweens/teens reject "babyish" design).
+function mxBand(){const g=+P.yk.grade;return (g>=100||g<=1)?'little':g<=3?'early':g<=5?'mid':'upper'}
+const BAND_HERO={little:null,early:null,mid:['Quest','for Knowledge!'],upper:['Be ready','for High School!']};
+(function(){const st=document.createElement('style');st.textContent=`
+.mapx{padding-bottom:132px!important}
+.mapx .mxfab{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(64px + env(safe-area-inset-bottom));z-index:30;width:min(78vw,340px);border:0;border-radius:999px;
+  background:linear-gradient(180deg,#3ccf7c,#1f9d5c);color:#fff;font-weight:900;font-size:18px;padding:14px 10px;box-shadow:0 5px 0 #157a45,0 8px 18px rgba(0,0,0,.22);display:flex;align-items:center;justify-content:center;gap:8px}
+.mapx .mxfab small{font-weight:700;font-size:11px;opacity:.9}.mapx .mxfab:active{transform:translateX(-50%) translateY(3px);box-shadow:0 2px 0 #157a45}
+.mapx .mxfab.done{background:linear-gradient(180deg,#ffcf4a,#f2a516);box-shadow:0 5px 0 #c98a12,0 8px 18px rgba(0,0,0,.2);color:#4a3000}
+.mapx[data-v=subj] .mxfab{display:none}
+.mapx .mxhero .gostart{display:none!important}
+.mapx .mxpar{margin-left:auto;background:#fff;border:2px solid #e3d6b8;border-radius:12px;padding:3px 8px;font-size:11px;font-weight:900;color:#6d5d43}
+.mapx .mxmore{grid-column:1/-1;background:#f3eee2;border:0;border-radius:14px;padding:10px;font-weight:900;color:#6d5d43}
+/* --- little: biggest targets, icon-first, fewest choices --- */
+.mapx[data-band=little] .mxcards{grid-template-columns:1fr 1fr;gap:10px}
+.mapx[data-band=little] .mxcard{min-height:104px;padding:12px}
+.mapx[data-band=little] .mxcard .e{font-size:38px}.mapx[data-band=little] .mxcard .nm{font-size:17px}
+.mapx[data-band=little] .mxcard .lv{display:none}.mapx[data-band=little] .mxcard .bar{height:9px}
+.mapx[data-band=little] .mxapps{grid-template-columns:repeat(3,1fr);gap:14px 6px}
+.mapx[data-band=little] .mxapp .ic{width:68px;height:68px;border-radius:20px;font-size:34px}
+.mapx[data-band=little] .mxapp{font-size:12.5px}
+.mapx[data-band=little] .mxstats2{grid-template-columns:1fr 1fr}
+.mapx[data-band=little] .mxstats2>div:nth-child(2),.mapx[data-band=little] .mxstats2>div:nth-child(4){display:none}
+.mapx[data-band=little] .mxstats2 b{font-size:24px}
+.mapx[data-band=little] .mxsec small{display:none}
+.mapx[data-band=little] .bnav button{font-size:13px;padding:8px 2px}.mapx[data-band=little] .bnav span{font-size:26px}
+.mapx[data-band=little] .knode{min-height:64px}
+.mapx[data-band=little] .mxfab{font-size:21px;padding:17px 10px}
+/* --- early (G2–3): large --- */
+.mapx[data-band=early] .mxcard{min-height:92px}
+.mapx[data-band=early] .mxapp .ic{width:58px;height:58px;font-size:28px}
+.mapx[data-band=early] .bnav span{font-size:24px}
+/* --- mid (G4–5): standard, quest style --- */
+.mapx[data-band=mid] .mxapp .ic{width:52px;height:52px}
+/* --- upper (G6): denser, more grown-up colours --- */
+.mapx[data-band=upper] .mxapps{grid-template-columns:repeat(5,1fr);gap:10px 2px}
+.mapx[data-band=upper] .mxapp .ic{width:48px;height:48px;border-radius:14px;font-size:23px}
+.mapx[data-band=upper] .mxapp{font-size:10px}
+.mapx[data-band=upper] .mxwhite{background:#f7f9fc;border-color:#dbe4f0}
+.mapx[data-band=upper] .mxfab{background:linear-gradient(180deg,#2f6fe0,#1c4fb0);box-shadow:0 5px 0 #143a82,0 8px 18px rgba(0,0,0,.22);font-size:17px}
+.mapx .mxhero .cap.mxcap2{left:auto!important;right:8px!important;width:auto!important;max-width:56%;text-align:center;padding:3px 9px;font-size:16px;line-height:1.15;background:rgba(255,255,255,.9);border-radius:12px;box-shadow:0 2px 6px rgba(0,0,0,.12)}
+.mapx .mxfab small{display:none}.mapx .mxfab{white-space:nowrap}
+.mapx .mxpar{padding:3px 6px;font-size:15px;line-height:1}
+.bnav.three{grid-template-columns:repeat(3,1fr)}`;document.head.appendChild(st)})();
+function mxFabHtml(){const g=document.querySelector('.mapx .gostart');if(!g)return'';const done=typeof PL!=='undefined'&&PL&&PL.doneDay===todayStr();
+  const on=g.getAttribute('onclick')||'plStart()';const txt=g.innerHTML;return `<button class="mxfab${/✅|done|tapos/i.test(txt)||done?' done':''}" onclick="${on.replace(/"/g,'&quot;')}">${txt}</button>`}
+{const _l=mapxLayout;mapxLayout=function(){_l.apply(this,arguments);try{const kid=document.querySelector('#app > .kid.mapx');if(!kid||kid.dataset.bandok)return;kid.dataset.bandok=1;const band=mxBand();kid.dataset.band=band;
+  // 1. primary action → thumb zone (bottom centre)
+  if(!P.guest){const f=mxFabHtml();if(f)kid.insertAdjacentHTML('beforeend',f)}
+  // 2. hero words grow up with the child
+  const h=BAND_HERO[band];if(h){const r=[...kid.querySelectorAll('.mxhero .r')].find(x=>/Kaya mo/.test(x.textContent));const cp=r&&r.parentNode;if(cp){cp.innerHTML=`<span class="r">${h[0]}</span> ${h[1]}`;cp.classList.add('mxcap2')}}
+  // 3. fewer choices for little ones (Hick's law): 6 games + More
+  const apps=kid.querySelector('.mxapps');if(apps){const items=[...apps.querySelectorAll('.mxapp')];
+    if(band==='upper'){const m=items.find(x=>/Mock|Exam/i.test(x.textContent));if(m)apps.prepend(m)}
+    if(band==='little'&&items.length>7){items.slice(6).forEach(x=>x.style.display='none');apps.insertAdjacentHTML('beforeend',`<button class="mxmore" onclick="this.parentNode.querySelectorAll('.mxapp').forEach(x=>x.style.display='');this.remove()">➕ More games</button>`)}}
+  // 4. little & early: Parents moves to the top corner (hard for small thumbs, behind the grown-up gate); 3 big nav buttons
+  if(band==='little'||band==='early'){const nav=kid.querySelector(':scope > .bnav');const top=kid.querySelector(':scope > .top');if(nav&&top){const pb=[...nav.querySelectorAll('button')].find(b=>/Parents/.test(b.textContent));
+    if(pb){top.insertAdjacentHTML('beforeend',`<button class="mxpar" title="Parents" aria-label="Parents" onclick="${(pb.getAttribute('onclick')||'').replace(/"/g,'&quot;')}">🔒</button>`);pb.remove();nav.classList.remove('four');nav.classList.add('three')}
+    const vb=top.querySelector('button[onclick="yVoice()"]');if(vb)top.appendChild(vb)}}
+  // 5. pre-readers: a subject card says its name out loud as it opens
+  if(band==='little')kid.querySelectorAll('.mxcard').forEach(c=>{const nm=(c.querySelector('.nm')||{}).textContent||'';const on=c.getAttribute('onclick');c.setAttribute('onclick',`try{say(${JSON.stringify(nm)},.9,null,${/Tagalog|Filipino|Makabansa/i.test(nm)?"'fil'":"'en'"})}catch(e){};`+on)})
+  }catch(e){console.warn('band',e)}}}
+
+// ================= v10.33 — touch-target fixes (Gemini HCI audit, verified by measuring the real buttons) =================
+(function(){const st=document.createElement('style');st.textContent=`
+/* 1. top bars (home + lessons): buttons were 37–40 × 32 px → at least 44 × 44 */
+.kid .top button,.mapx .mxpar{min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center}
+/* "🔊 Hear it" was 32 px tall → 48 px for little & early */
+.kid[data-band=little] .kcard button.blue.sm,.kid[data-band=early] .kcard button.blue.sm{min-height:48px;padding:10px 18px;font-size:16px;border-radius:14px}
+.kid[data-band=little] .kcard button.sec.sm,.kid[data-band=early] .kcard button.sec.sm{min-height:44px}
+/* top bar room for the child's name on the little/early home: the 💂 count shows in lessons and on the rank card */
+.mapx[data-band=little] > .top .res:first-of-type,.mapx[data-band=early] > .top .res:first-of-type{display:none}
+/* 2. one main button for pre-readers & early readers: "Start today's session" (the session already includes the next lesson) */
+.mapx[data-band=little] #mxnext,.mapx[data-band=early] #mxnext{display:none!important}
+/* 3. the tiny 👦/👧 switch in the picture (32 × 20 px) moves to Settings for grown-ups */
+.mapx .tscene .mxavsw{display:none!important}
+/* 4. level road in the Subject page: 30 px circles → 48 px (56 px for little) */
+.mapx[data-v=subj] .lgrid .lvchip{flex:0 0 76px!important}
+.mapx[data-v=subj] .lgrid .lvchip b{font-size:11px!important}
+.mapx[data-v=subj] .lgrid .lvchip .ico{width:48px!important;height:48px!important;font-size:20px!important;border-width:3px!important}
+.mapx[data-band=little][data-v=subj] .lgrid .lvchip .ico{width:56px!important;height:56px!important;font-size:24px!important}
+.mapx[data-v=subj] .lvdots{margin-top:-26px!important}
+/* 5. scratchpad: docked in the top bar instead of floating near the answers */
+body.spdock #spbtn{display:none!important}
+/* 6. Grade 7–12 reviewer rows: 31 px buttons → 44 px, own row, 8 px gaps */
+.hs-qrow{display:flex;flex-direction:column;gap:8px;padding:10px 0!important;border-top:1px solid #eadfc8!important}
+.hs-qrow .hs-qtop{display:flex;align-items:center;gap:8px;width:100%}
+.hs-qrow .hs-qacts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%}
+.hs-qrow .hs-qacts .btn.sm{min-height:44px;font-size:14px;padding:10px 6px;display:flex;align-items:center;justify-content:center;margin:0}`;document.head.appendChild(st)})();
+// tag every young screen with its band (lessons too), and dock the scratchpad
+{const _sc=screen;screen=function(){const r=_sc.apply(this,arguments);try{if(P&&P.young&&P.yk){const k=document.querySelector('#app > .kid');if(k&&!k.dataset.band)k.dataset.band=mxBand()}}catch(e){}return r}}
+function spDock(){try{const sp=document.getElementById('spbtn');const top=document.querySelector('#app > .kid > .top');document.body.classList.remove('spdock');
+  if(!sp||!top||sp.style.display==='none'||getComputedStyle(sp).display==='none'){if(top){const o=top.querySelector('.spdk');if(o)o.remove()}return}
+  let b=top.querySelector('.spdk');if(!b){b=document.createElement('button');b.className='btn sec sm spdk';b.title='Scratchpad';b.textContent='✏️';b.onclick=()=>{if(typeof spOpen==='function')spOpen()};
+    const v=[...top.querySelectorAll('button')].pop();v?top.insertBefore(b,v):top.appendChild(b)}document.body.classList.add('spdock')}catch(e){}}
+{const _ss=spShow;spShow=function(){const r=_ss.apply(this,arguments);spDock();return r}}
+// home: Toddler & K1 get 🌟 Stickers instead of ⚔️ Battle (room codes and QR menus are too hard at 3–5); 👦/👧 switch hidden
+{const _l=mapxLayout;mapxLayout=function(){_l.apply(this,arguments);try{const kid=document.querySelector('#app > .kid.mapx');if(!kid)return;const g=+P.yk.grade;
+  if(g===100||g===101){const bt=kid.querySelector('.bnav button[onclick*="btHome"]');if(bt){bt.setAttribute('onclick','stkAlbum()');bt.innerHTML='<span>🌟</span>Stickers'}}
+  const av=kid.querySelector('.tscene button[onclick*="setAv"]');if(av&&av.parentNode)av.parentNode.classList.add('mxavsw')}catch(e){}}}
+// Settings for grown-ups: the character switch lives here now
+{const _g=grownSettings;grownSettings=function(){_g.apply(this,arguments);try{const rows=document.querySelector('#mbox .kid .row:last-child');if(!rows)return;const gl=isGirl();
+  rows.insertAdjacentHTML('beforebegin',`<div style="display:flex;gap:10px;align-items:center;background:#fff;border-radius:14px;padding:10px;margin:8px 0;border:2px solid #eadfc8"><span style="font-size:30px">${gl?'👧':'👦'}</span><div style="flex:1"><b>Character in the picture</b><br><small class="muted">Boy or girl explorer</small></div>
+    <button class="btn sm ${gl?'sec':'green'}" style="min-height:44px" onclick="setAv('boy');grownSettings()">👦</button><button class="btn sm ${gl?'green':'sec'}" style="min-height:44px" onclick="setAv('girl');grownSettings()">👧</button></div>`)}catch(e){}}}
+// Grade 7–12 reviewer rows → title line + 3 big buttons
+{const _rh=revHome;revHome=function(g){const r=_rh.apply(this,arguments);try{if(+g>=7)document.querySelectorAll('.card details > div[style*="border-top"]').forEach(row=>{if(row.classList.contains('hs-qrow'))return;
+  const btns=[...row.querySelectorAll(':scope > button')];if(btns.length<3)return;row.className='hs-qrow';row.removeAttribute('style');const top=document.createElement('div');top.className='hs-qtop';const acts=document.createElement('div');acts.className='hs-qacts';
+  [...row.children].forEach(el=>el.tagName==='BUTTON'?acts.appendChild(el):top.appendChild(el));row.append(top,acts)})}catch(e){}return r}}
+// v10.34 — Home footer (Story · Send progress · For grown-ups · Switch player) was 21 px tall → 2 × 2 grid of 52 px tiles
+(function(){const st=document.createElement('style');st.textContent=`
+.mapx > .mxfoot{display:grid!important;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 0}
+.mapx > .mxfoot button{min-height:52px;width:100%;margin:0!important;border-radius:16px!important;font-size:14px!important;font-weight:900;display:flex;align-items:center;justify-content:center;gap:6px;padding:8px 6px!important;line-height:1.15;white-space:normal}
+.mapx[data-band=little] > .mxfoot button,.mapx[data-band=early] > .mxfoot button{min-height:56px;font-size:15px!important}
+.mapx > .mxfoot button .fi{font-size:22px}
+.mapx > .duo button,.mapx .mxmore{min-height:44px!important;font-size:15px!important}
+.mapx[data-band=little] > .duo button,.mapx[data-band=early] > .duo button,.mapx[data-band=little] .mxmore{min-height:50px!important}`;document.head.appendChild(st)})();
+{const _l=mapxLayout;mapxLayout=function(){_l.apply(this,arguments);try{const kid=document.querySelector('#app > .kid.mapx');if(!kid)return;const c=[...kid.querySelectorAll(':scope > div.center')].pop();if(!c||c.classList.contains('mxfoot')||c.querySelectorAll('button').length<2)return;
+  c.classList.remove('center');c.classList.add('mxfoot');c.querySelectorAll('button').forEach(b=>{b.classList.remove('sm');const t=b.textContent.trim();const m=t.match(/^(\p{Extended_Pictographic}️?)\s*(.*)$/u);if(m)b.innerHTML=`<span class="fi">${m[1]}</span><span>${m[2]}</span>`})}catch(e){}}}
+
+// ================= v10.36 — Grade 7–12 bottom dock (from Gemini's v10.33 simulator, checked against our code) =================
+// Teens' thumbs reach the bottom easily; the 4 main places (Reviewers · Dojo · Snap Notes · Battle) sit there, 50 px tall.
+(function(){const st=document.createElement('style');st.textContent=`
+.kid.hs-wrap{padding-bottom:84px!important}
+.hs-bnav{position:fixed;left:0;right:0;bottom:0;z-index:50;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;max-width:720px;margin:0 auto;
+  background:linear-gradient(180deg,#14213d,#0d162a);border-top:2px solid #2c4a7a;padding:5px 6px calc(5px + env(safe-area-inset-bottom))}
+.hs-bnav button{background:none;border:0;color:#cbd5e1;font-weight:800;font-size:11.5px;min-height:50px;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-family:inherit}
+.hs-bnav button span{font-size:21px;line-height:1}.hs-bnav button.on{background:rgba(127,211,255,.16);color:#7fd3ff}`;document.head.appendChild(st)})();
+function hsDock(tab){try{if(!P||!P.yk)return;const g=+P.yk.grade;if(!(g>=7&&g<=12))return;const kid=document.querySelector('#app > .kid');if(!kid||kid.querySelector('.hs-bnav'))return;
+  kid.classList.add('hs-wrap');const b=(id,ic,l,on)=>`<button class="${tab===id?'on':''}" onclick="${on}"><span>${ic}</span>${l}</button>`;
+  kid.insertAdjacentHTML('beforeend',`<nav class="hs-bnav">${b('rev','📚','Reviewers',`revHome(${g})`)}${b('dojo','🧠','Dojo','mmHome()')}${b('snap','📸','Snap Notes',`snapHome(${g})`)}${b('bt','⚔️','Battle','btHome()')}</nav>`)}catch(e){}}
+{const _r=revHome;revHome=function(g){const r=_r.apply(this,arguments);hsDock('rev');return r}}
+{const _m=mmHome;mmHome=function(){const r=_m.apply(this,arguments);hsDock('dojo');return r}}
+{const _s=snapHome;snapHome=function(){const r=_s.apply(this,arguments);hsDock('snap');return r}}
+{const _b=btHome;btHome=function(){const r=_b.apply(this,arguments);hsDock('bt');return r}}
 
 // TUDLO grade pack — Grade 2 (MATATAG: Filipino, English, Mathematics, GMRC, Makabansa)
 (function(){
