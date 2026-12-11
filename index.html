@@ -1039,7 +1039,7 @@ function scrTitle(){P=null;const profs=Object.entries(STORE.profiles).filter(([i
    <div class="crests">${CRESTS.map(c=>`<button class="${c===newCrest?'on':''}" onclick="newCrest='${c}';document.querySelectorAll('.crests button').forEach(b=>b.classList.toggle('on',b.textContent==='${c}'))">${c}</button>`).join('')}</div>
    <div class="center" style="margin-top:14px"><button class="btn" onclick="createProfile()">🏰 Found my Kingdom</button></div>
    ${MEMONLY?'<p class="muted center">Note: this browser is not allowing saving, so progress lasts only while this page is open.</p>':''}
-  </div><p class="center acr">${ED.foot}</p><p class="center" style="color:#9fb0d8;font-size:12px;margin:2px 0 0">TUDLO v11.14 · 11 Dec 2026 · ✏️ Fill the blanks & sentence reading</p>`)}
+  </div><p class="center acr">${ED.foot}</p><p class="center" style="color:#9fb0d8;font-size:12px;margin:2px 0 0">TUDLO v11.16 · 11 Dec 2026 · ❤️ Heart words & 🧲 blend rescue</p>`)}
 function createProfile(){const n=($('#pname').value||'').trim();if(!n){$('#pname').focus();toast('✍️ Type your name first, Commander!');return}
   const id='p'+Date.now();STORE.profiles[id]=newProfile(n,newCrest);STORE.current=id;P=STORE.profiles[id];if(newMode!=='g6'){P.young=true;P.yk.grade=newGrade;P.intro=true;P.assess={done:true,skipped:true,res:{}};save();scrYoung();return}save();scrKingdom()}
 function pickProfile(id){STORE.current=id;P=STORE.profiles[id];migrate();save();P.young?scrYoung():scrKingdom()}
@@ -1996,7 +1996,7 @@ YMATH.forEach(L=>YM_BY[L.id]=L);
 function sightBank(list){return list.map(([w,d1,d2])=>QI('🔎 Tap the word you hear!',[`|${w}`,`|${d1}`,`|${d2}`],0,`The word is "${w}". Look at each letter.`,{say:`Find the word: ${w}.`}))}
 YLANDS.push({k:'garden',e:'🌷',name:'Word Garden',sub:'Sight words, rhymes & opposites — open any time!',bg:'#fde3f1'});
 YREAD.push(
- {id:'w1',land:'garden',chain:'sight',e:'👀',name:'Sight Words 1',sub:'I · a · the · is · see · can',bank:sightBank([['I','it','in'],['a','an','at'],['the','then','she'],['is','it','in'],['see','she','sea'],['can','cat','car'],['we','me','he'],['go','got','so']])},
+ {id:'w1',land:'garden',chain:'sight',e:'👀',name:'Sight Words 1',sub:'I · a · the · is · are · see · can',bank:sightBank([['I','it','in'],['a','an','at'],['the','then','she'],['is','it','in'],['are','art','arm'],['see','she','sea'],['can','cat','car'],['we','me','he'],['go','got','so']])},
  {id:'w2',land:'garden',chain:'sight',e:'👁️',name:'Sight Words 2',sub:'to · my · you · like · and',bank:sightBank([['to','too','do'],['my','me','by'],['you','your','yes'],['like','look','lake'],['and','an','end'],['he','she','her'],['look','book','like'],['come','came','some'],['said','sad','sand'],['was','saw','has']])},
  {id:'w3',land:'garden',chain:'sight',e:'🎶',name:'Rhyme Time',sub:'cat · hat · bee · tree',bank:QB(['Which one rhymes with CAT 🐱?#🎩~hat;🐶~dog;☀️~sun#0#Cat and hat both end with -at.','Which one rhymes with DOG 🐶?#🪵~log;🐱~cat;🐛~bug#0#Dog and log both end with -og.','Which one rhymes with SUN ☀️?#🍞~bun;🐟~fish;🎩~hat#0#Sun and bun both end with -un.','Which one rhymes with BUG 🐛?#☕~mug;🐔~hen;📦~box#0#Bug and mug both end with -ug.','Which one rhymes with BEE 🐝?#🌳~tree;🚗~car;🐷~pig#0#Bee and tree both end with -ee.','Which one rhymes with STAR ⭐?#🚗~car;🌙~moon;🐟~fish#0#Star and car both end with -ar.','Which one rhymes with FOX 🦊?#📦~box;🐶~dog;☀️~sun#0#Fox and box both end with -ox.','Which one rhymes with KING 🤴?#💍~ring;👑~crown;🐸~frog#0#King and ring both end with -ing.','Which one rhymes with GOAT 🐐?#⛵~boat;🐄~cow;🍎~apple#0#Goat and boat both end with -oat.','Which one rhymes with CAKE 🎂?#🐍~snake;🍪~cookie;🚌~bus#0#Cake and snake both end with -ake.'])},
  {id:'w4',land:'garden',chain:'sight',e:'↔️',name:'Opposites',sub:'big/small · hot/cold · up/down',bank:QB(['What is the opposite of BIG?#🐭~small;🐘~big;🦒~tall#0#Big and small are opposites.','What is the opposite of HOT?#🧊~cold;🔥~hot;🌧️~wet#0#Hot and cold are opposites.','What is the opposite of UP?#⬇️~down;⬆️~up;➡️~right#0#Up and down are opposites.','What is the opposite of HAPPY?#😢~sad;😄~happy;😴~sleepy#0#Happy and sad are opposites.','What is the opposite of DAY?#🌙~night;☀️~day;🌈~rainbow#0#Day and night are opposites.','What is the opposite of FAST?#🐢~slow;🐇~fast;🐟~swim#0#Fast and slow are opposites.','What is the opposite of OPEN?#📕~closed;📖~open;📚~books#0#Open and closed are opposites.','What is the opposite of TALL?#🍄~short;🦒~tall;🐘~big#0#Tall and short are opposites.'])},
@@ -2835,7 +2835,7 @@ const BR_KEY_FIL={a:['🐶','aso'],e:['🐘','elepante'],i:['🐟','isda'],o:['�
 const BR_SAYAS={ap:'app',id:'idd',op:'opp',em:'emm',et:'ett',eg:'egg',ig:'igg',ug:'ugg',ut:'utt',ud:'udd',og:'ogg',ot:'ott',ip:'ipp',am:'am',ad:'add',ed:'ed',un:'un'};
 const BR_CVC_E={bat:'🦇',cat:'🐱',sat:'🪑',mat:'🧘',man:'👨',pan:'🍳',fan:'🪭',can:'🥫',bed:'🛏️',red:'🟥',pen:'🖊️',hen:'🐔',net:'🥅',wet:'💦',pig:'🐷',wig:'💇',sit:'🪑',bit:'🍪',pin:'📌',bin:'🗑️',hot:'🔥',pot:'🍲',dog:'🐶',log:'🪵',top:'🔝',mop:'🧹',sun:'☀️',bun:'🍞',bug:'🐞',rug:'🧶',cup:'🥤',pup:'🐶'};
 // sentences made only of 2- and 3-letter words
-const BR_SENT_EN=['I am Bo.','I am up.','Go up!','It is a cat.','A cat is in a box.','Is it a pig?','I see a bug.','The sun is up.','Bo has a hat.','Go, dog, go!','My pen is red.','A big bug is on a rug.','Sam can run.','I am on a bus.','We sit in the sun.','Ma has a big pot.','It is hot.','Do you see the hen?','The cat sat on a mat.','A red hen is in a pen.','The pig is in the mud.','I can hop.','Dad has a cup.','Pat the pup.','Get the bat!','Can you see me?','The fox is in a box.','Up and up we go!'];
+const BR_SENT_EN=['I am Bo.','I am up.','Go up!','It is a cat.','A cat is in a box.','Is it a pig?','I see a bug.','The sun is up.','Bo has a hat.','Go, dog, go!','My pen is red.','A big bug is on a rug.','Sam can run.','I am on a bus.','We sit in the sun.','Ma has a big pot.','It is hot.','Do you see the hen?','The cat sat on a mat.','A red hen is in a pen.','The pig is in the mud.','I can hop.','Dad has a cup.','Pat the pup.','Get the bat!','Can you see me?','The fox is in a box.','Up and up we go!','We are up.','The dogs are big.','The cats are on a mat.','You are my pal.','They are in a box.','The pigs are in the mud.'];
 const BR_SENT_FIL=[['Si Bo.','This is Bo.'],['Si Ba at si Bi.','Ba and Bi.'],['May aso si Bo.','Bo has a dog.'],['Ang aso ni Bu.','Bu\'s dog.'],['Ito ang ama ko.','This is my father.'],['Ito ang ina ko.','This is my mother.'],['Si Mi ay apo.','Mi is a grandchild.'],['Ako si Be.','I am Be.'],['Isa ang aso.','There is one dog.'],['May uod sa ulo.','There is a worm on the head.'],['Oo, ako si Lo.','Yes, I am Lo.'],['Si Ba ay ama.','Ba is a father.'],['Si Be ay ina.','Be is a mother.'],['Ito ay uod.','This is a worm.'],['Si Bu ay may apo.','Bu has a grandchild.'],['Sa iyo ba ito?','Is this yours?'],['Ang ulo ng aso.','The dog\'s head.'],['Ako ay apo.','I am a grandchild.']];
 const BRIDGE_LANDS=[{k:'bridge1',e:'🌉',name:'Sound Bridge 1: Vowel First',sub:'a·t → at · say it out loud! 🎤',bg:'#e8f4ff'},{k:'bridge2',e:'🌉',name:'Sound Bridge 2: Vowel Last',sub:'b·a → ba · be · bi · bo · bu 🎤',bg:'#fff1e0'},{k:'bridge3',e:'🧱',name:'Sound Bridge 3: 3-Letter Words',sub:'b + at → bat · read and remember 🎤',bg:'#eafbe9'},{k:'bridge4',e:'📜',name:'Sound Bridge 4: Read Sentences',sub:'I am Bo. · May aso si Bo. 🎤',bg:'#f6ecff'}];
 function brL(id,land,e,name,sub,items,o){return Object.assign({id,land,e,name,sub,bridge:items,trace:'bridge',chain:'bridge'},o||{})}
@@ -12040,6 +12040,62 @@ function wsQ(L,k){const [ok,bad,e,tip]=pick(WSR)();return{html:`<div class="kq" 
  const g1=[mk('gfb','✏️','Fill the Blanks: the · a · an · is · are · am','two blanks in every sentence',(L,k)=>fbQ(L,k,2)),mk('grm','🖼️','Read & Match the Picture 2','one or two? who has what?',(L,k)=>rmQ(L,k,2)),mk('gws','✅','Which Sentence Is Right?','is/are · a/an · am',wsQ)];
  let i=road.list.findIndex(L=>L.id==='ksw');road.list.splice(i+1,0,...k2);i=road.list.findIndex(L=>L.id==='gsw2');road.list.splice(i+1,0,...g1);
  const boss=road.list.find(L=>L.id==='w5');if(boss&&Array.isArray(boss.from))boss.from.push('gfb','gws')}catch(e){console.warn('fb',e)}})();
+// 13. ❤️ Heart Words — read the, a, is, are (and more) OUT LOUD with the mic. The rule-breaking letter gets a ❤️ ("learn this part by heart").
+//     Own chain 'heart', so it opens right away (it does not wait for all of Sound Bridge).
+const HEART={the:[2],a:[0],is:[1],are:[2],was:[1],said:[1,2],of:[0,1],to:[1],do:[1],you:[1,2],have:[3],they:[2,3],were:[3],come:[1,3],some:[1,3],what:[2],who:[0,2]};
+const HEART_SENT=['The dog is big.','The dogs are big.','The cat is on a mat.','The cats are on a mat.','It is a bug.','We are up.','They are in the box.','A hen is red.','You are my pal.','The pigs are in the mud.','Is it a cat?','The sun is hot.'];
+Object.assign(SAMEAS,{a:[...(SAMEAS.a||[]),'uh','ah','eh','ay','hey'],the:[...(SAMEAS.the||[]),'da','duh','de','thee','tha'],are:[...(SAMEAS.are||[]),'r','ar','our'],is:[...(SAMEAS.is||[]),'iz','es']});
+function heartWord(w){const h=HEART[w.toLowerCase()];if(!h)return esc(w);return [...w].map((c,i)=>h.includes(i)?`<span style="position:relative;display:inline-block;color:#e5484d">${esc(c)}<span style="position:absolute;left:50%;top:-.62em;transform:translateX(-50%);font-size:.38em">❤️</span></span>`:esc(c)).join('')}
+(function(){try{const R=GRADES[1].roads.find(r=>r.k==='read');if(!R||LVM.bh1)return;
+ const H=(id,e,name,sub,items,o)=>Object.assign(xL(id,'heart','heart','word',e,name,sub,items),{heartL:1},o||{});
+ const Ls=[H('bh1','❤️','Heart Words: the · a · is · are','Read them out loud! 🎤',['the','a','is','are']),
+  H('bh2','❤️','Heart Word Phrases: a cat · the sun · we are','little word + picture word 🎤',['a cat','a dog','the sun','the bed','it is','she is','we are','they are','you are','the pig']),
+  H('bh3','📗','Is or Are? Read the Sentence','The dog is big. The dogs are big. 🎤',HEART_SENT),
+  H('bh4','💖','Heart Words 2: was · said · of · to','Grade 1 tricky words 🎤',['was','said','of','to','do','you','have','they','were','come','some','what']),
+  H('bh5','🏰','Heart Word Castle','Read 30 heart words and sentences!',null,{boss:true,mix:['bh1','bh2','bh3','bh4']})];
+ const li=R.list.findIndex(x=>x.id==='bc6');R.list.splice(li<0?0:li+1,0,...Ls);
+ const la=R.lands.findIndex(l=>l.k==='bridge3');R.lands.splice(la<0?0:la+1,0,{k:'heart',e:'❤️',name:'Heart Words',sub:'the · a · is · are — read them by heart 🎤',bg:'#fff0f3'});
+ Ls.forEach(L=>{L.grade=1;LVM[L.id]={L,road:R}});['bh1','bh2','bh3'].forEach(id=>BAND_K2.add(id));window.YXTRA.push(...Ls);
+ GRADES[1].roads=GRADES[1].roads.slice()}catch(e){console.warn('heart',e)}})();
+{const _xd=xtraDecorate;xtraDecorate=function(items){const r=_xd.apply(this,arguments);r.forEach(it=>{if(it.kind==='word'&&/[.?!]$/.test(it.t))it.kind='sent'});return r}}
+{const _xb=xtraBody;xtraBody=function(it,teach){if(it.kind!=='word'||!(YL&&YL.L&&YL.L.heartL))return _xb.apply(this,arguments);
+ const ws=it.t.split(' ');const any=ws.some(w=>HEART[w.toLowerCase()]);
+ return`<div class="kq">❤️ Read it out loud!</div><div class="brbig" id="brbig" onclick="say('${it.t}',.7)" style="margin-top:14px">${ws.map(heartWord).join(' ')}</div>${any?'<div class="muted" style="font-size:15px">❤️ = a tricky part. We learn it by heart!</div>':''}`}}
+// Heart lessons: TUDLO reads each one first, then the child reads each one alone; the 4 core words get one extra round. Nothing from later lessons is mixed in.
+{const _bb=buildBridge;buildBridge=function(L){if(!L||!L.heartL||L.boss)return _bb.apply(this,arguments);
+ const mk=(t,o)=>xtraDecorate([brItem(t,Object.assign({kind:'word',lang:'en'},o||{}))])[0];const own=L.bridge.slice();const items=[];
+ const sent=L.id==='bh3';shuffle(own.slice()).forEach((t,i)=>{if(!sent||i<4)items.push(mk(t,{mode:'teach'}))});
+ shuffle(own.slice()).forEach(t=>{if(!sent||!items.some(x=>x.t===t))items.push(mk(t))});
+ if(own.length<=4)shuffle(own.slice()).forEach(t=>items.push(mk(t)));
+ const prev=brPrevItems(L);const rem=shuffle(prev.slice()).slice(0,3);rem.forEach(t=>items.push(mk(t,{review:true})));
+ for(let i=1;i<items.length;i++)if(items[i].t===items[i-1].t){const j=items.findIndex((x,k)=>k>i&&x.t!==items[i].t&&items[k-1].t!==items[i].t&&(!items[k+1]||items[k+1].t!==items[i].t));if(j>0)[items[i],items[j]]=[items[j],items[i]]}
+ return{items:items.slice(0,18),rem:[]}}}
+// 14. 🧪 Blend & Digraph Mixer (Lab sandbox) + Sound Rescue: when a child misses a word with st · fr · sh · ch · th · ee · ai · magic e
+//     in a Reading Stage, a "🧪 Fix it in the Lab (1 min)" button opens the mixer already set to that word, then ✔ Back returns to the lesson.
+const BL_ON='st sp sn sl sm sk sw fr tr dr cr br gr bl cl fl pl gl sh ch th wh b c d f h m p r s t'.split(' ');
+const BL_RI='op ip at ick ell in ug ash ish ain eep ake ing og'.split(' ');
+const REALB=new Set(('stop shop chop drop crop flop plop slop frog clog smog slip ship chip drip trip flip clip grip skip snip whip that chat flat brat spat slat '+
+ 'slick stick trick brick click chick thick sick kick lick pick tick wick shell smell spell swell bell dwell sell tell well fell spin chin thin twin grin skin shin '+
+ 'plug slug snug shrug drug smug dash cash crash flash trash smash splash stash clash fish dish wish swish rain train brain chain drain grain plain stain sprain main pain gain '+
+ 'sheep sweep sleep creep steep deep jeep keep peep cake bake lake make rake take snake flake shake brake stake wake fake ring king sing wing thing swing bring sting cling sling '+
+ 'stuck truck snake slat flag grab crab drum swim sled clap step spot spit slim trim brim slam clam cram swam slap snap trap strap chap').split(' '));
+const isRealB=w=>REALB.has(w)||isReal(w);REALB.forEach(w=>REAL4.add(w));
+lxLab({id:'blend',e:'🧲',n:'Blend & Digraph Mixer: st · sh · ch',g:[102,1,2],s:'Reading',re:/blend|digraph|sh|ch|th|consonant team|vowel team|magic e|long vowel|phonic/i,goalTxt:'Make 6 real words',
+ init:()=>{const p=window.LX_PRESET;window.LX_PRESET=null;const s={o:'st',r:'op',rimes:BL_RI.slice(),real:{stop:1},silly:{},tgt:null,tgtOk:0};
+  if(p){s.o=p.o;s.r=p.r;s.tgt=p.w;s.real={};if(!s.rimes.includes(p.r))s.rimes.unshift(p.r)}return s},
+ ctrl:s=>`<div style="width:100%"><b>Start (blend or team)</b></div>`+BL_ON.map(o=>lbBtn(o,'o',o,s.o===o)).join('')+`<div style="width:100%"><b>Ending</b></div>`+s.rimes.map(r=>lbBtn('_'+r,'r',r,s.r===r)).join(''),
+ act(s,a,v){s[a]=v;const w=s.o+s.r;(isRealB(w)?s.real:s.silly)[w]=1;if(s.tgt&&w===s.tgt)s.tgtOk++;
+  try{const ch=s.o.length>1&&!/^[aeiou]/.test(s.o)?say(s.o,.7,null,'en').then(()=>say(s.r,.7,null,'en')):Promise.resolve();ch.then(()=>say(w,.8,null,'en'))}catch(e){}},
+ out:s=>{const w=s.o+s.r;const t=s.tgt?`<div style="background:#fff3c4;border-radius:12px;padding:6px 10px;margin-bottom:6px;font-weight:900">🎯 Build <span style="color:#e53935">${esc(s.tgt)}</span> ${s.tgtOk?'✅':''} — then make 2 more words with the same start or ending.</div>`:'';
+  return t+`<div class="lbsm" style="font-size:18px;font-weight:900"><span style="color:#e53935">${s.o}</span> + <span style="color:#1e63d6">${s.r}</span></div>${mixShow(s.o,s.r)}<div class="lbsm">${/^(sh|ch|th|wh)$/.test(s.o)?`<b>${s.o}</b> makes ONE new sound — not "${s.o.split('').join('-')}". `:s.o.length>1?`<b>${s.o}</b>: glide the 2 sounds together with no stop. `:''}Real: ${Object.keys(s.real).join(', ')||'—'} · Silly: ${Object.keys(s.silly).join(', ')||'—'}</div>`},
+ goal:s=>s.tgt?s.tgtOk>0&&Object.keys(s.real).length+Object.keys(s.silly).length>=3:Object.keys(s.real).length>=6});
+try{LXFIL.blend=['Paghalo ng Kambal-Katinig: st · sh · ch','Bumuo ng 6 na tunay na salita'];FILP_S.push(['Start (blend or team)','Simula (kambal-katinig)'],['Ending','Hulihan']);FILP_S.sort((a,b)=>b[0].length-a[0].length)}catch(e){}
+const COMBO_ON=/^(sh|ch|th|wh|qu|s[cklmnptw]|[bcfgp]l|[bcdfgpt]r|tw)/,COMBO_RI=/(sh|ch|th|ck|ll|ng|nk|ee|ea|ai|oa|ou|oi|oo|ay|nd|nt|st|mp|ft|lk|sk|[aeiou][^aeiou]e)$/;
+function rescueOf(w){const x=String(w||'').toLowerCase();if(!/^[a-z]{3,6}$/.test(x))return null;const m=x.match(COMBO_ON);const on=m?m[1]:x[0];const r=x.slice(on.length);if(!m&&!COMBO_RI.test(r))return null;return{w:x,o:BL_ON.includes(on)?on:x[0],r:BL_ON.includes(on)?r:x.slice(1)}}
+function rescueGo(w){const p=rescueOf(w);if(!p)return;window.LX_PRESET=p;P.rescue=(P.rescue||0)+1;try{save()}catch(e){}labOpen('blend');
+ setTimeout(()=>{try{say(`Let's fix ${p.w}. ${p.o}, ${p.r}. ${p.w}. Tap the start and the ending!`,.85,null,'en')}catch(e){}},300)}
+{const _wd=yWordDone;yWordDone=function(ok){const r=_wd.apply(this,arguments);try{const it=YL.items[YL.i],L=YL.L;if(L.lang==='fil'||(ok&&!it.tries))return r;const p=rescueOf(it.w&&it.w.w);if(!p)return r;
+ const row=document.querySelector('#chk .row');if(row&&!row.querySelector('.rescb'))row.insertAdjacentHTML('afterbegin',`<button class="btn sec rescb" onclick="rescueGo('${p.w}')">🧪 Fix it in the Lab (1 min)</button>`)}catch(e){console.warn('rescue',e)}return r}}
 
 // ---------- boot ----------
 load();
