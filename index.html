@@ -1039,7 +1039,7 @@ function scrTitle(){P=null;const profs=Object.entries(STORE.profiles).filter(([i
    <div class="crests">${CRESTS.map(c=>`<button class="${c===newCrest?'on':''}" onclick="newCrest='${c}';document.querySelectorAll('.crests button').forEach(b=>b.classList.toggle('on',b.textContent==='${c}'))">${c}</button>`).join('')}</div>
    <div class="center" style="margin-top:14px"><button class="btn" onclick="createProfile()">🏰 Found my Kingdom</button></div>
    ${MEMONLY?'<p class="muted center">Note: this browser is not allowing saving, so progress lasts only while this page is open.</p>':''}
-  </div><p class="center acr">${ED.foot}</p><p class="center" style="color:#9fb0d8;font-size:12px;margin:2px 0 0">TUDLO v11.17 · 11 Dec 2026 · ✖️➗ Grade 1 groups & sharing</p>`)}
+  </div><p class="center acr">${ED.foot}</p><p class="center" style="color:#9fb0d8;font-size:12px;margin:2px 0 0">TUDLO v11.18 · 11 Dec 2026 · 📖 Reading Level 1 & 2</p>`)}
 function createProfile(){const n=($('#pname').value||'').trim();if(!n){$('#pname').focus();toast('✍️ Type your name first, Commander!');return}
   const id='p'+Date.now();STORE.profiles[id]=newProfile(n,newCrest);STORE.current=id;P=STORE.profiles[id];if(newMode!=='g6'){P.young=true;P.yk.grade=newGrade;P.intro=true;P.assess={done:true,skipped:true,res:{}};save();scrYoung();return}save();scrKingdom()}
 function pickProfile(id){STORE.current=id;P=STORE.profiles[id];migrate();save();P.young?scrYoung():scrKingdom()}
@@ -12142,6 +12142,36 @@ function g1wQ(L,k){const [a,b]=xdGN(),t=a*b;const mul=k%2===0;const [e,s]=pick(m
  const Ls=[mk('g1x','✖️','Equal Groups: Intro to ×','3 groups of 2 → 2+2+2 → 3 × 2',g1xQ),mk('g1d','➗','Share Equally: Intro to ÷','6 shared by 2 kids → 6 ÷ 2',g1dQ),mk('g1w','🧺','Groups or Share? Word Problems','eggs, mangoes, jeepneys',g1wQ)];
  const i=road.list.findIndex(L=>L.id==='m14');road.list.splice(i<0?road.list.length:i+1,0,...Ls);
  const boss=road.list.find(L=>L.id==='m19');if(boss&&Array.isArray(boss.from))boss.from.push('g1x','g1d','g1w')}catch(e){console.warn('g1xd',e)}})();
+// 16. 📖 Reading Level 1 & 2 (back to basics, first on the reading map for K2 and Grade 1).
+//     Level 1: learn the · in · a · is one at a time, then 10 short sentences ("The pig is big.") — touch the word TUDLO says (the word is also shown).
+//     Level 2: + on · it · and · can · I · see, 12 more sentences — touch the word you HEAR (not shown), then pick the matching picture.
+const RL1=[['🐱','The cat is fat.'],['🐷','The pig is big.'],['🐶😠','The dog is mad.'],['🐱🎩','The cat in the hat.'],['🐛☕','A bug is in a cup.'],['☀️','The sun is hot.'],['🐔','A hen is in the pen.'],['🐀📦','The rat is in a box.'],['🎒','The bag is red.'],['🦊','A fox is in the den.']];
+const RL2=[['👀🐷','I see a big pig.'],['🐱🏃','The cat can run.'],['🐶🛏️','The dog is on the bed.'],['🎩','It is a red hat.'],['🐱🐶','A cat and a dog.'],['☀️','I can see the sun.'],['🐛','The bug is on the rug.'],['🦊','The fox can hop.'],['🐔','Is it a hen?'],['🐷🟤','The pig is in the mud.'],['🐱📦','I see a cat in a box.'],['🐸','A frog can sit on a log.']];
+const RL_W1=['the','in','a','is'],RL_W2=['on','it','and','can','I','see'];
+const rlWords=s=>s.replace(/[.?!]/g,'').split(' ');
+function rlTouch(pic,s,target,show,lvl){const ws=rlWords(s);const idx=ws.findIndex(w=>w.toLowerCase()===target.toLowerCase());
+ return{html:`<div class="kq" style="font-size:21px">👆 Touch the word${show?'':' you hear'}${show?`: <b style="font-size:30px;color:#e53935;font-family:system-ui">${target}</b>`:''}</div><div style="font-size:60px;line-height:1.1">${pic}</div>`,
+  say:`${s} … Touch the word: ${target}.`,lang:'en',row:true,ch:ws.map((w,i)=>({h:`<span style="font-size:32px;font-weight:900;font-family:system-ui">${w}</span>`,v:i+':'+w})),a:idx+':'+ws[idx],
+  help:{html:`<p class="ktip">💡 Listen: <b>${target}</b>. ${target.length<=2?'It is a little word.':`It starts with <b>${target[0]}</b>.`} Point to each word as TUDLO reads.</p>`,say:`Listen. ${target}. Point to each word.`},
+  why:`${pic} ${ws.map((w,i)=>i===idx?`<b style="color:#2e9d5b;text-decoration:underline">${w}</b>`:w).join(' ')}${/[?]$/.test(s)?'?':'.'}`}}
+function rlPick(ws,lvl,k){// a word that appears once; even k → picture word, odd k → little word
+ const once=ws.filter(w=>ws.filter(x=>x.toLowerCase()===w.toLowerCase()).length===1);const little=lvl===1?RL_W1:RL_W1.concat(RL_W2);
+ const L=once.filter(w=>little.includes(w.toLowerCase())||w==='I'),B=once.filter(w=>!(little.includes(w.toLowerCase())||w==='I'));const pool=(k%2?L:B).length?(k%2?L:B):once;return pick(pool)}
+function rl1Q(L,k){if(k<4){const w=RL_W1[k];return{html:`<div class="kq" style="font-size:21px">📖 New word! This word is…</div><div style="font-size:80px;font-weight:900;font-family:system-ui;color:#1e63d6;margin:4px 0">${w}</div><div class="kq" style="font-size:19px">Find this word below and touch it.</div>`,
+  say:`This word is ${w}. ${w}. Touch ${w}.`,lang:'en',row:true,ch:shuffle(RL_W1.slice()).map(x=>({h:`<span style="font-size:34px;font-weight:900;font-family:system-ui">${x}</span>`,v:x})),a:w,help:{html:`<p class="ktip">💡 Find the one that looks the same: <b>${w}</b>.</p>`,say:`Find ${w}.`},why:`This word is <b>${w}</b>.`}}
+ if(k<6){const w=pick(RL_W1);return{html:`<div class="kq" style="font-size:21px">👂 Listen. Touch the word you hear.</div>`,say:`Touch the word: ${w}.`,lang:'en',row:true,ch:shuffle(RL_W1.slice()).map(x=>({h:`<span style="font-size:34px;font-weight:900;font-family:system-ui">${x}</span>`,v:x})),a:w,
+  help:{html:'<p class="ktip">💡 the · in · a · is — say each one. Which sounds the same?</p>',say:'the. in. a. is.'},why:`You heard <b>${w}</b>.`}}
+ if(k===6||!V11.deck[L.id])V11.deck[L.id]=shuffle(RL1.slice());const d=V11.deck[L.id];const j=k-6;const [pic,s]=d[Math.floor(j/2)%d.length];return rlTouch(pic,s,rlPick(rlWords(s),1,j),true,1)}
+function rl2Q(L,k){if(k===0||!V11.deck[L.id])V11.deck[L.id]=shuffle(RL2.slice());const d=V11.deck[L.id];const [pic,s]=d[Math.floor(k/3)%d.length];const r=k%3;
+ if(r<2)return rlTouch(pic,s,rlPick(rlWords(s),2,r),false,2);
+ const others=shuffle(RL2.filter(x=>x[1]!==s)).slice(0,2).map(x=>x[0]);return{html:`<div class="kq" style="font-size:21px">📖 Read it. Which picture?</div><div style="font-size:32px;font-weight:900;font-family:system-ui;margin:8px 0">${s}</div>`,say:'Read it. Which picture?',lang:'en',
+  ch:shuffle([pic,...others]).map(e=>({h:`<span style="font-size:48px">${e}</span>`,v:e})),a:pic,help:{html:'<p class="ktip">💡 Read each word. Who or what is it about?</p>',say:'Read each word.'},why:`${s} → ${pic}`}}
+{const _rm=renderMathQ;renderMathQ=function(){const r=_rm.apply(this,arguments);try{const q=YL&&YL.items[YL.i]&&YL.items[YL.i].q;const c=document.querySelector('.kch');if(q&&q.row&&c){c.style.cssText='display:flex;flex-wrap:wrap;justify-content:center;gap:8px';c.querySelectorAll('.kbtn').forEach(b=>{b.style.minWidth='64px';b.style.flex='0 0 auto';b.style.padding='10px 14px'})}}catch(e){}return r}}
+(function(){try{const R=GRADES[1].roads.find(r=>r.k==='read');if(!R||LVM.rl1)return;
+ const mk=(id,e,name,sub,fn)=>{const L={id,e,name,sub,grade:1,chain:id,land:'start'};L.gen=k=>fn(L,k);LVM[id]={L,road:R};return L};
+ const a=mk('rl1','📖','Reading Level 1: the · in · a · is','The pig is big. → touch PIG',rl1Q),b=mk('rl2','📗','Reading Level 2: more sentences','I see a big pig. · The cat can run.',rl2Q);b.chain='rl1';a.chain='rl1';
+ R.lands.unshift({k:'start',e:'📖',name:'Start Reading',sub:'the · in · a · is → The pig is big.',bg:'#fff8e1'});R.list.unshift(a,b);BAND_K2.add('rl1');BAND_K2.add('rl2');
+ GRADES[1].roads=GRADES[1].roads.slice()}catch(e){console.warn('rl',e)}})();
 
 // ---------- boot ----------
 load();
