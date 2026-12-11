@@ -1039,7 +1039,7 @@ function scrTitle(){P=null;const profs=Object.entries(STORE.profiles).filter(([i
    <div class="crests">${CRESTS.map(c=>`<button class="${c===newCrest?'on':''}" onclick="newCrest='${c}';document.querySelectorAll('.crests button').forEach(b=>b.classList.toggle('on',b.textContent==='${c}'))">${c}</button>`).join('')}</div>
    <div class="center" style="margin-top:14px"><button class="btn" onclick="createProfile()">🏰 Found my Kingdom</button></div>
    ${MEMONLY?'<p class="muted center">Note: this browser is not allowing saving, so progress lasts only while this page is open.</p>':''}
-  </div><p class="center acr">${ED.foot}</p><p class="center" style="color:#9fb0d8;font-size:12px;margin:2px 0 0">TUDLO v11.12 · 11 Dec 2026 · 🎛️ Sound-mixing labs</p>`)}
+  </div><p class="center acr">${ED.foot}</p><p class="center" style="color:#9fb0d8;font-size:12px;margin:2px 0 0">TUDLO v11.14 · 11 Dec 2026 · ✏️ Fill the blanks & sentence reading</p>`)}
 function createProfile(){const n=($('#pname').value||'').trim();if(!n){$('#pname').focus();toast('✍️ Type your name first, Commander!');return}
   const id='p'+Date.now();STORE.profiles[id]=newProfile(n,newCrest);STORE.current=id;P=STORE.profiles[id];if(newMode!=='g6'){P.young=true;P.yk.grade=newGrade;P.intro=true;P.assess={done:true,skipped:true,res:{}};save();scrYoung();return}save();scrKingdom()}
 function pickProfile(id){STORE.current=id;P=STORE.profiles[id];migrate();save();P.young?scrYoung():scrKingdom()}
@@ -11976,6 +11976,70 @@ lxLab({id:'mix4',e:'🏠',n:'Four-Letter Mixer: _ouse',g:[1,2],s:'Reading',re:/l
  out:s=>`<div class="lbsm" style="font-size:18px;font-weight:900">_ ${s.r}</div>${mixShow(s.o,s.r)}<div class="lbsm">Real words: ${Object.keys(s.real).join(', ')} (${Object.keys(s.real).length}/6)</div>`,goal:s=>Object.keys(s.real).length>=6});
 try{Object.assign(LXFIL,{bab:['Ba-Be-Bi-Bo-Bu','Bumigkas ng 10 magkakaibang pantig'],mix3:['Paghalo ng Salita: _at','Bumuo ng 5 tunay at 2 kakatwang salita'],vswap:['Palit-Patinig: p_t','Subukan ang 5 patinig sa 2 salita'],mix4:['Apat na Titik: _ouse','Bumuo ng 6 na tunay na salita']});
  FILP_S.push(['Tap a consonant, then a vowel — listen! Different syllables:','Pumili ng katinig, saka patinig — makinig! Iba\'t ibang pantig:'],['Word family','Pamilya ng salita'],['First letter','Unang titik'],['Word ending','Hulihan ng salita'],['A silly word 🙂 — say it anyway!','Salitang kakatwa 🙂 — bigkasin pa rin!'],['Only the middle sound changes. Green = real words.','Ang gitnang tunog lang ang nagbabago. Berde = tunay na salita.'],['Consonant','Katinig'],['Vowel','Patinig'],['Real:','Tunay:'],['Silly:','Kakatwa:']);FILP_S.sort((a,b)=>b[0].length-a[0].length)}catch(e){}
+// 11. Sight words for Kinder 2 & Grade 1 (the · are · is · a · that · who · where · what · when · there …).
+//     Two kinds of question, taking turns: 🔊 hear it → tap it (look-alike choices: there/three/where), and 📝 use it in a sentence (picture + one missing word).
+const SW_LOOK={the:['then','they','she'],a:['an','at','as'],is:['it','in','if'],are:['art','ear','ape'],i:['in','it','if'],you:['your','yes','yo-yo'],we:['me','he','web'],see:['she','set','seed'],look:['book','took','lock'],here:['her','there','where'],there:['three','where','these'],
+ this:['his','these','the'],that:['what','hat','than'],it:['is','at','in'],and:['an','sand','add'],can:['cat','car','man'],go:['so','got','no'],my:['me','by','may'],me:['my','we','he'],he:['she','me','the'],she:['he','see','the'],in:['on','is','it'],on:['in','no','one'],
+ who:['how','why','two'],what:['that','want','when'],where:['were','here','there'],when:['then','what','hen'],why:['who','way','my'],how:['who','now','cow'],they:['the','then','them'],have:['has','had','hive'],said:['sad','sand','side'],was:['saw','as','wax'],were:['where','we','wore'],of:['off','for','if'],come:['came','some','cone'],some:['same','come','sum'],your:['you','four','our']};
+const SW_SENT={the:[['🐶','I see ___ dog.',['a','is']],['☀️','___ sun is hot.',['A','Is']]],a:[['🐱','I have ___ cat.',['the','is']],['🎈','It is ___ red ball.',['an','is']]],is:[['🐷','The pig ___ big.',['are','am']],['🍌','It ___ a banana.',['are','am']]],
+ are:[['🐶🐶','The dogs ___ big.',['is','am']],['👫','We ___ friends.',['is','am']]],i:[['🙋','___ am Ana.',['A','Is']]],you:[['🫵','I like ___.',['your','yes']]],we:[['👫','___ can run.',['Me','He']]],see:[['👀','I ___ a bird.',['sea','she']]],
+ look:[['👀','___ at the cat!',['Book','Took']]],here:[['📍','Come ___, Ben!',['her','hear']]],there:[['🌳','The bird is over ___.',['three','where']]],this:[['🍎','___ is my apple.',['His','These']]],that:[['🏠','___ is a big house.',['What','Hat']]],
+ it:[['⚽','___ is my ball.',['Is','At']]],and:[['🐱🐶','A cat ___ a dog.',['an','sand']]],can:[['🐸','A frog ___ hop.',['cat','car']]],go:[['🚌','We ___ to school.',['so','no']]],my:[['🎒','This is ___ bag.',['me','by']]],
+ he:[['👦','___ is my brother.',['She','Me']]],she:[['👧','___ is my sister.',['He','See']]],in:[['📦🐱','The cat is ___ the box.',['on','is']]],on:[['🛏️🐶','The dog is ___ the bed.',['in','no']]],
+ who:[['👩‍🏫','___ is your teacher? — Ms. Cruz.',['How','Why']]],what:[['❓','___ is your name? — Ana.',['That','When']]],where:[['⚽🛏️','___ is the ball? — Under the bed.',['Were','When']]],when:[['🎂','___ is your birthday? — In May.',['Then','What']]],
+ why:[['😢','___ are you sad? — I fell.',['Who','Way']]],how:[['🧒','___ old are you? — I am six.',['Who','Now']]],they:[['👧👦','___ are my friends.',['The','Then']]],have:[['🐶','I ___ a dog.',['has','hive']]],said:[['🗣️','Mom ___, "Come here!"',['sad','side']]],
+ was:[['🌧️','It ___ rainy yesterday.',['saw','as']]],were:[['🐟🐟','The fish ___ in the pond.',['where','we']]],of:[['🥛','A glass ___ milk.',['off','for']]],come:[['👋','Please ___ to my house.',['came','some']]],some:[['🍪','Can I have ___ cookies?',['same','come']]],your:[['🎒','Is this ___ bag?',['you','four']]]};
+const SW_K2='the a is are i you we see look here there this that it and can go my me he she in on'.split(' ');
+const SW_G1='who what where when why how there they that this have said was were of come some your here are the'.split(' ');
+function swQ(L,k,set){if(k===0||!V11.deck[L.id])V11.deck[L.id]=shuffle(set.slice());const d=V11.deck[L.id];const w=d[Math.floor(k/2)%d.length];const W=w==='i'?'I':w;
+ if(k%2===0){const opts=shuffle([W].concat((SW_LOOK[w]||[]).slice(0,3)));return{html:`<div class="kq" style="font-size:22px">🔊 Listen, then tap the word you hear.</div><div style="font-size:60px">👂</div>`,say:W,lang:'en',ch:opts.map(o=>({h:`<span class="ksent" style="font-size:34px;font-weight:900;font-family:system-ui">${o}</span>`,v:o})),a:W,stack:false,wide:true,
+  help:{html:`<p class="ktip">💡 Look at the first letters, then the last letters. Which word matches what you heard?</p>`,say:W},why:`<b style="font-size:26px">${W}</b> — you will see this word in almost every book!`}}
+ const S=pick(SW_SENT[w]||SW_SENT.the);const [pic,sent,alts]=S;const cap=/^___/.test(sent);const ans=cap?W[0].toUpperCase()+W.slice(1):W;const opts=shuffle([ans,...alts]);
+ const shown=sent.replace('___','<span style="display:inline-block;min-width:80px;border-bottom:4px dashed #e2a400;background:#fff3c4;border-radius:8px;color:#c98a12">&nbsp;?&nbsp;</span>');
+ return{html:`<div class="kq" style="font-size:21px">📝 Which word fits?</div><div style="font-size:64px;line-height:1.1">${pic}</div><div style="font-size:30px;font-weight:900;font-family:system-ui;margin:6px 0">${shown}</div>`,say:sent.replace('___','blank'),lang:'en',ch:opts.map(o=>({h:`<span class="ksent" style="font-size:30px;font-weight:900;font-family:system-ui">${o}</span>`,v:o})),a:ans,stack:true,
+  help:{html:`<p class="ktip">💡 Read the sentence with each word. Which one sounds right?</p>`,say:'Read it with each word. Which one sounds right?'},why:`${pic} ${sent.replace('___','<b style="color:#2e9d5b">'+ans+'</b>')}`}}
+(function(){try{const road=GRADES[1].roads.find(r=>r.k==='read');if(!road||LVM.ksw)return;
+ const mk=(id,e,name,sub,set)=>{const L={id,e,name,sub,grade:1,chain:id,land:'meadow'};L.gen=k=>swQ(L,k,set);LVM[id]={L,road};return L};
+ const a=mk('ksw','👀','Sight Words: the · are · that · there','hear it, tap it, use it',SW_K2);BAND_K2.add('ksw');
+ const b=mk('gsw','❓','Question Words: who · what · where · when','who · what · where · when · why · how',SW_G1.slice(0,6).concat(SW_G1.slice(0,6))),c=mk('gsw2','📖','Sight Words: there · they · said · was','there · they · have · said · were · of',SW_G1.slice(6));
+ let i=road.list.findIndex(L=>L.id==='w1');road.list.splice(i+1,0,a);i=road.list.findIndex(L=>L.id==='w2');road.list.splice(i+1,0,b,c);
+ const boss=road.list.find(L=>L.id==='w5');if(boss&&Array.isArray(boss.from))boss.from.push('gsw','gsw2')}catch(e){console.warn('sight',e)}})();
+// 12. Fill the Blanks with little words (the · a · is · are · an · am): one sentence, two blanks, answered one after the other.
+//     Words that would ALSO be correct in a blank (like "A" for "The dog") are never shown as wrong choices.
+const FB=[['🐶😠','_ dog _ mad.',[['The','A'],['is']]],['🐶🐶','_ dogs _ big.',[['The'],['are']]],['🐱🛏️','_ cat _ on the bed.',[['The','A'],['is']]],['🐱🐱','_ cats _ on the mat.',[['The'],['are']]],
+ ['🐷','It _ _ pig.',[['is'],['a','the']]],['🍎🍎','_ apples _ red.',[['The'],['are']]],['🐔','_ hen _ red.',[['The','A'],['is']]],['🎈','I have _ balloon. It _ red.',[['a','the'],['is']]],
+ ['🚌','_ bus _ big.',[['The','A'],['is']]],['🦆🦆','_ ducks _ in the pond.',[['The'],['are']]],['☀️','_ sun _ hot.',[['The'],['is']]],['🌙','_ moon _ bright.',[['The'],['is']]],
+ ['🐸','I see _ frog. It _ green.',[['a','the'],['is']]],['🍌🍌','_ bananas _ yellow.',[['The'],['are']]],['🐘','_ elephant _ big.',[['An','The'],['is']],1],['🍊','I have _ orange. It _ sweet.',[['an','the'],['is']],1],
+ ['👟🎒','My shoes _ new and my bag _ old.',[['are'],['is']]],['🧒','I _ six. You _ seven.',[['am'],['are']],1],['🐦🌳','_ bird _ in the tree.',[['The','A'],['is']]],['🌳🌳','_ trees _ tall.',[['The'],['are']]],
+ ['🍪','_ cookie _ yummy.',[['The','A'],['is']]],['🐜🐜','_ ants _ small.',[['The'],['are']]],['🦉','I see _ owl. It _ brown.',[['an','the'],['is']],1],['👦👧','We _ friends. _ dog is ours.',[['are'],['The','A']]]];
+function fbQ(L,k,lvl){const base=FB.filter(x=>lvl===2||!x[3]);if(k===0||!V11.deck[L.id])V11.deck[L.id]=shuffle(base.slice());const d=V11.deck[L.id];const [pic,s,ans]=d[Math.floor(k/2)%d.length];const step=k%2;
+ const parts=s.split('_');const okv=ans[step];const a=okv[0];const low=okv.map(x=>x.toLowerCase());const capit=/^[A-Z]/.test(a);
+ const pool=(lvl===2?['the','a','an','is','are','am']:['the','a','is','are']).filter(x=>!low.includes(x));const dis=shuffle(pool).slice(0,3).map(x=>capit?x[0].toUpperCase()+x.slice(1):x);
+ const blank=(i)=>i<step?`<b style="color:#2e9d5b;background:#e3f9ea;border-radius:8px;padding:0 6px">${ans[i][0]}</b>`:i===step?`<span style="display:inline-block;min-width:70px;border-bottom:4px dashed #e2a400;background:#fff3c4;border-radius:8px;color:#c98a12">&nbsp;${step+1}&nbsp;</span>`:`<span style="display:inline-block;min-width:60px;border-bottom:3px solid #c9ced8;color:#9aa8c2">&nbsp;___&nbsp;</span>`;
+ const html=parts.map((p,i)=>p+(i<parts.length-1?blank(i):'')).join('');
+ return{html:`<div class="kq" style="font-size:21px">📝 Fill in blank <b>${step+1}</b> of 2</div><div style="font-size:64px;line-height:1.1">${pic}</div><div style="font-size:30px;font-weight:900;font-family:system-ui;margin:6px 0">${html}</div>`,
+  say:parts.map((p,i)=>p+(i<parts.length-1?(i<step?ans[i][0]:' blank '):'')).join(''),lang:'en',ch:shuffle([a,...dis]).map(o=>({h:`<span class="ksent" style="font-size:32px;font-weight:900;font-family:system-ui">${o}</span>`,v:o})),a,wide:true,
+  help:{html:`<p class="ktip">💡 One thing → <b>is</b>, <b>a</b>. Two or more things → <b>are</b>. Before a, e, i, o, u sounds → <b>an</b>.</p>`,say:'One thing, is. Two or more, are.'},why:`${pic} ${parts.map((p,i)=>p+(i<parts.length-1?'<b style="color:#2e9d5b">'+ans[i][0]+'</b>':'')).join('')}`}}
+// Read & Match the Picture: read the sentence, tap the picture that shows it
+const RMA=[['cat','🐱'],['dog','🐶'],['pig','🐷'],['hen','🐔'],['frog','🐸'],['duck','🦆'],['fox','🦊'],['cow','🐮']],RMB=[['ball','⚽'],['hat','🎩'],['cup','☕'],['bag','🎒'],['kite','🪁'],['car','🚗'],['book','📘'],['cake','🎂']];
+function rmQ(L,k,lvl){const A=pick(RMA),B=pick(RMB);const two=lvl===2&&Math.random()<.4;const sent=two?`The ${A[0]}s have a ${B[0]}.`:`The ${A[0]} has a ${B[0]}.`;
+ const pic=(a,b,n)=>`${a[1].repeat(n)} ${b[1]}`;let A2;do A2=pick(RMA);while(A2===A);let B2;do B2=pick(RMB);while(B2===B);
+ const right=pic(A,B,two?2:1);const opts=[right,pic(A2,B,two?2:1),pic(A,B2,two?2:1)];if(lvl===2)opts.push(pic(A,B,two?1:2));
+ return{html:`<div class="kq" style="font-size:21px">📖 Read it. Tap the matching picture.</div><div style="font-size:30px;font-weight:900;font-family:system-ui;margin:10px 0">${sent}</div>`,say:'Read it. Tap the matching picture.',lang:'en',
+  ch:shuffle([...new Set(opts)]).map(o=>({h:`<span style="font-size:46px">${o}</span>`,v:o})),a:right,wide:true,help:{html:`<p class="ktip">💡 Find WHO first (${A[0]}), then WHAT it has. ${lvl===2?'Is it one or two?':''}</p>`,say:'Find who first, then what it has.'},why:`${sent} → ${right}`}}
+// Which sentence is right? (is/are, a/an, am/are)
+const WSR=[()=>{const [w,e]=pick(RMA);const pl=Math.random()<.5;const adj=pick(['big','small','happy','fast','wet']);const ok=`The ${w}${pl?'s':''} ${pl?'are':'is'} ${adj}.`;return[ok,[`The ${w}${pl?'s':''} ${pl?'is':'are'} ${adj}.`,`The ${w}${pl?'s':''} am ${adj}.`],pl?e+e:e,pl?'Two or more → are.':'One → is.']},
+ ()=>{const [n,e]=pick([['apple','🍎'],['egg','🥚'],['owl','🦉'],['ant','🐜'],['orange','🍊'],['umbrella','☂️']]);return[`I see an ${n}.`,[`I see a ${n}.`,`I see is ${n}.`],e,`"${n}" starts with a vowel sound → an.`]},
+ ()=>{const [n,e]=pick([['ball','⚽'],['cat','🐱'],['kite','🪁'],['dog','🐶'],['bus','🚌']]);return[`I have a ${n}.`,[`I have an ${n}.`,`I has a ${n}.`],e,`"${n}" starts with a consonant sound → a. With I → have.`]},
+ ()=>{const p=pick([['I','am','🙋'],['You','are','🫵'],['We','are','👫'],['He','is','👦'],['She','is','👧'],['They','are','👧👦']]);const adj=pick(['happy','tall','ready','home']);const wr=['am','is','are'].filter(x=>x!==p[1]);return[`${p[0]} ${p[1]} ${adj}.`,wr.map(x=>`${p[0]} ${x} ${adj}.`),p[2],'I → am · he, she, it → is · you, we, they → are.']}];
+function wsQ(L,k){const [ok,bad,e,tip]=pick(WSR)();return{html:`<div class="kq" style="font-size:21px">✅ Which sentence is right?</div><div style="font-size:60px">${e}</div>`,say:'Which sentence is right?',lang:'en',stack:true,
+ ch:shuffle([ok,...bad]).map(o=>({h:`<span class="ksent" style="font-size:24px;font-weight:900;font-family:system-ui">${o}</span>`,v:o})),a:ok,help:{html:`<p class="ktip">💡 ${tip}</p>`,say:tip.replace(/→/g,',')},why:`${ok} — ${tip}`}}
+(function(){try{const road=GRADES[1].roads.find(r=>r.k==='read');if(!road||LVM.kfb)return;
+ const mk=(id,e,name,sub,fn)=>{const L={id,e,name,sub,grade:1,chain:id,land:'meadow'};L.gen=k=>fn(L,k);LVM[id]={L,road};return L};
+ const k2=[mk('kfb','✏️','Fill the Blanks: the · a · is · are','_ dog _ mad → The · is',(L,k)=>fbQ(L,k,1)),mk('krm','🖼️','Read & Match the Picture','The cat has a ball. → 🐱 ⚽',(L,k)=>rmQ(L,k,1))];k2.forEach(L=>BAND_K2.add(L.id));
+ const g1=[mk('gfb','✏️','Fill the Blanks: the · a · an · is · are · am','two blanks in every sentence',(L,k)=>fbQ(L,k,2)),mk('grm','🖼️','Read & Match the Picture 2','one or two? who has what?',(L,k)=>rmQ(L,k,2)),mk('gws','✅','Which Sentence Is Right?','is/are · a/an · am',wsQ)];
+ let i=road.list.findIndex(L=>L.id==='ksw');road.list.splice(i+1,0,...k2);i=road.list.findIndex(L=>L.id==='gsw2');road.list.splice(i+1,0,...g1);
+ const boss=road.list.find(L=>L.id==='w5');if(boss&&Array.isArray(boss.from))boss.from.push('gfb','gws')}catch(e){console.warn('fb',e)}})();
 
 // ---------- boot ----------
 load();
