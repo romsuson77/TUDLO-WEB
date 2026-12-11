@@ -1039,7 +1039,7 @@ function scrTitle(){P=null;const profs=Object.entries(STORE.profiles).filter(([i
    <div class="crests">${CRESTS.map(c=>`<button class="${c===newCrest?'on':''}" onclick="newCrest='${c}';document.querySelectorAll('.crests button').forEach(b=>b.classList.toggle('on',b.textContent==='${c}'))">${c}</button>`).join('')}</div>
    <div class="center" style="margin-top:14px"><button class="btn" onclick="createProfile()">🏰 Found my Kingdom</button></div>
    ${MEMONLY?'<p class="muted center">Note: this browser is not allowing saving, so progress lasts only while this page is open.</p>':''}
-  </div><p class="center acr">${ED.foot}</p><p class="center" style="color:#9fb0d8;font-size:12px;margin:2px 0 0">TUDLO v11.16 · 11 Dec 2026 · ❤️ Heart words & 🧲 blend rescue</p>`)}
+  </div><p class="center acr">${ED.foot}</p><p class="center" style="color:#9fb0d8;font-size:12px;margin:2px 0 0">TUDLO v11.17 · 11 Dec 2026 · ✖️➗ Grade 1 groups & sharing</p>`)}
 function createProfile(){const n=($('#pname').value||'').trim();if(!n){$('#pname').focus();toast('✍️ Type your name first, Commander!');return}
   const id='p'+Date.now();STORE.profiles[id]=newProfile(n,newCrest);STORE.current=id;P=STORE.profiles[id];if(newMode!=='g6'){P.young=true;P.yk.grade=newGrade;P.intro=true;P.assess={done:true,skipped:true,res:{}};save();scrYoung();return}save();scrKingdom()}
 function pickProfile(id){STORE.current=id;P=STORE.profiles[id];migrate();save();P.young?scrYoung():scrKingdom()}
@@ -12096,6 +12096,52 @@ function rescueGo(w){const p=rescueOf(w);if(!p)return;window.LX_PRESET=p;P.rescu
  setTimeout(()=>{try{say(`Let's fix ${p.w}. ${p.o}, ${p.r}. ${p.w}. Tap the start and the ending!`,.85,null,'en')}catch(e){}},300)}
 {const _wd=yWordDone;yWordDone=function(ok){const r=_wd.apply(this,arguments);try{const it=YL.items[YL.i],L=YL.L;if(L.lang==='fil'||(ok&&!it.tries))return r;const p=rescueOf(it.w&&it.w.w);if(!p)return r;
  const row=document.querySelector('#chk .row');if(row&&!row.querySelector('.rescb'))row.insertAdjacentHTML('afterbegin',`<button class="btn sec rescb" onclick="rescueGo('${p.w}')">🧪 Fix it in the Lab (1 min)</button>`)}catch(e){console.warn('rescue',e)}return r}}
+// 15. Grade 1: introduction to multiplication (equal groups → ×) and division (sharing / grouping → ÷). Totals stay within 20.
+const XD_IT=['🥭','🍋','🥚','🍪','🍬','⭐','🐟','🍌','🧁','🌸'];
+const XD_KID=['👧','👦','🧒','👧🏽','👦🏽'];
+const xdPlate=(n,e)=>`<span style="display:inline-flex;flex-wrap:wrap;justify-content:center;align-content:center;gap:1px;width:${n>4?86:70}px;min-height:62px;margin:5px;padding:5px;border-radius:50%;background:#fff;border:3px solid #f0c27a;font-size:24px;line-height:1.05">${e.repeat(n)}</span>`;
+const xdGroups=(arr,e)=>`<div style="display:flex;flex-wrap:wrap;justify-content:center;margin:4px 0">${arr.map(n=>xdPlate(n,e)).join('')}</div>`;
+const xdRow=(t,e)=>`<div style="font-size:30px;letter-spacing:2px;line-height:1.25;max-width:330px;margin:6px auto">${e.repeat(t)}</div>`;
+const xdOpt=s=>({h:`<span class="ksent" style="font-size:28px;font-weight:900;font-family:system-ui">${s}</span>`,v:s});
+function xdGN(){for(;;){const g=2+Math.floor(Math.random()*4),n=2+Math.floor(Math.random()*4);if(g*n<=20)return[g,n]}}
+const xdSum=(g,n)=>Array(g).fill(n).join(' + ');
+function g1xQ(L,k){const [g,n]=xdGN(),e=pick(XD_IT),t=g*n,pic=xdGroups(Array(g).fill(n),e),r=k%5;
+ if(r===0)return{html:`<div class="kq">${g} groups of ${n}. How many in all?</div>${pic}`,say:`${g} groups of ${n}. How many in all?`,ch:numCh(t,1,30),a:t,
+  help:{html:`<p class="ktip">💡 Count by ${n}s: ${Array.from({length:g},(_,i)=>n*(i+1)).join(', ')}.</p>`,say:`Count by ${n}s.`},why:`${xdSum(g,n)} = <b>${t}</b>. ${g} groups of ${n} is ${t}.`};
+ if(r===1){const ok=xdSum(g,n);const opts=[ok,xdSum(g+1,n),`${n} + ${g}`].filter((x,i,a)=>a.indexOf(x)===i);return{html:`<div class="kq">Which adding sentence matches the picture?</div>${pic}`,say:'Which adding sentence matches the picture?',stack:true,ch:shuffle(opts).map(xdOpt),a:ok,
+  help:{html:`<p class="ktip">💡 How many plates? Add ${n} that many times.</p>`,say:`Add ${n} for each plate.`},why:`${g} plates of ${n} → ${ok} = ${t}.`}}
+ if(r===2){const eq=Math.random()<.5;const arr=Array(g).fill(n);if(!eq){const i=Math.floor(Math.random()*g);arr[i]=n+(Math.random()<.5||n<3?1:-1)}
+  return{html:`<div class="kq">Are the groups EQUAL?</div>${xdGroups(arr,e)}`,say:'Are the groups equal?',ch:[xdOpt('Yes, equal ✅'),xdOpt('No, not equal ❌')],a:eq?'Yes, equal ✅':'No, not equal ❌',
+  help:{html:'<p class="ktip">💡 Count each plate. Equal groups have the SAME number.</p>',say:'Count each plate. Equal groups have the same number.'},why:eq?`Every plate has ${n}. Equal! ✅`:`The plates have ${arr.join(', ')} — not the same. ❌`}}
+ if(r===3){const ok=`${g} × ${n}`;return{html:`<div class="kq">${g} groups of ${n} is written as…</div>${pic}<p class="muted" style="margin:0">✖️ means "groups of"</p>`,say:`${g} groups of ${n} is written as?`,stack:true,ch:shuffle([ok,`${g} + ${n}`,`${g} − ${n}`]).map(xdOpt),a:ok,
+  help:{html:'<p class="ktip">💡 The × sign means "groups of". 3 × 2 = 3 groups of 2.</p>',say:'Times means groups of.'},why:`${g} groups of ${n} = <b>${g} × ${n}</b> = ${t}.`}}
+ return{html:`<div class="kq">${g} × ${n} = ?</div>${pic}`,say:`${g} times ${n}. How many?`,ch:numCh(t,1,30),a:t,
+  help:{html:`<p class="ktip">💡 ${g} × ${n} means ${g} groups of ${n}: ${xdSum(g,n)}.</p>`,say:`${g} groups of ${n}.`},why:`${g} × ${n} = ${xdSum(g,n)} = <b>${t}</b>.`}}
+function g1dQ(L,k){const [d,q]=xdGN(),e=pick(XD_IT),t=d*q,r=k%5,kids=Array.from({length:d},(_,i)=>XD_KID[i%XD_KID.length]).join(' ');
+ if(r===0)return{html:`<div class="kq">Share ${t} equally with ${d} kids. How many does each kid get?</div>${xdRow(t,e)}<div style="font-size:34px">${kids}</div>`,say:`Share ${t} equally with ${d} kids. How many does each kid get?`,ch:numCh(q,1,20),a:q,
+  help:{html:`<p class="ktip">💡 Give one to each kid, again and again, until none are left.</p>`,say:'Give one to each kid, again and again.'},why:`${xdGroups(Array(d).fill(q),e)}Each kid gets <b>${q}</b>.`};
+ if(r===1)return{html:`<div class="kq">Put ${t} into groups of ${q}. How many groups?</div>${xdRow(t,e)}`,say:`Put ${t} into groups of ${q}. How many groups?`,ch:numCh(d,1,20),a:d,
+  help:{html:`<p class="ktip">💡 Circle ${q} at a time. Count the circles.</p>`,say:`Make groups of ${q}, then count the groups.`},why:`${xdGroups(Array(d).fill(q),e)}${t} makes <b>${d}</b> groups of ${q}.`};
+ if(r===2){const fair=Math.random()<.5;const arr=Array(d).fill(q);if(!fair){arr[0]=q+1;arr[d-1]=q-1}
+  return{html:`<div class="kq">${t} were shared by ${d} kids. Is it FAIR?</div>${xdGroups(arr,e)}`,say:`Is it a fair share?`,ch:[xdOpt('Fair ✅'),xdOpt('Not fair ❌')],a:fair?'Fair ✅':'Not fair ❌',
+  help:{html:'<p class="ktip">💡 Fair = every kid gets the SAME number.</p>',say:'Fair means every kid gets the same number.'},why:fair?`Everyone got ${q}. Fair! ✅`:`They got ${arr.join(', ')} — not the same. ❌`}}
+ if(r===3){const ok=`${t} ÷ ${d}`;return{html:`<div class="kq">${t} shared by ${d} is written as…</div>${xdRow(t,e)}<p class="muted" style="margin:0">➗ means "shared equally by"</p>`,say:`${t} shared by ${d} is written as?`,stack:true,ch:shuffle([ok,`${t} − ${d}`,`${t} + ${d}`]).map(xdOpt),a:ok,
+  help:{html:'<p class="ktip">💡 The ÷ sign means "share equally". 6 ÷ 2 = 6 shared by 2.</p>',say:'Divided by means share equally.'},why:`${t} shared by ${d} = <b>${t} ÷ ${d}</b> = ${q}.`}}
+ return{html:`<div class="kq">${t} ÷ ${d} = ?</div>${xdRow(t,e)}<div style="font-size:34px">${kids}</div>`,say:`${t} divided by ${d}. How many each?`,ch:numCh(q,1,20),a:q,
+  help:{html:`<p class="ktip">💡 Share ${t} with ${d} kids. How many does each get?</p>`,say:`Share ${t} with ${d}.`},why:`${xdGroups(Array(d).fill(q),e)}${t} ÷ ${d} = <b>${q}</b>.`}}
+const XD_MUL=[['🚙','{g} jeepneys. Each has {n} kids. How many kids?'],['🥭','{g} bags. Each bag has {n} mangoes. How many mangoes?'],['🥚','Lola has {g} baskets with {n} eggs each. How many eggs?'],['✏️','{g} kids each have {n} pencils. How many pencils?'],['🍌','{g} plates with {n} turon each. How many turon?']];
+const XD_DIV=[['🍬','{t} candies shared equally by {d} kids. How many each?'],['🥚','{t} eggs go in trays of {q}. How many trays?'],['🍋','{t} calamansi shared equally in {d} cups. How many in each cup?'],['🐟','Tatay puts {t} fish in bags of {q}. How many bags?'],['🧁','{t} cupcakes on {d} plates, the same on each. How many on each plate?']];
+function g1wQ(L,k){const [a,b]=xdGN(),t=a*b;const mul=k%2===0;const [e,s]=pick(mul?XD_MUL:XD_DIV);
+ if(mul){const q=s.replace('{g}',a).replace('{n}',b);return{html:`<div class="kq wq">${q}</div><div style="font-size:40px">${e}</div>`,say:q,ch:numCh(t,1,30),a:t,
+  help:{html:`<p class="ktip">💡 Equal groups → add the same number again: ${xdSum(a,b)}.</p>`,say:'Equal groups. Add the same number again.'},why:`${xdGroups(Array(a).fill(b),e)}${a} × ${b} = <b>${t}</b>`}}
+ const byGroup=s.includes('{q}');const q=s.replace('{t}',t).replace('{d}',a).replace('{q}',b);const ans=byGroup?a:b;
+ return{html:`<div class="kq wq">${q}</div><div style="font-size:40px">${e}</div>`,say:q,ch:numCh(ans,1,20),a:ans,
+  help:{html:`<p class="ktip">💡 ${byGroup?`Make groups of ${b} and count the groups.`:`Share one at a time with ${a}.`}</p>`,say:byGroup?`Make groups of ${b}.`:`Share one at a time.`},why:`${xdGroups(Array(a).fill(b),e)}${t} ÷ ${byGroup?b:a} = <b>${ans}</b>`}}
+(function(){try{const road=GRADES[1].roads.find(r=>r.k==='math');if(!road||LVM.g1x)return;
+ const mk=(id,e,name,sub,fn)=>{const L={id,e,name,sub,grade:1,chain:id,land:'more'};L.gen=k=>fn(L,k);LVM[id]={L,road};return L};
+ const Ls=[mk('g1x','✖️','Equal Groups: Intro to ×','3 groups of 2 → 2+2+2 → 3 × 2',g1xQ),mk('g1d','➗','Share Equally: Intro to ÷','6 shared by 2 kids → 6 ÷ 2',g1dQ),mk('g1w','🧺','Groups or Share? Word Problems','eggs, mangoes, jeepneys',g1wQ)];
+ const i=road.list.findIndex(L=>L.id==='m14');road.list.splice(i<0?road.list.length:i+1,0,...Ls);
+ const boss=road.list.find(L=>L.id==='m19');if(boss&&Array.isArray(boss.from))boss.from.push('g1x','g1d','g1w')}catch(e){console.warn('g1xd',e)}})();
 
 // ---------- boot ----------
 load();
