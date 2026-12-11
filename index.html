@@ -1039,7 +1039,7 @@ function scrTitle(){P=null;const profs=Object.entries(STORE.profiles).filter(([i
    <div class="crests">${CRESTS.map(c=>`<button class="${c===newCrest?'on':''}" onclick="newCrest='${c}';document.querySelectorAll('.crests button').forEach(b=>b.classList.toggle('on',b.textContent==='${c}'))">${c}</button>`).join('')}</div>
    <div class="center" style="margin-top:14px"><button class="btn" onclick="createProfile()">🏰 Found my Kingdom</button></div>
    ${MEMONLY?'<p class="muted center">Note: this browser is not allowing saving, so progress lasts only while this page is open.</p>':''}
-  </div><p class="center acr">${ED.foot}</p><p class="center" style="color:#9fb0d8;font-size:12px;margin:2px 0 0">TUDLO v11.10 · 11 Dec 2026 · ◀ Dojo back button + word sounds</p>`)}
+  </div><p class="center acr">${ED.foot}</p><p class="center" style="color:#9fb0d8;font-size:12px;margin:2px 0 0">TUDLO v11.12 · 11 Dec 2026 · 🎛️ Sound-mixing labs</p>`)}
 function createProfile(){const n=($('#pname').value||'').trim();if(!n){$('#pname').focus();toast('✍️ Type your name first, Commander!');return}
   const id='p'+Date.now();STORE.profiles[id]=newProfile(n,newCrest);STORE.current=id;P=STORE.profiles[id];if(newMode!=='g6'){P.young=true;P.yk.grade=newGrade;P.intro=true;P.assess={done:true,skipped:true,res:{}};save();scrYoung();return}save();scrKingdom()}
 function pickProfile(id){STORE.current=id;P=STORE.profiles[id];migrate();save();P.young?scrYoung():scrKingdom()}
@@ -11898,6 +11898,84 @@ function dirBack(){try{const c=document.querySelector('#app .card');const h=c&&c
 function fsHear(){try{if(FS&&FS.w)say(FS.w,.8,null,'en')}catch(e){}}
 {const _fp=fsPick;fsPick=function(c){const F=FS;const was=F&&F.done;const _ds=dirSay;dirSay=function(){};let r;try{r=_fp.apply(this,arguments)}finally{dirSay=_ds}try{if(F&&!was){const fb=document.getElementById('fsfb');const big=fb&&fb.firstElementChild;if(big&&!document.getElementById('fshear')){big.style.cursor='pointer';big.setAttribute('onclick','fsHear()');big.insertAdjacentHTML('beforeend',` <button id="fshear" class="btn sec sm" style="min-width:48px;min-height:48px;font-size:24px;vertical-align:middle" onclick="event.stopPropagation();fsHear()" aria-label="Hear the word">🔊</button>`)}
   const ok=c===F.w[0];setTimeout(()=>{try{say(`${F.w}. ${ok?'Yes! ':''}${F.w} starts with ${F.w[0]}.`,.85,null,'en')}catch(e){}},80)}}catch(e){}return r}}
+// 8. Kinder 2 & Grade 1: 2-letter and 3-letter words to read, and "Missing Letter" levels (add a vowel or a consonant).
+//    Picture on top, the word with one empty box, big letter choices below. Wrong letters never spell another real word.
+const RW2=[['up','⬆️'],['in','📥'],['on','🔛'],['go','🟢'],['no','🚫'],['hi','👋'],['me','🙋'],['we','👫'],['he','👦'],['ox','🐂'],['ma','👩'],['pa','👨'],['ok','👌']];
+const RW3=[['cat','🐱'],['bat','🦇'],['hat','🎩'],['rat','🐀'],['man','👨'],['can','🥫'],['van','🚐'],['pan','🍳'],['map','🗺️'],['cap','🧢'],['bag','🎒'],['jam','🍯'],
+ ['bed','🛏️'],['pen','🖊️'],['hen','🐔'],['net','🥅'],['web','🕸️'],['leg','🦵'],['jet','✈️'],['ten','🔟'],['red','🟥'],
+ ['pig','🐷'],['pin','📌'],['lip','👄'],['six','6️⃣'],['wig','💇'],['zip','🤐'],['kid','🧒'],
+ ['dog','🐶'],['log','🪵'],['pot','🍲'],['box','📦'],['fox','🦊'],['mop','🧹'],['top','🔝'],
+ ['sun','☀️'],['bug','🐛'],['cup','☕'],['bus','🚌'],['nut','🥜'],['hug','🤗'],['tub','🛁'],['cub','🐻']];
+const REALW=new Set((RW2.concat(RW3).map(x=>x[0]).join(' ')+' at an am is it if us ad ax be by do of or so to as cut cot hut hit hot pit pat pet pun bad bid bud beg big bog tin tan ton bit but bet sit sat set mat met mud mad men tap tip top tub tab cab cob kit cut gum gas has his him hem ham hum fit fat fan fin fun fog fig fix fax wax six sox sad sag sap sip sob sun sin son nap nip nod not net nut lot let lit led lid lad lap log leg dot dig dug den dip dim dam jog jug jig job rub rug rag rot rip red rod rib ran run bun bus bum yes yet yak zap zag van vet win wet wag wig cop cup cap cod pod pop pup pug peg pin pen pan pal tot ten').split(' '));
+const VOW='aeiou'.split(''),CONS='bcdfghjklmnprstvwz'.split('');
+function mlBox(w,miss){return `<div style="display:flex;justify-content:center;gap:8px;margin:6px 0 4px">${w.split('').map((c,i)=>i===miss?`<span style="display:inline-flex;align-items:center;justify-content:center;width:64px;height:76px;border-radius:14px;border:4px dashed #e2a400;background:#fff3c4;font-size:44px;font-weight:900;color:#c98a12">?</span>`:`<span style="display:inline-flex;align-items:center;justify-content:center;width:64px;height:76px;border-radius:14px;background:#fff;border:3px solid #9db6e8;font-size:52px;font-weight:900;font-family:system-ui;color:#22304a">${c}</span>`).join('')}</div>`}
+function mlQ(L,k,list,mode){if(k===0||!V11.deck[L.id])V11.deck[L.id]=shuffle(list.slice());const d=V11.deck[L.id];const [w,e]=d[k%d.length];
+ let miss;if(mode==='v')miss=[...w].findIndex(c=>VOW.includes(c));else if(mode==='c'){const cs=[...w].map((c,i)=>i).filter(i=>!VOW.includes(w[i]));miss=pick(cs)}else miss=v11P(0,w.length-1);if(miss<0)miss=0;
+ const ans=w[miss],pool=VOW.includes(ans)?VOW:CONS;const mkw=c=>w.slice(0,miss)+c+w.slice(miss+1);const others=shuffle(pool.filter(c=>c!==ans));const alts=others.filter(c=>!REALW.has(mkw(c))).concat(others.filter(c=>REALW.has(mkw(c)))).slice(0,2);
+ const ch=shuffle([ans,...alts]).map(c=>({h:`<span class="kn" style="font-size:48px;font-family:system-ui">${c}</span>`,v:c}));
+ const kind=VOW.includes(ans)?'vowel':'consonant';
+ return{html:`<div class="kq" style="font-size:22px">Which letter is missing?</div><div style="font-size:84px;line-height:1.1">${e}</div>${mlBox(w,miss)}<div class="lbsm" style="color:#7a6a40">Add a <b>${kind}</b> to make the word in the picture.</div>`,
+  say:`Which letter is missing? ${w}.`,ch,a:ans,lang:'en',help:{html:`<p class="ktip">💡 Say the word slowly: ${[...w].join(' – ')}. Which sound is missing?</p>`,say:`Say it slowly. ${w}.`},why:`${e} ${w.toUpperCase()} — ${w.slice(0,miss)}<b style="color:#2e9d5b">${ans}</b>${w.slice(miss+1)}`}}
+(function(){try{const road=GRADES[1].roads.find(r=>r.k==='read');if(!road||LVM.kr2)return;
+ const W=(w,e)=>({w,c:w.length===2?[w[0],w[1]]:[w[0],w.slice(1)],s:null,e,magic:false});
+ const mk=(o)=>{o.grade=1;o.chain=o.chain||o.id;o.land=o.land||'meadow';LVM[o.id]={L:o,road};return o};
+ const k2=[mk({id:'kr2',e:'⬆️',name:'Two-letter words',sub:'up · in · on · go · no',words:RW2.map(([w,e])=>W(w,e))}),
+  mk({id:'kr3',e:'🐷',name:'Three-letter words',sub:'pig · dog · sun · bed',words:RW3.filter(x=>!/a/.test(x[0])).map(([w,e])=>W(w,e))}),
+  mk({id:'kml1',e:'🔤',name:'Missing Letter: add a vowel',sub:'c _ t → cat',gen(k){return mlQ(this,k,RW3,'v')}}),
+  mk({id:'kml2',e:'🔡',name:'Missing Letter: add a consonant',sub:'_ o g → dog',gen(k){return mlQ(this,k,RW3,'c')}})];
+ const g1=[mk({id:'gml1',e:'🧩',name:'Missing Letter: vowel or consonant',sub:'2- and 3-letter words',gen(k){return mlQ(this,k,k%3===2?RW2:RW3,'any')}})];
+ k2.forEach(L=>{L.gen&&(L.gen=L.gen.bind(L));BAND_K2.add(L.id)});g1.forEach(L=>L.gen=L.gen.bind(L));
+ const i3=road.list.findIndex(L=>L.id==='r3');road.list.splice(i3+1,0,...k2);
+ const i7=road.list.findIndex(L=>L.id==='r7');road.list.splice(i7+1,0,...g1);
+ const boss=road.list.find(L=>L.id==='r8');if(boss&&Array.isArray(boss.from))boss.from.push('gml1')}catch(e){console.warn('v11 reading',e)}})();
+// 9. Fill the Sentence (K2 & Grade 1): one missing LETTER and one missing WORD in a 3–4 word sentence. Each choice gives both ("e · is"),
+//    and the wrong choices get exactly one part right, so the child must check both blanks.
+const FSN=[['🐶😠','The dog is mad.',2,['are','am']],['🐱','The cat is fat.',2,['are','am']],['🐷','A pig can dig.',2,['cat','cap']],['☀️','The sun is hot.',2,['are','am']],
+ ['🐛','I see a bug.',1,['sea','she']],['🐔','The hen is red.',2,['are','am']],['🏃','We can run.',1,['cat','cap']],['🚌','The bus is big.',2,['are','am']],
+ ['🎩','Mom has a hat.',1,['his','had']],['☕','The cup is hot.',2,['are','am']],['🗺️','He has a map.',1,['his','had']],['📦','The box is big.',2,['are','am']],
+ ['🚐','Dad has a van.',1,['his','had']],['🛏️','I am in bed.',1,['an','is']],['🦊','The fox is red.',2,['are','am']],['🐸','A frog can hop.',2,['cat','cap']],
+ ['🐟','I see a fish.',1,['sea','she']],['🧢','Ben has a cap.',1,['his','had']],['🥜','The nut is in.',2,['are','am']],['🐻','The cub can run.',2,['cat','cap']]];
+function fsnQ(L,k){if(k===0||!V11.deck[L.id])V11.deck[L.id]=shuffle(FSN.slice());const d=V11.deck[L.id];const [pic,s,wi,walts]=d[k%d.length];
+ const words=s.replace(/\.$/,'').split(' ');const word=words[wi];
+ // letter blank: a word of 3+ letters that is not the missing word; prefer a vowel inside it
+ const cand=words.map((w,i)=>i).filter(i=>i!==wi&&words[i].length>=3);const li=pick(cand);const lw=words[li];const vi=[...lw].map((c,i)=>i).filter(i=>/[aeiou]/.test(lw[i].toLowerCase()));const pos=vi.length?pick(vi):1;const let_=lw[pos].toLowerCase();
+ const pool=/[aeiou]/.test(let_)?'aeiou':'bcdfghlmnprstw';const la=shuffle(pool.split('').filter(c=>c!==let_)).slice(0,2);const wa=shuffle(walts.slice());
+ const pair=(l,w)=>`${l} · ${w}`;const ans=pair(let_,word);const opts=shuffle([ans,pair(let_,wa[0]),pair(la[0],word),pair(la[1],wa[1])]);
+ const box=(t,miss)=>`<span style="display:inline-block;padding:4px 8px;margin:3px;border-radius:12px;background:#fff;border:3px solid #9db6e8;font-size:34px;font-weight:900;font-family:system-ui;color:#22304a">${t}</span>`;
+ const row=words.map((w,i)=>i===wi?`<span style="display:inline-block;min-width:76px;margin:3px;border-radius:12px;border:4px dashed #e2a400;background:#fff3c4;font-size:30px;font-weight:900;color:#c98a12;padding:4px 8px">___</span>`:i===li?box(w.slice(0,pos)+'<span style="color:#c98a12;background:#fff3c4;border-radius:6px;padding:0 4px">?</span>'+w.slice(pos+1)):box(w)).join('')+'<span style="font-size:34px;font-weight:900">.</span>';
+ return{html:`<div class="kq" style="font-size:21px">Fill in the missing <b>letter</b> and the missing <b>word</b>.</div><div style="font-size:72px;line-height:1.1">${pic}</div><div style="display:flex;flex-wrap:wrap;justify-content:center;align-items:center;margin:6px 0">${row}</div>`,
+  say:`Fill in the missing letter and the missing word. ${words.map((w,i)=>i===wi?'blank':w).join(' ')}.`,lang:'en',stack:true,ch:opts.map(o=>({h:`<span class="ksent" style="font-size:26px;font-weight:900;font-family:system-ui">${o.replace(' · ',' &nbsp;·&nbsp; ')}</span>`,v:o})),a:ans,
+  help:{html:`<p class="ktip">💡 Read the sentence out loud. Which word sounds right? Then sound out the word with the missing letter.</p>`,say:'Read it out loud. Which word sounds right?'},
+  why:`${pic} ${s} — the letter is <b>${let_}</b> (${lw}) and the word is <b>${word}</b>.`}}
+(function(){try{const road=GRADES[1].roads.find(r=>r.k==='read');if(!road||LVM.kfs)return;
+ const mk=(id,name,sub)=>{const L={id,e:'📝',name,sub,grade:1,chain:id,land:'meadow'};L.gen=k=>fsnQ(L,k);LVM[id]={L,road};return L};
+ const a=mk('kfs','Fill the Sentence','a missing letter + a missing word'),b=mk('gfs','Fill the Sentence','th_ dog ___ mad → e · is');BAND_K2.add('kfs');
+ let i=road.list.findIndex(L=>L.id==='kml2');road.list.splice(i+1,0,a);i=road.list.findIndex(L=>L.id==='gml1');road.list.splice(i+1,0,b)}catch(e){console.warn('fsn',e)}})();
+// 10. TUDLO Lab — sound experiments: Ba-Be-Bi-Bo-Bu, Word Mixer (_at), Vowel Swap (p_t), Four-Letter Mixer (_ouse). Every combination is read aloud, real or silly.
+const MIXE={};RW3.forEach(([w,e])=>MIXE[w]=e);Object.assign(MIXE,{mouse:'🐭',house:'🏠',cake:'🎂',lake:'🏞️',rake:'🧹',bake:'🍞',ring:'💍',king:'👑',sing:'🎤',wing:'🪽',ball:'⚽',wall:'🧱',fall:'🍂',call:'📞',tall:'🦒',mall:'🏬',lock:'🔒',rock:'🪨',sock:'🧦',fish:'🐟',dish:'🍽️',wish:'🌠',mail:'📬',nail:'💅',sail:'⛵',pail:'🪣',tail:'🐒',bell:'🔔',jump:'🦘',pump:'⛽',sat:'🪑',fat:'',mat:'',pat:'👋',pit:'🕳️',pet:'🐕',put:'👇',bag:'🎒',big:'🐘',bug:'🐛',beg:'🙏',hit:'🥊',hot:'🔥',hut:'🛖',tan:'',tin:'🥫',ton:'',mad:'😠',mud:'🟤',lag:'',fun:'🎉',run:'🏃',bun:'🍞',gun:'',set:'',wet:'💦',get:'',let:'',met:'',bet:'',hop:'🐇',cop:'👮',pop:'🎈',sit:'🪑',fit:'💪',sun:'☀️'});
+const REAL4=new Set('mouse house louse cake bake lake make rake take wake fake ring king sing wing ding ball call fall hall tall wall mall lock rock sock dock fish dish wish mail nail tail sail pail rail bell fell sell tell well yell jump bump dump hump lump pump'.split(' '));
+const isReal=w=>REALW.has(w)||REAL4.has(w)||(w in MIXE);
+const mixShow=(on,rest,color)=>{const w=on+rest,real=isReal(w),e=MIXE[w];return `<div class="lbbig" style="font-size:72px;font-family:system-ui;letter-spacing:2px"><span style="color:${color||'#e53935'}">${on}</span><span style="color:#1e63d6">${rest}</span> ${real?(e||'✅'):''}</div><div class="lbmid">${real?'A real word!':'A silly word 🙂 — say it anyway!'}</div>`};
+lxLab({id:'bab',e:'🗣️',n:'Ba-Be-Bi-Bo-Bu',g:[101,102,1],s:'Reading',re:/syllab|pantig|ba.?be.?bi|abakada/i,goalTxt:'Say 10 different syllables',
+ init:()=>({c:'b',v:'a',seen:{ba:1}}),ctrl:s=>`<div style="width:100%"><b>Consonant</b></div>`+'b k d g h l m n p r s t w y'.split(' ').map(c=>lbBtn(c,'c',c,s.c===c)).join('')+`<div style="width:100%"><b>Vowel</b></div>`+VOW.map(v=>lbBtn(v,'v',v,s.v===v)).join(''),
+ act(s,a,v){s[a]=v;const y=s.c+s.v;s.seen[y]=1;try{say(y,.75,null,'fil')}catch(e){}},
+ out:s=>{const y=s.c+s.v;return `<div class="lbbig" style="font-size:90px;font-family:system-ui"><span style="color:#e53935">${s.c}</span><span style="color:#1e63d6">${s.v}</span></div><div style="font-size:30px;font-weight:900;letter-spacing:6px">${VOW.map(v=>`<span style="color:${v===s.v?'#e53935':'#9aa8c2'}">${s.c}${v}</span>`).join(' ')}</div><div class="lbsm">Tap a consonant, then a vowel — listen! Different syllables: ${Object.keys(s.seen).length}</div>`},goal:s=>Object.keys(s.seen).length>=10});
+lxLab({id:'mix3',e:'🎛️',n:'Word Mixer: _at',g:[102,1],s:'Reading',re:/word famil|rhyme|-at|-an|cvc|phonic|blend/i,goalTxt:'Make 5 real words and 2 silly words',
+ init:()=>({o:'c',r:'at',real:{cat:1},silly:{}}),ctrl:s=>`<div style="width:100%"><b>Word family</b></div>`+['at','an','ig','op','un','et','ug'].map(r=>lbBtn('_'+r,'r',r,s.r===r)).join('')+`<div style="width:100%"><b>First letter</b></div>`+'b s c m f r p h t d l n g'.split(' ').map(o=>lbBtn(o,'o',o,s.o===o)).join(''),
+ act(s,a,v){s[a]=v;const w=s.o+s.r;(isReal(w)?s.real:s.silly)[w]=1;try{say(w,.8,null,'en')}catch(e){}},
+ out:s=>`<div class="lbsm" style="font-size:18px;font-weight:900">_ ${s.r}</div>${mixShow(s.o,s.r)}<div class="lbsm">Real: ${Object.keys(s.real).join(', ')} · Silly: ${Object.keys(s.silly).join(', ')||'—'}</div>`,goal:s=>Object.keys(s.real).length>=5&&Object.keys(s.silly).length>=2});
+const VSW=['p_t','b_g','h_t','t_n','m_d','b_t','f_n','l_g'];
+lxLab({id:'vswap',e:'🔁',n:'Vowel Swap: p_t',g:[102,1],s:'Reading',re:/vowel|short a|short e|short i|short o|short u|cvc|phonic/i,goalTxt:'Try all 5 vowels in 2 different words',
+ init:()=>({f:'p_t',v:'a',done:{}}),ctrl:s=>`<div style="width:100%"><b>Word</b></div>`+VSW.map(f=>lbBtn(f.replace('_','_'),'f',f,s.f===f)).join('')+`<div style="width:100%"><b>Vowel</b></div>`+VOW.map(v=>lbBtn(v,'v',v,s.v===v)).join(''),
+ act(s,a,v){s[a]=v;const w=s.f.replace('_',s.v);s.done[s.f]=s.done[s.f]||{};s.done[s.f][s.v]=1;try{say(w,.8,null,'en')}catch(e){}},
+ out:s=>{const [a,b]=s.f.split('_');const w=a+s.v+b,real=isReal(w);return `<div class="lbbig" style="font-size:72px;font-family:system-ui">${a}<span style="color:#e53935">${s.v}</span>${b} ${real?(MIXE[w]||'✅'):''}</div><div class="lbmid">${real?'A real word!':'A silly word 🙂 — say it anyway!'}</div><div style="font-size:26px;font-weight:900;letter-spacing:3px;margin-top:6px">${VOW.map(v=>{const x=a+v+b;return `<span style="color:${v===s.v?'#e53935':isReal(x)?'#2e9d5b':'#9aa8c2'}">${x}</span>`}).join(' · ')}</div><div class="lbsm">Only the middle sound changes. Green = real words.</div>`},
+ goal:s=>Object.values(s.done).filter(o=>Object.keys(o).length>=5).length>=2});
+lxLab({id:'mix4',e:'🏠',n:'Four-Letter Mixer: _ouse',g:[1,2],s:'Reading',re:/long vowel|magic e|digraph|four.letter|word famil|blend|phonic/i,goalTxt:'Make 6 real words',
+ init:()=>({o:'m',r:'ouse',real:{mouse:1}}),ctrl:s=>`<div style="width:100%"><b>Word ending</b></div>`+['ouse','ake','ing','all','ock','ish','ail','ell','ump'].map(r=>lbBtn('_'+r,'r',r,s.r===r)).join('')+`<div style="width:100%"><b>First letter</b></div>`+'m h l r b c s t w f d p j k n y'.split(' ').map(o=>lbBtn(o,'o',o,s.o===o)).join(''),
+ act(s,a,v){s[a]=v;const w=s.o+s.r;if(isReal(w))s.real[w]=1;try{say(w,.8,null,'en')}catch(e){}},
+ out:s=>`<div class="lbsm" style="font-size:18px;font-weight:900">_ ${s.r}</div>${mixShow(s.o,s.r)}<div class="lbsm">Real words: ${Object.keys(s.real).join(', ')} (${Object.keys(s.real).length}/6)</div>`,goal:s=>Object.keys(s.real).length>=6});
+try{Object.assign(LXFIL,{bab:['Ba-Be-Bi-Bo-Bu','Bumigkas ng 10 magkakaibang pantig'],mix3:['Paghalo ng Salita: _at','Bumuo ng 5 tunay at 2 kakatwang salita'],vswap:['Palit-Patinig: p_t','Subukan ang 5 patinig sa 2 salita'],mix4:['Apat na Titik: _ouse','Bumuo ng 6 na tunay na salita']});
+ FILP_S.push(['Tap a consonant, then a vowel — listen! Different syllables:','Pumili ng katinig, saka patinig — makinig! Iba\'t ibang pantig:'],['Word family','Pamilya ng salita'],['First letter','Unang titik'],['Word ending','Hulihan ng salita'],['A silly word 🙂 — say it anyway!','Salitang kakatwa 🙂 — bigkasin pa rin!'],['Only the middle sound changes. Green = real words.','Ang gitnang tunog lang ang nagbabago. Berde = tunay na salita.'],['Consonant','Katinig'],['Vowel','Patinig'],['Real:','Tunay:'],['Silly:','Kakatwa:']);FILP_S.sort((a,b)=>b[0].length-a[0].length)}catch(e){}
 
 // ---------- boot ----------
 load();
