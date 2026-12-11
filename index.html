@@ -1039,7 +1039,7 @@ function scrTitle(){P=null;const profs=Object.entries(STORE.profiles).filter(([i
    <div class="crests">${CRESTS.map(c=>`<button class="${c===newCrest?'on':''}" onclick="newCrest='${c}';document.querySelectorAll('.crests button').forEach(b=>b.classList.toggle('on',b.textContent==='${c}'))">${c}</button>`).join('')}</div>
    <div class="center" style="margin-top:14px"><button class="btn" onclick="createProfile()">🏰 Found my Kingdom</button></div>
    ${MEMONLY?'<p class="muted center">Note: this browser is not allowing saving, so progress lasts only while this page is open.</p>':''}
-  </div><p class="center acr">${ED.foot}</p><p class="center" style="color:#9fb0d8;font-size:12px;margin:2px 0 0">TUDLO v11.19 · 11 Dec 2026 · 👂 Which word? & 🎤 Voice Lab</p>`)}
+  </div><p class="center acr">${ED.foot}</p><p class="center" style="color:#9fb0d8;font-size:12px;margin:2px 0 0">TUDLO v11.22 · 11 Dec 2026 · 👂 Which Word? left-to-right checks</p>`)}
 function createProfile(){const n=($('#pname').value||'').trim();if(!n){$('#pname').focus();toast('✍️ Type your name first, Commander!');return}
   const id='p'+Date.now();STORE.profiles[id]=newProfile(n,newCrest);STORE.current=id;P=STORE.profiles[id];if(newMode!=='g6'){P.young=true;P.yk.grade=newGrade;P.intro=true;P.assess={done:true,skipped:true,res:{}};save();scrYoung();return}save();scrKingdom()}
 function pickProfile(id){STORE.current=id;P=STORE.profiles[id];migrate();save();P.young?scrYoung():scrKingdom()}
@@ -12149,19 +12149,22 @@ const RL1=[['🐱','The cat is fat.'],['🐷','The pig is big.'],['🐶😠','Th
 const RL2=[['👀🐷','I see a big pig.'],['🐱🏃','The cat can run.'],['🐶🛏️','The dog is on the bed.'],['🎩','It is a red hat.'],['🐱🐶','A cat and a dog.'],['☀️','I can see the sun.'],['🐛','The bug is on the rug.'],['🦊','The fox can hop.'],['🐔','Is it a hen?'],['🐷🟤','The pig is in the mud.'],['🐱📦','I see a cat in a box.'],['🐸','A frog can sit on a log.']];
 const RL_W1=['the','in','a','is'],RL_W2=['on','it','and','can','I','see'];
 const rlWords=s=>s.replace(/[.?!]/g,'').split(' ');
-function rlTouch(pic,s,target,show,lvl){const ws=rlWords(s);const idx=ws.findIndex(w=>w.toLowerCase()===target.toLowerCase());
+function rlTouch(pic,s,target,show,lvl){const P0=pic;if(lvl===1)pic='';const ws=rlWords(s);const idx=ws.findIndex(w=>w.toLowerCase()===target.toLowerCase());
  return{html:`<div class="kq" style="font-size:21px">👆 Touch the word${show?'':' you hear'}${show?`: <b style="font-size:30px;color:#e53935;font-family:system-ui">${target}</b>`:''}</div><div style="font-size:60px;line-height:1.1">${pic}</div>`,
   say:`${s} … Touch the word: ${target}.`,lang:'en',row:true,ch:ws.map((w,i)=>({h:`<span style="font-size:32px;font-weight:900;font-family:system-ui">${w}</span>`,v:i+':'+w})),a:idx+':'+ws[idx],
   help:{html:`<p class="ktip">💡 Listen: <b>${target}</b>. ${target.length<=2?'It is a little word.':`It starts with <b>${target[0]}</b>.`} Point to each word as TUDLO reads.</p>`,say:`Listen. ${target}. Point to each word.`},
-  why:`${pic} ${ws.map((w,i)=>i===idx?`<b style="color:#2e9d5b;text-decoration:underline">${w}</b>`:w).join(' ')}${/[?]$/.test(s)?'?':'.'}`}}
+  why:`${P0} ${ws.map((w,i)=>i===idx?`<b style="color:#2e9d5b;text-decoration:underline">${w}</b>`:w).join(' ')}${/[?]$/.test(s)?'?':'.'}`}}
 function rlPick(ws,lvl,k){// a word that appears once; even k → picture word, odd k → little word
  const once=ws.filter(w=>ws.filter(x=>x.toLowerCase()===w.toLowerCase()).length===1);const little=lvl===1?RL_W1:RL_W1.concat(RL_W2);
  const L=once.filter(w=>little.includes(w.toLowerCase())||w==='I'),B=once.filter(w=>!(little.includes(w.toLowerCase())||w==='I'));const pool=(k%2?L:B).length?(k%2?L:B):once;return pick(pool)}
+function rl1Order(s){const ws=rlWords(s);const once=ws.filter(w=>ws.filter(x=>x.toLowerCase()===w.toLowerCase()).length===1);const lit=w=>RL_W1.includes(w.toLowerCase());
+ return once.filter(w=>!lit(w)).slice(0,1).concat(once.filter(lit)).concat(once.filter(w=>!lit(w)).slice(1))}
 function rl1Q(L,k){if(k<4){const w=RL_W1[k];return{html:`<div class="kq" style="font-size:21px">📖 New word! This word is…</div><div style="font-size:80px;font-weight:900;font-family:system-ui;color:#1e63d6;margin:4px 0">${w}</div><div class="kq" style="font-size:19px">Find this word below and touch it.</div>`,
   say:`This word is ${w}. ${w}. Touch ${w}.`,lang:'en',row:true,ch:shuffle(RL_W1.slice()).map(x=>({h:`<span style="font-size:34px;font-weight:900;font-family:system-ui">${x}</span>`,v:x})),a:w,help:{html:`<p class="ktip">💡 Find the one that looks the same: <b>${w}</b>.</p>`,say:`Find ${w}.`},why:`This word is <b>${w}</b>.`}}
- if(k<6){const w=pick(RL_W1);return{html:`<div class="kq" style="font-size:21px">👂 Listen. Touch the word you hear.</div>`,say:`Touch the word: ${w}.`,lang:'en',row:true,ch:shuffle(RL_W1.slice()).map(x=>({h:`<span style="font-size:34px;font-weight:900;font-family:system-ui">${x}</span>`,v:x})),a:w,
+ if(false){const w=pick(RL_W1);return{html:`<div class="kq" style="font-size:21px">👂 Listen. Touch the word you hear.</div>`,say:`Touch the word: ${w}.`,lang:'en',row:true,ch:shuffle(RL_W1.slice()).map(x=>({h:`<span style="font-size:34px;font-weight:900;font-family:system-ui">${x}</span>`,v:x})),a:w,
   help:{html:'<p class="ktip">💡 the · in · a · is — say each one. Which sounds the same?</p>',say:'the. in. a. is.'},why:`You heard <b>${w}</b>.`}}
- if(k===6||!V11.deck[L.id])V11.deck[L.id]=shuffle(RL1.slice());const d=V11.deck[L.id];const j=k-6;const [pic,s]=d[Math.floor(j/2)%d.length];return rlTouch(pic,s,rlPick(rlWords(s),1,j),true,1)}
+ if(!V11.deck[L.id]||k===4&&!(V11.deck[L.id].k4===L.__run))V11.deck[L.id]={d:shuffle(RL1.slice()),k4:L.__run};const d=V11.deck[L.id].d;
+ const j=k-4,[pic,s]=d[Math.floor(j/3)%d.length],ord=rl1Order(s);return rlTouch(pic,s,ord[j%3%ord.length],true,1)}
 function rl2Q(L,k){if(k===0||!V11.deck[L.id])V11.deck[L.id]=shuffle(RL2.slice());const d=V11.deck[L.id];const [pic,s]=d[Math.floor(k/3)%d.length];const r=k%3;
  if(r<2)return rlTouch(pic,s,rlPick(rlWords(s),2,r),false,2);
  const others=shuffle(RL2.filter(x=>x[1]!==s)).slice(0,2).map(x=>x[0]);return{html:`<div class="kq" style="font-size:21px">📖 Read it. Which picture?</div><div style="font-size:32px;font-weight:900;font-family:system-ui;margin:8px 0">${s}</div>`,say:'Read it. Which picture?',lang:'en',
@@ -12169,7 +12172,7 @@ function rl2Q(L,k){if(k===0||!V11.deck[L.id])V11.deck[L.id]=shuffle(RL2.slice())
 {const _rm=renderMathQ;renderMathQ=function(){const r=_rm.apply(this,arguments);try{const q=YL&&YL.items[YL.i]&&YL.items[YL.i].q;const c=document.querySelector('.kch');if(q&&q.row&&c){c.style.cssText='display:flex;flex-wrap:wrap;justify-content:center;gap:8px';c.querySelectorAll('.kbtn').forEach(b=>{b.style.minWidth='64px';b.style.flex='0 0 auto';b.style.padding='10px 14px'})}}catch(e){}return r}}
 (function(){try{const R=GRADES[1].roads.find(r=>r.k==='read');if(!R||LVM.rl1)return;
  const mk=(id,e,name,sub,fn)=>{const L={id,e,name,sub,grade:1,chain:id,land:'start'};L.gen=k=>fn(L,k);LVM[id]={L,road:R};return L};
- const a=mk('rl1','📖','Reading Level 1: the · in · a · is','The pig is big. → touch PIG',rl1Q),b=mk('rl2','📗','Reading Level 2: more sentences','I see a big pig. · The cat can run.',rl2Q);b.chain='rl1';a.chain='rl1';
+ const a=mk('rl1','📖','Reading Level 1: the · in · a · is','The pig is big. → touch PIG · IS · THE',rl1Q),b=mk('rl2','📗','Reading Level 2: more sentences','I see a big pig. · The cat can run.',rl2Q);b.chain='rl1';a.chain='rl1';
  R.lands.unshift({k:'start',e:'📖',name:'Start Reading',sub:'the · in · a · is → The pig is big.',bg:'#fff8e1'});R.list.unshift(a,b);BAND_K2.add('rl1');BAND_K2.add('rl2');
  GRADES[1].roads=GRADES[1].roads.slice()}catch(e){console.warn('rl',e)}})();
 // 17. 🎤 Mic reading that never drags: "close" counts on the first try, a 2nd miss counts as a good effort (TUDLO says the word and moves on;
@@ -12202,25 +12205,49 @@ lxLab({id:'voice',e:'🎤',n:'Voice Lab: TUDLO writes what you say',g:[101,102,1
 try{LXFIL.voice=['Voice Lab: Isinusulat ni TUDLO ang sinabi mo','Magsabi ng 5 salita na maisusulat ni TUDLO'];FILP_S.push(['TUDLO heard:','Narinig ni TUDLO:'],['Try a word','Subukan ang isang salita'],['Tap and talk','Pindutin at magsalita']);FILP_S.sort((a,b)=>b[0].length-a[0].length)}catch(e){}
 
 // 19. 👂 Which word did TUDLO say? (no pictures — the child must listen to the sounds). Level 1 first sound · 2 middle sound · 3 end sound · 4 mixed + sh · ch · fr.
-const SM1=['bat cat hat mat rat sat pat fat','can fan man pan ran van tan','big dig fig pig wig jig','hop mop pop top cop','bug hug mug rug jug tug','hen pen ten men den','bit fit hit kit pit sit','cot dot hot lot pot','bun fun run sun','cap map nap tap lap','bed fed red wed','bin fin pin tin win'].map(x=>x.split(' '));
+const SM1=['bat cat hat mat rat sat pat fat','can fan man pan ran van tan','big dig fig pig wig','hop mop pop top cop','bug hug mug rug jug tug','hen pen ten men den','bit fit hit kit pit sit','cot dot hot lot pot','bun fun run sun','cap map nap tap lap','bed fed red wed','bin fin pin tin win'].map(x=>x.split(' '));
 const SM2=['pat pet pit pot put','bag beg big bog bug','hat hit hot hut','tan ten tin','bat bet bit but','fan fin fun','ham hem him hum','sat set sit','cat cot cut','pan pen pin pun','dig dog dug','lag leg log'].map(x=>x.split(' '));
 const SM3=['cab can cap cat','bad bag ban bat','pig pin pit','had ham has hat','bed beg bet','sub sum sun','rub rug run','hid him hip his hit','hot hop hog','mad man map mat','pet pen peg','cub cup cut'].map(x=>x.split(' '));
 const SM4=['ship shop chip chop','fish dish wish','frog flag flip','stop step spot','shin chin thin','clap flap slap','bell ball bill doll','ring sing king wing','sheep sleep sweep','crab grab drab','tent test text','hand band sand land'].map(x=>x.split(' '));
 function smDiff(w,o){return [...w].map((c,i)=>o.some(x=>x!==w&&x[i]!==c)?`<span style="color:#e53935">${c}</span>`:c).join('')}
-function smQ(L,k,sets,nOpt,hint){if(k===0||!V11.deck[L.id])V11.deck[L.id]=shuffle(sets.slice());const d=V11.deck[L.id];const fam=d[k%d.length];
+const SM_DIR=['pat tap pot top','net ten pen pet','tip pit pot top','nap pan pin nip','tub but bat tab'].map(x=>x.split(' '));
+function sm1Q(L,k){if(k<5)return smQ(L,k,SM1,k<3?4:5,'Only the FIRST sound is different.');const r=(k-5)%3;
+ return r===0?smQ(L,k-5,SM3,4,'Look all the way to the END of the word.',L.id+'e'):r===1?smQ(L,k-5,SM2,4,'Look at the MIDDLE sound.',L.id+'m'):smQ(L,k-5,SM_DIR,4,'Read from LEFT to RIGHT: first letter, then the next.',L.id+'d')}
+function smQ(L,k,sets,nOpt,hint,dk){const DK=dk||L.id;if(k===0||!V11.deck[DK])V11.deck[DK]=shuffle(sets.slice());const d=V11.deck[DK];const fam=d[k%d.length];
  const opts=shuffle(fam.slice()).slice(0,nOpt);const w=pick(opts);
- return{html:`<div class="kq" style="font-size:22px">👂 Listen! Which word did TUDLO say?</div><div style="font-size:54px">🔊</div>`,say:w,lang:'en',row:true,
+ return{sm:1,html:`<div class="kq" style="font-size:22px">👂 Listen! Which word did TUDLO say?</div><div style="font-size:54px">🔊</div>`,say:w,lang:'en',row:true,
   ch:opts.map(o=>({h:`<span style="font-size:34px;font-weight:900;font-family:system-ui">${o}</span>`,v:o})),a:w,
   help:{html:`<p class="ktip">💡 ${hint} Say each word softly. Which one sounds like <b>${w}</b>?</p>`,say:`${hint} Listen again. ${w}.`},why:`TUDLO said <b style="font-size:26px">${smDiff(w,opts)}</b>. ${hint}`}}
 (function(){try{const R=GRADES[1].roads.find(r=>r.k==='read');if(!R||LVM.sm1)return;
  const mk=(id,e,name,sub,sets,n,h)=>{const L={id,e,name,sub,grade:1,chain:'sm',land:'start'};L.gen=k=>smQ(L,k,sets,n,h);LVM[id]={L,road:R};return L};
- const Ls=[mk('sm1','👂','Level 1: Which word? hat · bat · cat','Listen to the FIRST sound',SM1,5,'Only the FIRST sound is different.'),
-  mk('sm2','👂','Level 2: Middle sound: pat · pet · pit','Listen to the MIDDLE sound',SM2,4,'Only the MIDDLE sound is different.'),
-  mk('sm3','👂','Level 3: End sound: cat · cap · can','Listen to the LAST sound',SM3,4,'Only the LAST sound is different.'),
-  mk('sm4','👂','Level 4: ship · chip · shop · chop','Mixed sounds + sh · ch · fr · st',SM4,4,'Listen to the start, the middle AND the end.')];
- const i=R.list.findIndex(L=>L.id==='rl1');R.list.splice(i<0?0:i,0,...Ls);Ls.forEach(L=>BAND_K2.add(L.id));
+ const Ls=[mk('sm1','👂','Which Word? 1: hat · bat · cat','Listen to the FIRST sound',SM1,5,'Only the FIRST sound is different.'),
+ 
+  mk('sm2','👂','Which Word? 2: pat · pet · pit','Listen to the MIDDLE sound',SM2,4,'Only the MIDDLE sound is different.'),
+  mk('sm3','👂','Which Word? 3: cat · cap · can','Listen to the LAST sound',SM3,4,'Only the LAST sound is different.'),
+  mk('sm4','👂','Which Word? 4: ship · chip · shop','Mixed sounds + sh · ch · fr · st',SM4,4,'Listen to the start, the middle AND the end.')];
+ const i=R.list.findIndex(L=>L.id==='rl1');R.list.splice(i<0?0:i,0,...Ls);Ls[0].gen=k=>sm1Q(Ls[0],k);Ls[0].sub='first sound, then end · middle · left to right';Ls.forEach(L=>BAND_K2.add(L.id));
  const r1=LVM.rl1&&LVM.rl1.L,r2=LVM.rl2&&LVM.rl2.L;if(r1)r1.name='📖 Little Words: the · in · a · is'.slice(3);if(r2)r2.name='Little-Word Sentences';
  GRADES[1].roads=GRADES[1].roads.slice()}catch(e){console.warn('sm',e)}})();
+// 20. Grade 1 also gets the back-to-basics reading lessons (until now they were Kinder 2 only, so Grade 1 Level 1 started at "was · said · of").
+//     Order on the Grade 1 road: Which word? 1–4 → Little Words → 3-letter words (Sound Bridge 3) → Heart Words → …
+const G1_ALSO=new Set('sm1 sm2 sm3 sm4 rl1 rl2 bc1 bc2 bc3 bc4 bc5 bc6 bh1 bh2 bh3 bs1 r1 r2 r3 w1'.split(' '));
+{const _sg=setGrade;setGrade=function(g){const r=_sg.apply(this,arguments);try{if(g===1){ROADS.length=0;GRADES[1].roads.forEach(R=>{const list=R.list.filter(L=>bandOf(L)===1||G1_ALSO.has(L.id));if(!list.length)return;
+  const lands=R.lands.filter(l=>list.some(L=>L.land===l.k));ROADS.push(Object.assign({},R,{list,lands}))});if(!ROADS.some(x=>x.k===P.yk.tab))P.yk.tab=ROADS[0].k}}catch(e){console.warn('g1also',e)}return r}}
+try{if(P&&P.yk&&+P.yk.grade===1)setGrade(1)}catch(e){}
+// 21. Grade 1 Reading: every Level 1 lesson is open (pick any), and Level 1–2 lessons are short: 10 items (castles 12).
+function g1RdLv(id){try{if(+P.yk.grade!==1)return 0;const R=ROADS.find(r=>r.k==='read');if(!R)return 0;const G=lv6Groups(R);const i=G.findIndex(g=>g.some(x=>x&&x.id===id));return i+1}catch(e){return 0}}
+const g1Short=L=>{const v=L&&g1RdLv(L.id);return v>=1&&v<=2?(L.boss?12:10):0};
+{const _yo=yOpen;yOpen=function(list,i){try{if(list&&list[i]&&g1RdLv(list[i].id)===1)return true}catch(e){}return _yo.apply(this,arguments)}}
+{const _ln=lessonN;lessonN=function(L){const c=g1Short(L);return c||_ln.apply(this,arguments)}}
+{const _bb=buildBridge;buildBridge=function(L){const c=g1Short(L);if(!c)return _bb.apply(this,arguments);const keep=BR_N;BR_N=c;try{const r=_bb.apply(this,arguments);if(r&&r.items)r.items=r.items.slice(0,c);return r}finally{BR_N=keep}}}
+{const _sr=startRead;startRead=function(id){const r=_sr.apply(this,arguments);try{const c=g1Short(YL&&YL.L);if(c&&YL.kind==='read'&&YL.items.length>c)YL.items=YL.items.slice(0,c)}catch(e){}return r}}
+{const _sm=startMath;startMath=function(id){try{const L=LVL(id);if(L&&L.id==='rl1'){L.__run=Date.now();V11.deck.rl1=null}}catch(e){}return _sm.apply(this,arguments)}}
+// Which Word? — a wrong tap shows WHERE to look: the letter that is different glows green in the right word, and TUDLO says it.
+{const _ym=yMath;yMath=function(j,btn){try{const it=YL.items[YL.i],q=it&&it.q;if(q&&q.sm&&!YL.cur.done&&q.ch[j]&&q.ch[j].v!==q.a){const w=q.a,t=q.ch[j].v;
+  let i=[...w].findIndex((c,x)=>t[x]!==c);if(i<0)i=0;const rev=[...w].reverse().join('')===t;const pos=rev?'left to right':i===0?'first':i===w.length-1?'last':'middle';
+  const hl=[...w].map((c,x)=>x===i?`<span style="background:#c8f7d4;color:#1d7a3e;border-radius:6px;padding:0 4px">${c}</span>`:c).join('');const snd=(typeof SND!=='undefined'&&SND[w[i]])||w[i];
+  q.help={html:`<p class="ktip" style="font-size:20px">That's <b>${esc(t)}</b>. ${rev?'Read from <b>left to right</b>':`Listen to the <b>${pos}</b> sound`}: <b style="font-size:30px;font-family:system-ui">${hl}</b></p>`,
+   say:rev?`That's ${t}. Read from left to right. ${[...w].map(c=>SND[c]||c).join(', ')}. ${w}.`:`That's ${t}. Listen to the ${pos} sound. ${snd}. ${w}.`}}}catch(e){}return _ym.apply(this,arguments)}}
 
 // ---------- boot ----------
 load();
