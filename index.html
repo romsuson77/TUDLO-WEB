@@ -1039,7 +1039,7 @@ function scrTitle(){P=null;const profs=Object.entries(STORE.profiles).filter(([i
    <div class="crests">${CRESTS.map(c=>`<button class="${c===newCrest?'on':''}" onclick="newCrest='${c}';document.querySelectorAll('.crests button').forEach(b=>b.classList.toggle('on',b.textContent==='${c}'))">${c}</button>`).join('')}</div>
    <div class="center" style="margin-top:14px"><button class="btn" onclick="createProfile()">🏰 Found my Kingdom</button></div>
    ${MEMONLY?'<p class="muted center">Note: this browser is not allowing saving, so progress lasts only while this page is open.</p>':''}
-  </div><p class="center acr">${ED.foot}</p><p class="center" style="color:#9fb0d8;font-size:12px;margin:2px 0 0">TUDLO v11.32 · 12 Dec 2026 · 💪 Power-up subjects</p>`)}
+  </div><p class="center acr">${ED.foot}</p><p class="center" style="color:#9fb0d8;font-size:12px;margin:2px 0 0">TUDLO v11.36 · 12 Dec 2026 · 📝 Solution help on every math question</p>`)}
 function createProfile(){const n=($('#pname').value||'').trim();if(!n){$('#pname').focus();toast('✍️ Type your name first, Commander!');return}
   const id='p'+Date.now();STORE.profiles[id]=newProfile(n,newCrest);STORE.current=id;P=STORE.profiles[id];if(newMode!=='g6'){P.young=true;P.yk.grade=newGrade;P.intro=true;P.assess={done:true,skipped:true,res:{}};save();scrYoung();return}save();scrKingdom()}
 function pickProfile(id){STORE.current=id;P=STORE.profiles[id];migrate();save();P.young?scrYoung():scrKingdom()}
@@ -12619,6 +12619,372 @@ function pwHtml(compact){const W=powerSubjects();if(!W.length)return'';const tod
 // the day's power-up picks stay the same all day (so a finished one shows ✅ instead of being replaced)
 {const _ps=powerSubjects;powerSubjects=function(){const d=todayStr();try{if(P.pwToday&&P.pwToday.d===d){const S=subjStats();const L=P.pwToday.n.map(n=>S.find(x=>x.n===n)).filter(Boolean);if(L.length)return L}}catch(e){}
  const L=_ps.apply(this,arguments);if(L.length){P.pwToday={d,n:L.map(x=>x.n)};try{save()}catch(e){}}return L}}
+// ================= v11.33 — 📸 Free Homework Helper (no AI, ₱0) =================
+// Math: the child types a problem; TUDLO finds the type, shows a SIMILAR worked example, then guides the child's own problem
+// one small step at a time (the child computes each step; hints after mistakes). English · Filipino · Science: finds the matching lesson.
+const HWF={st:null};
+const hwGcd=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a||1};
+const hwLcm=(a,b)=>a/hwGcd(a,b)*b;
+const hwR=(n,d=1)=>{if(d<0){n=-n;d=-d}const g=hwGcd(n,d);return{n:n/g,d:d/g}};
+const hwRAdd=(a,b)=>hwR(a.n*b.d+b.n*a.d,a.d*b.d),hwRSub=(a,b)=>hwR(a.n*b.d-b.n*a.d,a.d*b.d),hwRMul=(a,b)=>hwR(a.n*b.n,a.d*b.d),hwRDiv=(a,b)=>hwR(a.n*b.d,a.d*b.n);
+const hwRStr=f=>f.d===1?String(f.n):(Math.abs(f.n)>f.d?`${Math.trunc(f.n/f.d)} ${Math.abs(f.n%f.d)}/${f.d}`:`${f.n}/${f.d}`);
+const hwFmt=x=>{const r=Math.round(x*1e6)/1e6;return String(r)};
+function hwNum(s){s=String(s||'').trim().replace(/,/g,'').replace(/\s+/g,' ');let m;
+ if(m=s.match(/^(-?\d+) (\d+)\/(\d+)$/)){const w=+m[1],n=+m[2],d=+m[3];return(w<0?-1:1)*(Math.abs(w)+n/d)}
+ if(m=s.match(/^(-?\d+)\/(\d+)$/))return +m[1]/+m[2];if(m=s.match(/^-?\d*\.?\d+%$/))return parseFloat(s)/100;if(/^-?\d*\.?\d+$/.test(s))return +s;return NaN}
+function hwSame(a,b){const x=hwNum(a),y=typeof b==='number'?b:hwNum(b);return isFinite(x)&&isFinite(y)&&Math.abs(x-y)<1e-6*Math.max(1,Math.abs(y))}
+const hwToFrac=s=>{let m;s=s.trim();if(m=s.match(/^(\d+) (\d+)\/(\d+)$/))return hwR(+m[1]*+m[3]+ +m[2],+m[3]);if(m=s.match(/^(-?\d+)\/(\d+)$/))return hwR(+m[1],+m[2]);if(m=s.match(/^-?\d+$/))return hwR(+s,1);return null};
+const hwRi=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const HWNOTE=(t)=>({note:t});
+// ---------- the step builders: each returns {type,topic,steps:[{t:text, a:answer, h:hint, exact:bool}|{note}], final, finalTxt} ----------
+function hwColAdd(a,b){const A=String(a),B=String(b),n=Math.max(A.length,B.length);const P=['ones','tens','hundreds','thousands','ten thousands','hundred thousands','millions'];const S=[];let c=0;
+ for(let i=0;i<n;i++){const x=+(A[A.length-1-i]||0),y=+(B[B.length-1-i]||0),s=x+y+c;S.push({t:`<b>${P[i]||'next'}</b> column: ${x} + ${y}${c?` + ${c} (carried)`:''} = ?`,a:s,h:`Add the digits in the ${P[i]||'next'} place${c?' and the 1 you carried':''}.`,after:s>=10?`Write <b>${s%10}</b>, carry <b>${Math.floor(s/10)}</b> to the next column.`:`Write <b>${s}</b>.`});c=Math.floor(s/10)}
+ if(c)S.push(HWNOTE(`Write the last carry <b>${c}</b> in front.`));return S}
+function hwColSub(a,b){const A=String(a).split('').map(Number),B=String(b).padStart(String(a).length,'0').split('').map(Number);const P=['ones','tens','hundreds','thousands','ten thousands','hundred thousands','millions'];const S=[];const n=A.length;
+ for(let i=0;i<n;i++){const k=n-1-i;let x=A[k];const y=B[k];if(x<y){let j=k-1;while(j>=0&&A[j]===0){A[j]=9;j--}if(j>=0)A[j]--;x+=10;S.push(HWNOTE(`<b>${P[i]}</b>: ${x-10} is smaller than ${y}, so <b>borrow 1</b> from the next column → ${x}.`))}
+  if(k===0&&x-y===0&&n>1&&i===n-1)continue;S.push({t:`<b>${P[i]||'next'}</b> column: ${x} − ${y} = ?`,a:x-y,h:`Take away ${y} from ${x}. Count back if it helps.`})}return S}
+function mathSolve(raw){let s=String(raw||'').trim().toLowerCase().replace(/[×✕]/g,'*').replace(/(\d)\s*x\s*(\d)/g,'$1*$2').replace(/÷/g,' : ').replace(/−|–/g,'-').replace(/\s+/g,' ').replace(/[?=]\s*$/,'').trim();
+ let m;const U={km:[1000,'m'],m:[1,'m'],cm:[0.01,'m'],mm:[0.001,'m'],kg:[1000,'g'],g:[1,'g'],l:[1000,'ml'],ml:[1,'ml'],hour:[3600,'s'],hr:[3600,'s'],min:[60,'s'],minute:[60,'s'],sec:[1,'s'],s:[1,'s'],day:[86400,'s'],week:[604800,'s'],peso:[100,'c'],centavo:[1,'c']};
+ const unit=u=>{u=u.replace(/s$/,'').replace(/^liter|^litre/,'l').replace(/^meter|^metre/,'m').replace(/^centimeter|^centimetre/,'cm').replace(/^millimeter|^millimetre/,'mm').replace(/^kilometer|^kilometre/,'km').replace(/^kilogram/,'kg').replace(/^gram/,'g').replace(/^milliliter|^millilitre/,'ml').replace(/^second/,'sec');return U[u]?u:null};
+ // 1) unit conversion: 5 m to cm
+ if(m=s.match(/^([\d.]+)\s*([a-z]+)\s*(?:to|in|into|=|is how many)\s*([a-z]+)$/)){const v=+m[1],u1=unit(m[2]),u2=unit(m[3]);if(u1&&u2&&U[u1][1]===U[u2][1]){const f=U[u1][0]/U[u2][0],big=f>=1;const k=big?f:1/U[u1][0]*U[u2][0];
+   return{type:'units',topic:'Measurement · converting units',raw:`${v} ${u1} → ${u2}`,steps:[{t:`How many <b>${big?u2:u1}</b> make 1 <b>${big?u1:u2}</b>?`,a:k,h:big?`1 ${u1} = ? ${u2}. Example: 1 m = 100 cm, 1 kg = 1000 g, 1 hour = 60 minutes.`:`1 ${u2} = ? ${u1}.`},
+    {t:big?`From a big unit to a small unit we <b>multiply</b>: ${v} × ${hwFmt(k)} = ?`:`From a small unit to a big unit we <b>divide</b>: ${v} ÷ ${hwFmt(k)} = ?`,a:big?v*k:v/k,h:big?'Multiply.':'Divide.'}],final:big?v*k:v/k,finalTxt:`${hwFmt(big?v*k:v/k)} ${m[3]}`}}}
+ // 2) percent of
+ if(m=s.match(/^([\d.]+)\s*%\s*of\s*([\d.]+)$/)){const p=+m[1],n=+m[2];return{type:'percent',topic:'Percent of a number',raw:`${p}% of ${n}`,steps:[{t:`Change <b>${p}%</b> to a decimal (divide by 100) = ?`,a:p/100,h:'Move the decimal point 2 places to the left: 25% → 0.25.'},{t:`Multiply: ${hwFmt(p/100)} × ${n} = ?`,a:p/100*n,h:'Multiply as whole numbers, then put the decimal point back.'}],final:p/100*n}}
+ // 3) equations with one unknown (x, n, y, □, _)
+ if(/=/.test(s)&&/[a-z□_?]/.test(s.replace(/=.*$/,'')+s.replace(/^.*=/,''))){const t=s.replace(/□|_+|\?/g,'x');const v=(t.match(/[a-z]/)||['x'])[0];const lin=side=>{side=side.replace(/\s/g,'').replace(/-/g,'+-');let a=0,b=0;for(let term of side.split('+')){if(!term)continue;if(term.includes(v)){let c=term.replace(v,'').replace('*','');c=c===''?1:c==='-'?-1:+c;if(!isFinite(c))return null;a+=c}else{if(!isFinite(+term))return null;b+=+term}}return{a,b}};
+  const [L0,R0]=t.split('=');const L=lin(L0),Rr=lin(R0);if(L&&Rr&&L.a-Rr.a!==0){const a=L.a-Rr.a,c=Rr.b-L.b,ans=c/a;const S=[];if(Rr.a)S.push(HWNOTE(`First bring all the ${v}'s to one side: ${a}${v} ${L.b?(L.b>0?'+ ':'− ')+Math.abs(L.b):''} = ${Rr.b}`));
+   if(L.b){S.push({t:`${L.b>0?`<b>Subtract ${L.b}</b>`:`<b>Add ${-L.b}</b>`} on both sides: ${a===1?'':a}${v} = ${Rr.b} ${L.b>0?'−':'+'} ${Math.abs(L.b)} = ?`,a:c,h:'Do the opposite operation to both sides to keep them balanced ⚖️.'})}
+   if(a!==1)S.push({t:`<b>Divide</b> both sides by ${a}: ${v} = ${hwFmt(c)} ÷ ${a} = ?`,a:ans,h:`${a}${v} means ${a} times ${v}. Undo it by dividing.`});else if(!L.b)S.push({t:`So ${v} = ?`,a:ans,h:'Read it off.'});
+   S.push(HWNOTE(`✔️ Check: put ${v} = ${hwFmt(ans)} back into the problem — both sides are equal.`));return{type:'equation',topic:'Equations · find the unknown',raw:s,steps:S,final:ans,finalTxt:`${v} = ${hwFmt(ans)}`,v}}}
+ // 4) fractions (a/b with no spaces, mixed numbers) with one operator
+ const FR='(\\d+ \\d+\\/\\d+|\\d+\\/\\d+|\\d+)';if((m=s.match(new RegExp(`^${FR}\\s*([+\\-*:])\\s*${FR}$`)))&&/\//.test(s)){const A=hwToFrac(m[1]),B=hwToFrac(m[3]),op=m[2];if(A&&B&&A.d&&B.d){return fracSteps(A,B,op,m[1],m[3])}}
+ // 5) two numbers, one operation (whole numbers or decimals)
+ if(m=s.match(/^(\d*\.?\d+)\s*([+\-*:\/])\s*(\d*\.?\d+)$/)){const a=m[1],b=m[3],op=m[2]==='/'?':':m[2];return numSteps(a,b,op)}
+ // 6) longer expressions → order of operations (GEMDAS)
+ if(/^[\d.\s+\-*:\/()]+$/.test(s)&&/[+\-*:\/]/.test(s))return gemdas(s);
+ return null}
+function fracSteps(A,B,op,ta,tb){const S=[];const sym={'+':'+','-':'−','*':'×',':':'÷'}[op];const im=(f,t)=>/ /.test(t)?S.push({t:`Change the mixed number <b>${t}</b> to an improper fraction: ?/${f.d}`,a:f.n,h:`Whole × bottom + top: ${t.split(' ')[0]} × ${f.d} + ${t.split(' ')[1].split('/')[0]}.`}):0;
+ im(A,ta);im(B,tb);let res;
+ if(op==='+'||op==='-'){const L=hwLcm(A.d,B.d);if(A.d!==B.d){S.push({t:`Find the <b>LCD</b> (lowest common denominator) of ${A.d} and ${B.d} = ?`,a:L,h:`List multiples: ${A.d}, ${A.d*2}, ${A.d*3}… and ${B.d}, ${B.d*2}… Find the smallest one in both lists.`});
+   if(L!==A.d)S.push({t:`Change ${A.n}/${A.d} to ?/${L}`,a:A.n*L/A.d,h:`${A.d} × ${L/A.d} = ${L}, so multiply the top by ${L/A.d} too.`});if(L!==B.d)S.push({t:`Change ${B.n}/${B.d} to ?/${L}`,a:B.n*L/B.d,h:`${B.d} × ${L/B.d} = ${L}, so multiply the top by ${L/B.d} too.`})}
+  const n1=A.n*L/A.d,n2=B.n*L/B.d;S.push({t:`${op==='+'?'Add':'Subtract'} the tops: ${n1} ${sym} ${n2} = ? (the bottom stays ${L})`,a:op==='+'?n1+n2:n1-n2,h:'Only the numerators change. The denominator stays the same.'});res=hwR(op==='+'?n1+n2:n1-n2,L);var raw={n:op==='+'?n1+n2:n1-n2,d:L}}
+ else if(op==='*'){S.push({t:`Multiply the tops: ${A.n} × ${B.n} = ?`,a:A.n*B.n,h:'Top times top.'},{t:`Multiply the bottoms: ${A.d} × ${B.d} = ?`,a:A.d*B.d,h:'Bottom times bottom.'});res=hwR(A.n*B.n,A.d*B.d);var raw={n:A.n*B.n,d:A.d*B.d}}
+ else{S.push({t:`Keep the first, <b>flip</b> the second: ${B.n}/${B.d} becomes ?`,a:B.d/B.n,h:`Swap top and bottom: ${B.d}/${B.n}.`,frac:`${B.d}/${B.n}`},{t:`Now multiply: ${A.n}/${A.d} × ${B.d}/${B.n}. Tops: ${A.n} × ${B.d} = ?`,a:A.n*B.d,h:'Top times top.'},{t:`Bottoms: ${A.d} × ${B.n} = ?`,a:A.d*B.n,h:'Bottom times bottom.'});res=hwR(A.n*B.d,A.d*B.n);var raw={n:A.n*B.d,d:A.d*B.n}}
+ const g=hwGcd(raw.n,raw.d);if(g>1)S.push({t:`Simplify ${raw.n}/${raw.d}: the biggest number that divides both (GCF) = ?`,a:g,h:`Try 2, 3, 5… Which biggest number goes into both ${raw.n} and ${raw.d}?`});
+ if(Math.abs(res.n)>res.d&&res.d>1)S.push(HWNOTE(`${res.n}/${res.d} is improper → as a mixed number: <b>${hwRStr(res)}</b> (${res.n} ÷ ${res.d} = ${Math.trunc(res.n/res.d)} remainder ${Math.abs(res.n%res.d)}).`));
+ return{type:'frac'+op,topic:{'+':'Adding fractions','-':'Subtracting fractions','*':'Multiplying fractions',':':'Dividing fractions'}[op],raw:`${ta} ${sym} ${tb}`,steps:S,final:res.n/res.d,finalTxt:hwRStr(res),fr:res}}
+function numSteps(a,b,op){const A=+a,B=+b,dec=/\./.test(a+b);const sym={'+':'+','-':'−','*':'×',':':'÷'}[op];let S=[],final,topic;
+ if(dec){const da=(a.split('.')[1]||'').length,db=(b.split('.')[1]||'').length;
+  if(op==='+'||op==='-'){const d=Math.max(da,db);const ia=Math.round(A*10**d),ib=Math.round(B*10**d);S=[HWNOTE(`Line up the decimal points: write both with ${d} decimal place${d>1?'s':''}: ${A.toFixed(d)} and ${B.toFixed(d)}.`),{t:`${op==='+'?'Add':'Subtract'} as whole numbers: ${ia} ${sym} ${ib} = ?`,a:op==='+'?ia+ib:ia-ib,h:'Ignore the decimal point for now.'},{t:`Put the decimal point back (${d} place${d>1?'s':''} from the right) = ?`,a:op==='+'?A+B:A-B,h:'Count places from the right.'}];final=op==='+'?A+B:A-B;topic=`${op==='+'?'Adding':'Subtracting'} decimals`}
+  else if(op==='*'){const ia=+a.replace('.',''),ib=+b.replace('.','');S=[{t:`Multiply without the decimal points: ${ia} × ${ib} = ?`,a:ia*ib,h:'Multiply like whole numbers.'},{t:`Count all the decimal places: ${da} + ${db} = ?`,a:da+db,h:'Count digits after each point.'},{t:`Put the point ${da+db} place${da+db>1?'s':''} from the right = ?`,a:A*B,h:'Count from the right.'}];final=A*B;topic='Multiplying decimals'}
+  else{const k=10**db;S=[HWNOTE(`Make the divisor a whole number: move both points ${db} place${db>1?'s':''} right → ${hwFmt(A*k)} ÷ ${hwFmt(B*k)}.`),{t:`${hwFmt(A*k)} ÷ ${hwFmt(B*k)} = ? (round to 2 decimal places if needed)`,a:Math.round(A/B*100)/100,h:'Divide like whole numbers; add zeros after the point if you need to keep going.'}];final=Math.round(A/B*100)/100;topic='Dividing decimals'}
+  return{type:'dec'+op,topic,raw:`${a} ${sym} ${b}`,steps:S,final}}
+ if(op==='+'){S=hwColAdd(A,B);final=A+B;topic='Adding whole numbers (with carrying)'}
+ else if(op==='-'){if(A<B){S=[HWNOTE(`${A} is smaller than ${B}, so the answer is negative. Find ${B} − ${A} first, then put a minus sign.`),...colSub(B,A)];final=A-B}else{S=hwColSub(A,B);final=A-B}topic='Subtracting whole numbers (with borrowing)'}
+ else if(op==='*'){if(B<10||A<10){const big=Math.max(A,B),sm=Math.min(A,B);const D=String(big).split('').reverse();let c=0;const P=['ones','tens','hundreds','thousands','ten thousands'];
+   D.forEach((d,i)=>{const p=+d*sm+c;S.push({t:`${sm} × ${d} (${P[i]})${c?` + ${c} carried`:''} = ?`,a:p,h:'Multiply, then add what you carried.',after:i<D.length-1&&p>=10?`Write <b>${p%10}</b>, carry <b>${Math.floor(p/10)}</b>.`:''});c=Math.floor(p/10)})}
+  else{const D=String(B).split('').reverse();const parts=[];D.forEach((d,i)=>{const p=A*+d*10**i;parts.push(p);S.push({t:`${A} × ${+d*10**i} = ?`,a:p,h:i?`Multiply by ${d}, then add ${i} zero${i>1?'s':''}.`:'Multiply by the ones digit.'})});S.push({t:`Add the parts: ${parts.join(' + ')} = ?`,a:A*B,h:'Add them column by column.'})}
+  final=A*B;topic='Multiplying whole numbers'}
+ else{if(!B)return{type:'zero',topic:'Dividing by zero',raw:`${a} ÷ 0`,steps:[HWNOTE('We cannot divide by zero — it has no answer. Check the problem again! 🙂')],final:null,finalTxt:'no answer'};
+  const D=String(A).split('');let r=0,q='',started=false;for(const d of D){const cur=r*10+ +d;const qd=Math.floor(cur/B);if(qd||started){S.push({t:`How many times does ${B} go into <b>${cur}</b>? = ?`,a:qd,h:`${B} × ${qd} = ${B*qd}, ${B} × ${qd+1} = ${B*(qd+1)}. Which is not bigger than ${cur}?`},{t:`${cur} − ${B*qd} = ? (what is left)`,a:cur-B*qd,h:'Subtract to find what is left. Then bring down the next digit.'});started=true}else S.push(HWNOTE(`${B} cannot go into ${cur} — look at the next digit too.`));q+=qd;r=cur-B*qd}
+  final=Math.floor(A/B);topic='Long division';return{type:'div',topic,raw:`${a} ÷ ${b}`,steps:S,final,finalTxt:r?`${final} remainder ${r}`:String(final),rem:r}}
+ return{type:'whole'+op,topic,raw:`${a} ${sym} ${b}`,steps:S,final}}
+function gemdas(s){const S=[];let e=s.replace(/\s/g,'').replace(/:/g,'/');const ev=(x)=>{let t=x;const once=(re,f)=>{const m=t.match(re);if(!m)return false;const v=f(+m[1],m[2],+m[3]);S.push({t:`${m[1]} ${m[2].replace('*','×').replace('/','÷').replace('-','−')} ${m[3]} = ?`,a:v,h:'Work it out, then put it back into the problem.'});t=t.replace(m[0],hwFmt(v));return true};
+  let g=0;while(g++<40&&once(/(\d*\.?\d+)([*\/])(-?\d*\.?\d+)/,(a,o,b)=>o==='*'?a*b:a/b));g=0;while(g++<40&&once(/^(-?\d*\.?\d+)([+\-])(\d*\.?\d+)/,(a,o,b)=>o==='+'?a+b:a-b));return t};
+ let g=0;while(/\(/.test(e)&&g++<20){const m=e.match(/\(([^()]+)\)/);if(!m)break;S.push(HWNOTE(`<b>G</b>rouping first: work inside ( ${m[1]} ).`));const v=ev(m[1]);e=e.replace(m[0],v)}
+ if(/[*\/]/.test(e))S.push(HWNOTE('Next: <b>M</b>ultiply and <b>D</b>ivide, from left to right.'));const before=S.length;const out=ev(e);if(S.length>before&&/[+\-]/.test(e))S.splice(S.findIndex((x,i)=>i>=before&&x.t&&/[+−]/.test(x.t)),0,HWNOTE('Last: <b>A</b>dd and <b>S</b>ubtract, from left to right.'));
+ const f=+out;if(!isFinite(f)||S.length>30)return null;return{type:'gemdas',topic:'Order of operations (GEMDAS)',raw:s.replace(/\*/g,'×').replace(/:/g,'÷'),steps:S,final:f}}
+function similarOf(P){const t=P.type;const r=hwRi;
+ const mk={'whole+':()=>`${r(120,899)} + ${r(120,899)}`,'whole-':()=>{const a=r(400,999);return `${a} - ${r(105,a-50)}`},'whole*':()=>/\+/.test((P.steps.at(-1)||{}).t||'')?`${r(21,99)} * ${r(12,48)}`:`${r(120,899)} * ${r(3,9)}`,div:()=>{const b=r(3,9);return `${b*r(21,199)} : ${b}`},
+  'frac+':()=>`${r(1,4)}/${r(5,6)} + ${r(1,2)}/${r(3,4)}`,'frac-':()=>`${r(4,5)}/${6} - ${r(1,2)}/${r(3,4)}`,'frac*':()=>`${r(1,4)}/${r(5,7)} * ${r(1,3)}/${r(4,5)}`,'frac:':()=>`${r(1,3)}/${r(4,5)} : ${r(1,2)}/${r(3,5)}`,
+  'dec+':()=>`${(r(105,999)/100).toFixed(2)} + ${(r(105,999)/10).toFixed(1)}`,'dec-':()=>`${(r(500,999)/10).toFixed(1)} - ${(r(105,499)/100).toFixed(2)}`,'dec*':()=>`${(r(11,99)/10).toFixed(1)} * ${r(3,9)}`,'dec:':()=>`${r(12,48)} : ${(r(2,8)/10).toFixed(1)}`,
+  percent:()=>`${[10,20,25,50,75][r(0,4)]}% of ${r(2,40)*10}`,equation:()=>`${r(2,6)}x + ${r(1,9)} = ${r(20,40)}`,units:()=>[`${r(2,9)} m to cm`,`${r(2,9)} kg to g`,`${r(2,5)} hours to minutes`,`${r(2,9)}000 ml to l`][r(0,3)],gemdas:()=>`${r(2,9)} + ${r(2,6)} * ${r(2,6)} - ${r(1,5)}`};
+ for(let i=0;i<20;i++){const f=mk[t];if(!f)return null;const q=f();if(q.replace(/\s/g,'')===String(P.raw).replace(/\s/g,''))continue;const E=mathSolve(q);if(E&&E.type===t&&(t!=='equation'||Number.isInteger(E.final)))return E}return null}
+// ---------- the screen ----------
+const HW_TOPICS={Math:['fraction','decimal','percent','multiplication','division','addition','subtraction','place value','money','time','measurement','geometry','shape','perimeter','area','graph','pattern','equation','ratio','number'],
+ English:['noun','verb','adjective','pronoun','sentence','sight word','phonics','reading','rhyme','opposite','synonym','spelling','grammar','tense','main idea','story','punctuation','capital'],
+ Filipino:['pangngalan','pandiwa','pang-uri','panghalip','pantig','salita','pangungusap','kasalungat','kasingkahulugan','tula','kuwento','pagbasa','alpabeto','bantas','magalang'],
+ Science:['plant','animal','body','matter','solid','liquid','gas','water','weather','earth','sun','moon','magnet','force','energy','light','sound','heat','food','habitat','rock','volcano','senses','health']};
+function hwFind(q,subj){q=String(q||'').toLowerCase().trim();if(!q)return[];const words=q.split(/[^a-zñ-]+/).filter(w=>w.length>2);const out=[];
+ (ROADS||[]).forEach(r=>r.list.forEach(L=>{if(!L||L.special==='lab'||L.synthetic)return;const hay=(L.name+' '+(L.sub||'')+' '+(r.name||r.k)).toLowerCase();let sc=0;words.forEach(w=>{if(hay.includes(w))sc+=w.length>4?2:1;else if(w.length>4&&hay.includes(w.slice(0,-1)))sc+=1});
+  if(subj&&subj!=='Math'&&new RegExp(subj==='English'?'read|lang|english':subj==='Filipino'?'tag|fil|wika|makabansa':'sci|agham|makabansa','i').test(r.k+' '+(r.name||'')))sc+=.5;if(sc>=1)out.push({L,r,sc})}));
+ try{LBS.forEach(x=>{const hay=(x.n+' '+(x.s||'')).toLowerCase();let sc=0;words.forEach(w=>{if(hay.includes(w))sc+=2});if(sc)out.push({lab:x,sc})})}catch(e){}
+ return out.sort((a,b)=>b.sc-a.sc).slice(0,6)}
+function hwFindHtml(q,subj){const F=hwFind(q,subj);if(!F.length)return`<p class="muted">I couldn't find a matching lesson yet. Try a simpler word, like <b>${(subj?(HW_TOPICS[subj]||HW_TOPICS.Math):['fraction','noun','plants','pangngalan']).slice(0,4).join('</b>, <b>')}</b>.</p>`;
+ return `<div style="display:grid;gap:7px">${F.map(x=>x.lab?`<button class="btn sec" style="text-align:left" onclick="closeModal();labOpen('${x.lab.id}')">🧪 ${x.lab.e} ${esc(x.lab.n)} <small class="muted">· Lab</small></button>`:
+  `<button class="btn sec" style="text-align:left" onclick="hwOpenLesson('${x.L.id}')">${x.L.e||'📘'} ${esc(x.L.name)} <small class="muted">· ${esc(x.r.name||x.r.k)}${yOpen(x.r.list,x.r.list.indexOf(x.L))?'':' · 🔒'}</small></button>`).join('')}</div>`}
+function hwOpenLesson(id){closeModal();try{const m=LVM[id];const r=m&&(ROADS||[]).find(x=>x.list.includes(m.L));if(r&&!yOpen(r.list,r.list.indexOf(m.L))){MXV='subj';P.yk.tab=r.k;save();scrYoung();toast('🔒 This lesson opens after the ones before it — start with the open one!');return}}catch(e){}startLevel(id)}
+function hwHelper(subj){window.__act={k:'tr',n:'Homework Helper'};subj=subj||'Math';HWF.subj=subj;const tabs=hwTabs(subj);
+ const ex={Math:['3/4 + 1/8','245 × 12','684 ÷ 6','1 1/2 × 2/3','2x + 5 = 17','25% of 80','3.5 + 12.25','5 m to cm','8 + 2 × (6 − 3)'],English:['noun','past tense','main idea','synonym'],Filipino:['pandiwa','pantig','kasalungat','pangngalan'],Science:['parts of a plant','solid liquid gas','magnet','water cycle']}[subj];
+ modal(`<div class="kid hwf"><div style="display:flex;align-items:center;gap:8px"><h2 style="margin:0;flex:1">📸 Homework Helper</h2><button class="btn sec sm" onclick="closeModal()">✕</button></div>
+  <p class="muted" style="margin:4px 0 8px">${subj==='Math'?'Type one math problem from your homework. I will show a similar example, then help you solve <b>yours</b> one small step at a time — you do the thinking! 💪':'Type the topic or a key word from your homework. I will find the TUDLO lesson or lab that teaches it.'}</p>
+  <div class="prtabs">${tabs}</div>
+  <div style="display:flex;gap:6px"><input id="hwq" class="inp" style="flex:1;font-size:19px;padding:10px;border-radius:12px;border:2px solid #d5dbe6" placeholder="${subj==='Math'?'e.g. 3/4 + 1/8':'e.g. '+ex[0]}" onkeydown="if(event.key==='Enter')hwGo()"><button class="btn green" onclick="hwGo()">Help me</button></div>
+  <div style="display:flex;flex-wrap:wrap;gap:5px;margin:7px 0">${ex.map(x=>`<button class="chip" style="border:1px solid #d5dbe6;background:#fff;border-radius:999px;padding:3px 10px;font-size:13px;cursor:pointer" onclick="document.getElementById('hwq').value='${x}';hwGo()">${x}</button>`).join('')}</div>
+  ${subj==='Math'?'<p class="muted" style="font-size:12px;margin:0">Signs: + − × ÷ · fractions 3/4 · mixed 1 1/2 · decimals 2.5 · % · x for the unknown · units like m, cm, kg, hours</p>':''}
+  <div id="hwout" style="margin-top:10px"></div></div>`);setTimeout(()=>{const i=document.getElementById('hwq');if(i)i.focus()},100)}
+function hwGo(){const q=(document.getElementById('hwq')||{}).value||'';const out=document.getElementById('hwout');if(!out)return;if(!q.trim()){out.innerHTML='<p style="color:#c0392b">Type your problem first 🙂</p>';return}
+ if(HWF.subj!=='Math'){out.innerHTML=`<h3 style="margin:4px 0">📚 Lessons that teach this</h3>${hwFindHtml(q,HWF.subj)}<p class="muted" style="font-size:12.5px">Tip: do the lesson first, then try your homework again. You can do it! 🌟</p>`;hwLog(HWF.subj,0);return}
+ const P0=mathSolve(q);if(!P0){out.innerHTML=`<div class="prcard"><b>🤔 I can't solve that kind yet.</b><p class="muted" style="margin:4px 0">I can help with + − × ÷, fractions, decimals, percent, equations like 2x + 5 = 17, units, and order of operations. For word problems, write the math part, like <b>3 × 25</b>.</p>${hwFindHtml(q,'Math')}</div>`;return}
+ HWF.st={P:P0,i:0,tries:0,ok:0,done:false};const E=similarOf(P0);
+ out.innerHTML=`<div class="prcard"><div class="prct">🧩 ${esc(P0.topic)}</div><div style="font-size:22px;font-weight:900;font-family:system-ui">${esc(P0.raw)}</div></div>
+  ${E?`<details class="prcard"><summary style="font-weight:900;cursor:pointer">👀 Watch a similar example first: ${esc(E.raw)}</summary><ol style="margin:6px 0 0 18px;padding:0">${E.steps.map(x=>x.note?`<li style="list-style:none;margin-left:-18px;color:#4b5875">${x.note}</li>`:`<li>${x.t.replace('= ?',`= <b style="color:#1d9d5c">${hwFmt(x.a)}</b>`).replace(': ?',`: <b style="color:#1d9d5c">${hwFmt(x.a)}</b>`).replace('?/',`<b style="color:#1d9d5c">${hwFmt(x.a)}</b>/`).replace(' ?',` <b style="color:#1d9d5c">${x.frac||hwFmt(x.a)}</b>`)}${x.after?` <small>${x.after}</small>`:''}</li>`).join('')}</ol><p style="margin:6px 0 0">✅ Answer: <b>${esc(E.finalTxt||hwFmt(E.final))}</b></p></details>`:''}
+  <div class="prcard"><div class="prct">✍️ Now your problem — step by step</div><div id="hwsteps"></div></div>`;hwStep();try{say('Let us do it together. One small step at a time.',.95,null,'en')}catch(e){}}
+function hwStep(){const S=HWF.st;const box=document.getElementById('hwsteps');if(!S||!box)return;const st=S.P.steps;let html='';
+ for(let i=0;i<S.i;i++){const x=st[i];html+=x.note?`<div class="hwn">${x.note}</div>`:`<div class="hwd">✅ ${x.t.replace(/= \?|: \?| \?/,m=>m.replace('?',`<b>${x.frac||hwFmt(x.a)}</b>`)).replace('?/',`<b>${hwFmt(x.a)}</b>/`)}${x.after?` <small>${x.after}</small>`:''}</div>`}
+ while(S.i<st.length&&st[S.i].note){html+=`<div class="hwn">${st[S.i].note}</div>`;S.i++}
+ if(S.i<st.length){const x=st[S.i];html+=`<div class="hwq"><div style="font-weight:800;margin-bottom:6px">Step ${S.i+1}: ${x.t}</div><div style="display:flex;gap:6px"><input id="hwa" class="inp" inputmode="decimal" style="flex:1;font-size:20px;padding:8px;border-radius:10px;border:2px solid #d5dbe6" onkeydown="if(event.key==='Enter')hwCheck()"><button class="btn green" onclick="hwCheck()">Check</button></div><div id="hwfb" style="margin-top:6px"></div></div>`}
+ else if(!S.done){html+=`<div class="hwq"><div style="font-weight:900;margin-bottom:6px">🏁 Now write your final answer for ${esc(S.P.raw)}:</div><div style="display:flex;gap:6px"><input id="hwa" class="inp" style="flex:1;font-size:20px;padding:8px;border-radius:10px;border:2px solid #d5dbe6" placeholder="${S.P.rem?'e.g. 114 r 2':S.P.fr&&S.P.fr.d>1?'e.g. 7/8 or 1 1/2':''}" onkeydown="if(event.key==='Enter')hwCheck(1)"><button class="btn green" onclick="hwCheck(1)">Check</button></div><div id="hwfb" style="margin-top:6px"></div></div>`}
+ else html+=`<div class="hwwin">🎉 <b>You solved it!</b> ${esc(S.P.raw)} → <b>${esc(S.P.finalTxt||hwFmt(S.P.final))}</b><br><small>${S.ok} of ${S.P.steps.filter(x=>!x.note).length} steps right on the first try. Write it in your notebook! ✏️</small><div style="display:flex;gap:6px;margin-top:8px"><button class="btn sec" onclick="document.getElementById('hwq').value='';document.getElementById('hwout').innerHTML='';document.getElementById('hwq').focus()">➕ Next problem</button>${(()=>{const F=hwFind(S.P.topic,'Math')[0];return F&&F.L?`<button class="btn sec" onclick="hwOpenLesson('${F.L.id}')">📚 Practice this topic</button>`:''})()}</div></div>`;
+ box.innerHTML=html;const a=document.getElementById('hwa');if(a)a.focus()}
+function hwCheck(fin){const S=HWF.st;const v=(document.getElementById('hwa')||{}).value||'';const fb=document.getElementById('hwfb');if(!v.trim()){fb.innerHTML='<span style="color:#c0392b">Type your answer first 🙂</span>';return}
+ let ok;if(fin){const P=S.P;if(P.rem){const m=v.toLowerCase().replace(/remainder|rem|r/,' r ').match(/^\s*(\d+)\s*(?:r\s*(\d+))?\s*$/);ok=!!m&&+m[1]===P.final&&(+(m[2]||0))===P.rem}
+   else if(P.v){ok=hwSame(v.replace(new RegExp('^\\s*'+P.v+'\\s*=\\s*'),''),P.final)}else ok=hwSame(v,P.final);
+   if(ok&&P.fr&&P.fr.d>1){const f=hwToFrac(v.trim().replace(/\s+/g,' '));if(f&&(f.n*1!==P.fr.n||f.d!==P.fr.d)&&/\//.test(v)){const g=hwGcd(+(v.match(/(\d+)\/(\d+)/)||[0,1,1])[1],+(v.match(/(\d+)\/(\d+)/)||[0,1,1])[2]);if(g>1){fb.innerHTML='👍 Same value — now <b>simplify</b> it to lowest terms!';return}}}
+   if(ok){S.done=true;hwLog('Math',1);try{SFX.win&&SFX.win();say('You solved it! Great thinking!',.95,null,'en')}catch(e){}hwStep();return}
+   S.tries++;fb.innerHTML=S.tries>=2?`<span style="color:#b45309">Look at your steps above — the last step's answer is your final answer. 🙂</span>`:'<span style="color:#b45309">Not yet — check your steps and try again! 💪</span>';return}
+ const x=S.P.steps[S.i];ok=hwSame(v,x.a)||(x.frac&&v.replace(/\s/g,'')===x.frac);
+ if(ok){if(!S.tries)S.ok++;S.tries=0;S.i++;try{SFX.coin&&SFX.coin()}catch(e){}hwStep();return}
+ S.tries++;fb.innerHTML=S.tries===1?`<span style="color:#b45309">💡 Hint: ${x.h}</span>`:S.tries===2?`<span style="color:#b45309">💡 ${x.h} Try once more — you're close!</span>`:`<span style="color:#2f6fe0">Here it is: <b>${x.frac||hwFmt(x.a)}</b>. Type it to go on — and see why it works. 🙂</span>`}
+function hwLog(subj,solved){try{const x=dlDay();x.hw=x.hw||{};const k=subj;x.hw[k]=x.hw[k]||[0,0];x.hw[k][0]++;if(solved)x.hw[k][1]++;save()}catch(e){}}
+(function(){const st=document.createElement('style');st.textContent=`.hwf .hwd{padding:6px 8px;border-radius:10px;background:#eefaf2;margin:4px 0;font-size:14.5px}.hwf .hwn{padding:6px 8px;border-radius:10px;background:#f3f6fb;margin:4px 0;font-size:14px;color:#3b4a6b}
+.hwf .hwq{padding:10px;border-radius:12px;background:#fff8e1;border:2px solid #f2c14e;margin-top:6px;font-size:15px}.hwf .hwwin{padding:12px;border-radius:14px;background:linear-gradient(135deg,#e9faf0,#d8f5e1);border:2px solid #7fd39b;margin-top:6px;font-size:16px}.hwf details summary{list-style:none}`;document.head.appendChild(st)})();
+{const _ma=mxAppsHtml;mxAppsHtml=function(){const h=_ma.apply(this,arguments);if(!P||!P.young||+P.yk.grade>=100)return h;return h.replace(/(<div class="mxapps[^"]*">)/,`$1<button class="mxapp" onclick="hwHelper()"><span class="ic" style="background:#16a34a">📸</span>Homework Helper<span class="nw">NEW</span></button>`)}}
+// parents see homework help in the daily report
+{const _db=dlBreakHtml;dlBreakHtml=function(){let h=_db.apply(this,arguments);try{const x=((P.dlog||{})[todayStr()]||{}).hw;if(x)h=`<h3 style="margin:12px 0 4px">📸 Homework Helper today</h3><p style="margin:0">${Object.keys(x).map(k=>`${esc(k)}: ${x[k][0]} problem${x[k][0]>1?'s':''}${k==='Math'?`, ${x[k][1]} solved step by step`:''}`).join(' · ')}</p>`+h}catch(e){}return h}}
+// 34. 🔍 Search your assignment — the TUDLO Topic Library on the GURO server (teacher-checked explainers, pictures, examples, practice)
+function tpVisual(v){if(!v||!v.items||!v.items.length)return'';const it=v.items;const col=['#4f8df7','#34c27a','#f39a3d','#8b6cff','#ef5da8','#0ea5a4','#d9a00f','#e5484d'];const lb=x=>esc(x.label||''),tx=x=>esc(x.text||'');
+ let h='';if(v.type==='steps'||v.type==='cycle'){h=`<div style="display:flex;flex-direction:column;gap:6px">${it.map((x,i)=>`<div style="display:flex;gap:8px;align-items:center"><div style="flex:0 0 34px;height:34px;border-radius:50%;background:${col[i%8]};color:#fff;display:flex;align-items:center;justify-content:center;font-weight:900">${/^\d+$/.test(x.label)?x.label:i+1}</div><div style="flex:1;background:#fff;border:2px solid ${col[i%8]}33;border-radius:12px;padding:6px 9px">${/^\d+$/.test(x.label)?'':`<b>${lb(x)}</b> `}${tx(x)}</div></div>${i<it.length-1?'<div style="margin-left:13px;color:#9aa8c2;line-height:.6">⬇</div>':''}`).join('')}${v.type==='cycle'?'<div style="text-align:center;font-weight:900;color:#4b5875">🔁 …and it starts again!</div>':''}</div>`}
+ else if(v.type==='parts'){h=`<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px">${it.map((x,i)=>`<div style="background:#fff;border-radius:14px;border:3px solid ${col[i%8]};padding:8px;text-align:center"><div style="font-size:30px;line-height:1.1">${esc((x.label.match(/^\p{Extended_Pictographic}️?/u)||['🔹'])[0])}</div><b style="font-size:15px">${esc(x.label.replace(/^\p{Extended_Pictographic}️?\s*/u,''))}</b><div style="font-size:13px;color:#4b5875">${tx(x)}</div></div>`).join('')}</div>`}
+ else if(v.type==='compare'){h=`<div style="display:grid;grid-template-columns:repeat(${Math.min(3,it.length)},1fr);gap:8px">${it.map((x,i)=>`<div style="background:#fff;border-radius:14px;border-top:6px solid ${col[i%8]};padding:8px"><b>${lb(x)}</b><div style="font-size:13.5px;color:#3b4a6b;margin-top:4px">${tx(x)}</div></div>`).join('')}</div>`}
+ else if(v.type==='table'){h=`<table style="width:100%;border-collapse:collapse;background:#fff;border-radius:12px;overflow:hidden">${it.map((x,i)=>`<tr style="background:${i%2?'#f7f9fd':'#fff'}"><td style="padding:7px 9px;font-weight:800;width:40%">${lb(x)}</td><td style="padding:7px 9px">${tx(x)}</td></tr>`).join('')}</table>`}
+ else if(v.type==='fraction'){h=it.map((x,i)=>{const m=String(x.label).match(/(\d+)\s*\/\s*(\d+)/);if(!m)return`<div>${lb(x)} ${tx(x)}</div>`;const n=+m[1],d=Math.min(12,+m[2]||1);return `<div style="margin:6px 0"><b>${esc(m[0])}</b> <small class="muted">${tx(x)}</small><div style="display:flex;gap:3px;margin-top:3px">${Array.from({length:d},(_,k)=>`<div style="flex:1;height:22px;border-radius:5px;background:${k<n?col[i%8]:'#eef1f6'};border:1px solid #d5dbe6"></div>`).join('')}</div></div>`}).join('')}
+ else if(v.type==='numberline'){h=`<div style="position:relative;padding:22px 6px 6px"><div style="height:4px;background:#3b4a6b;border-radius:2px"></div><div style="display:flex;justify-content:space-between;margin-top:-12px">${it.map((x,i)=>`<div style="text-align:center;flex:1"><div style="width:14px;height:14px;border-radius:50%;background:${col[i%8]};margin:0 auto"></div><b style="font-size:14px">${lb(x)}</b><div style="font-size:11px;color:#6b7690">${tx(x)}</div></div>`).join('')}</div></div>`}
+ return `<div class="prcard" style="background:#f7f9fd"><div class="prct">🖼️ ${esc(v.title||'Picture')}</div>${h}</div>`}
+async function tpApi(path,body){const r=await fetch(AI_URL+'/api/topics/'+path,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(body)});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'Please try again.');return j}
+async function hwTopicSearch(q){const out=document.getElementById('hwout');out.innerHTML='<p class="muted">🔍 Searching the TUDLO library…</p>';const local=hwFindHtml(q,'');
+ let R=null,err='';try{R=(await tpApi('search',{q,grade:+P.yk.grade||0})).results}catch(e){err=e.message}
+ const gname=g=>(typeof GRADE_NAMES!=='undefined'&&GRADE_NAMES[g])||('Grade '+g);
+ out.innerHTML=`${R&&R.length?`<h3 style="margin:4px 0">📚 Topic explainers</h3><div style="display:grid;gap:7px">${R.map(t=>`<button class="btn sec" style="text-align:left;white-space:normal" onclick="topicView(${t.id})"><b>${esc(t.title)}</b><br><small class="muted">${esc(gname(t.grade))} · ${esc(t.subjectName)}</small><br><small>${esc(String(t.summary||'').replace(/<[^>]*>/g,'')).slice(0,140)}</small></button>`).join('')}</div>`
+  :R?`<div class="prcard"><b>🌱 No explainer for this yet.</b><p class="muted" style="margin:4px 0">We told the teachers that students are looking for “${esc(q)}”. Try fewer or simpler words, or check the TUDLO lessons below.</p></div>`:`<div class="prcard"><b>📶 Can't reach the library right now.</b><p class="muted" style="margin:4px 0">${esc(err)} Check the internet. Here are matching TUDLO lessons:</p></div>`}
+  <h3 style="margin:12px 0 4px">🎮 TUDLO lessons & labs</h3>${local}<p class="muted" style="font-size:12.5px">For a math problem, use the 🔢 Math tab — it guides you step by step.</p>`;hwLog('Search',0)}
+async function topicView(id){let T;try{T=(await tpApi('get',{id})).topic}catch(e){toast('⚠️ '+e.message);return}const B=T.body||{};let lang='en';
+ const draw=()=>{const ex=lang==='fil'&&(B.explain_fil||[]).length?B.explain_fil:B.explain||[];
+  modal(`<div class="kid hwf prw"><div style="display:flex;align-items:center;gap:8px"><button class="btn sec sm" onclick="hwHelper('Search')">◀</button><h2 style="margin:0;flex:1;font-size:19px">${esc(T.title)}</h2><button class="btn sec sm" onclick="closeModal()">✕</button></div>
+   <div class="prsubt">${esc((typeof GRADE_NAMES!=='undefined'&&GRADE_NAMES[T.grade])||'Grade '+T.grade)} · ${esc(T.subjectName)} · ${T.source==='tudlo'?'TUDLO reviewer':'checked by a teacher'}</div>
+   ${B.summary?`<div class="prcard" style="background:#fff8e1;border-color:#f2c14e;font-size:16px;font-weight:700">💡 ${tpSafe(B.summary)}</div>`:''}
+   <div class="prcard"><div style="display:flex;align-items:center"><div class="prct" style="flex:1">📖 Learn it</div>${(B.explain_fil||[]).length?`<div class="prtabs" style="margin:0;padding:2px"><button class="${lang==='en'?'on':''}" onclick="window.__tpL('en')">English</button><button class="${lang==='fil'?'on':''}" onclick="window.__tpL('fil')">Filipino</button></div>`:''}<button class="btn sec sm" onclick="say(${JSON.stringify(ex.join('. ').replace(/<[^>]*>/g,'')).replace(/"/g,'&quot;')},.9,null,'${lang==='fil'?'fil':'en'}')">🔊</button></div>
+    <ul style="margin:6px 0 0 18px;padding:0;font-size:15.5px;line-height:1.5">${ex.map(x=>`<li>${tpSafe(x)}</li>`).join('')}</ul></div>
+   ${tpVisual(B.visual)}
+   ${(B.examples||[]).length?`<div class="prcard"><div class="prct">🧩 Worked examples</div>${B.examples.map((x,i)=>`<div style="margin:8px 0;padding:8px;border-radius:12px;background:#f7f9fd"><b>${tpSafe(x.q)}</b><div id="tpx${i}"></div><button class="btn sec sm" style="margin-top:5px" onclick="window.__tpStep(${i})">👣 Show the next step</button></div>`).join('')}</div>`:''}
+   ${(B.practice||[]).length?`<div class="prcard"><div class="prct">✅ Try it yourself</div><div id="tpq"></div></div>`:''}
+   <div class="prcard"><div class="prct">🎮 Practice more in TUDLO</div>${hwFindHtml(T.title+' '+(B.keywords||[]).slice(0,3).join(' '),'')}</div>
+   ${(B.sources||[]).length?`<p class="muted" style="font-size:11.5px">Source: ${B.sources.map(esc).join(' · ')}</p>`:''}
+   <p class="muted" style="font-size:12.5px">✏️ Now try your homework yourself — you understand it better than you think! If you are still stuck, ask your teacher.</p></div>`);
+  B.examples&&B.examples.forEach((_,i)=>stepAt[i]=0);qi=0;score=0;drawQ()};
+ const stepAt={};let qi=0,score=0;
+ window.__tpL=l=>{lang=l;draw()};
+ window.__tpStep=i=>{const x=B.examples[i];const el=document.getElementById('tpx'+i);if(!el)return;const n=stepAt[i]=(stepAt[i]||0)+1;const st=x.steps.slice(0,n);
+  el.innerHTML=st.map((s,k)=>`<div style="margin:4px 0">👣 <b>Step ${k+1}:</b> ${tpSafe(s)}</div>`).join('')+(n>=x.steps.length?`<div style="margin-top:4px;color:#1d7a3e;font-weight:900">✅ Answer: ${tpSafe(x.answer)}</div>`:'');if(n>=x.steps.length){const b=el.nextElementSibling;if(b)b.remove()}};
+ const drawQ=()=>{const el=document.getElementById('tpq');if(!el)return;const Q=B.practice;if(qi>=Q.length){el.innerHTML=`<div class="hwwin">🎉 You got <b>${score} of ${Q.length}</b> right on the first try! ${score===Q.length?'Perfect! 🌟':score>=Q.length/2?'Great job! 💪':'Read the lesson again and try once more — you can do it! 🌱'}</div>`;return}
+  const x=Q[qi];const ord=shuffle(x.options.map((o,i)=>i));el.innerHTML=`<div style="font-weight:800;margin-bottom:6px">${qi+1}/${Q.length}. ${tpSafe(x.q)}</div><div style="display:grid;gap:6px">${ord.map(i=>`<button class="btn sec" style="text-align:left;white-space:normal" onclick="window.__tpA(${i},this)">${tpSafe(x.options[i])}</button>`).join('')}</div><div id="tpqf" style="margin-top:6px"></div>`;window.__tpTry=0};
+ window.__tpA=(i,btn)=>{const x=B.practice[qi];const fb=document.getElementById('tpqf');if(i===x.answer){if(!window.__tpTry)score++;btn.style.background='#d8f5e1';fb.innerHTML=`<span style="color:#1d7a3e;font-weight:800">✅ Correct! ${tpSafe(x.why||'')}</span>`;try{SFX.coin&&SFX.coin()}catch(e){}setTimeout(()=>{qi++;drawQ()},1300)}
+  else{window.__tpTry++;btn.style.background='#fde2e2';btn.disabled=true;fb.innerHTML=`<span style="color:#b45309">Not yet — think again! 💪${window.__tpTry>=2&&x.why?' Hint: '+tpSafe(x.why):''}</span>`}};
+ draw();hwLog('Search',1)}
+function tpSafe(s){return esc(String(s||'')).replace(/&lt;(\/?)(b|i)&gt;/g,'<$1$2>')}
+{const _h=hwHelper;hwHelper=function(subj){subj=subj||HWF.subj||'Search';HWF.subj=subj;if(subj!=='Search')return _h.call(this,subj);window.__act={k:'tr',n:'Homework Helper'};
+ modal(`<div class="kid hwf"><div style="display:flex;align-items:center;gap:8px"><h2 style="margin:0;flex:1">📸 Homework Helper</h2><button class="btn sec sm" onclick="closeModal()">✕</button></div>
+  <p class="muted" style="margin:4px 0 8px">Type the topic of your assignment. I'll find a simple explainer with a picture, examples and practice — checked by teachers. 📚</p>
+  <div class="prtabs">${hwTabs('Search')}</div>
+  <div style="display:flex;gap:6px"><input id="hwq" class="inp" style="flex:1;font-size:19px;padding:10px;border-radius:12px;border:2px solid #d5dbe6" placeholder="e.g. parts of a flower" onkeydown="if(event.key==='Enter')hwGo()"><button class="btn green" onclick="hwGo()">Search</button></div>
+  <div style="display:flex;flex-wrap:wrap;gap:5px;margin:7px 0">${['fractions','pandiwa','parts of a flower','nouns','water cycle','multiplication'].map(x=>`<button class="chip" style="border:1px solid #d5dbe6;background:#fff;border-radius:999px;padding:3px 10px;font-size:13px;cursor:pointer" onclick="document.getElementById('hwq').value='${x}';hwGo()">${x}</button>`).join('')}</div>
+  <div id="hwout" style="margin-top:10px"></div></div>`);setTimeout(()=>{const i=document.getElementById('hwq');if(i)i.focus()},100)}}
+function hwTabs(cur){return ['Search','Math','English','Filipino','Science'].map(s=>`<button class="${s===cur?'on':''}" onclick="hwHelper('${s}')">${{Search:'🔍',Math:'🔢',English:'🔤',Filipino:'🇵🇭',Science:'🔬'}[s]} ${s}</button>`).join('')}
+{const _g=hwGo;hwGo=function(){if(HWF.subj==='Search'){const q=(document.getElementById('hwq')||{}).value||'';if(!q.trim()){document.getElementById('hwout').innerHTML='<p style="color:#c0392b">Type your topic first 🙂</p>';return}return hwTopicSearch(q)}return _g.apply(this,arguments)}}
+// 35. 💡 Hint right under the question + a real technique for THIS problem (step by step; the last step is left for the child)
+function hxParse(q){try{const d=document.createElement('div');d.innerHTML=q.html||'';const t=(d.textContent||'').replace(/(\d),(?=\d{3})/g,'$1').replace(/\s+/g,' ');
+  const OP='([+\\-−–×✕*÷/]|\\sx\\s)';let m=t.match(new RegExp('(\\d+)\\s*'+OP+'\\s*(\\d+)\\s*=\\s*(\\?|_+|□|☐)'));
+  const o=s=>({'+':'+','-':'−','−':'−','–':'−','×':'×','✕':'×','*':'×',' x ':'×','÷':'÷','/':'÷'})[s];
+  if(m)return{a:+m[1],op:o(m[2]),b:+m[3]};
+  m=t.match(new RegExp('(\\d+)\\s*'+OP+'\\s*(\\?|_+|□|☐)\\s*=\\s*(\\d+)'));if(m)return{a:+m[1],op:o(m[2]),c:+m[4],miss:'b'};
+  m=t.match(new RegExp('(\\?|_+|□|☐)\\s*'+OP+'\\s*(\\d+)\\s*=\\s*(\\d+)'));if(m)return{b:+m[3],op:o(m[2]),c:+m[4],miss:'a'};}catch(e){}return null}
+const hxN=n=>n.toLocaleString('en-US');
+function hxParts(n){const p=[];let k=1;while(n>0){const d=n%10;if(d)p.unshift(d*k);n=Math.floor(n/10);k*=10}return p.length?p:[0]}
+function hxTech(a,op,b){const S=[];let name='',val=null,check='';
+ if(op==='+'){val=a+b;const big=Math.max(a,b),sm=Math.min(a,b);
+  if(big<10&&val>10){const need=10-big;name='Make a ten';S.push(`Start with the bigger number: <b>${big}</b>. It needs <b>${need}</b> more to make 10.`,`Take ${need} from ${sm}: ${big} + ${need} = <b>10</b>, and ${sm} − ${need} = <b>${sm-need}</b> is left.`,`Now it is easy: 10 + ${sm-need} = <b>?</b>`)}
+  else if(val<=20){name='Count on from the bigger number';S.push(`Start at the bigger number: <b>${big}</b> (keep it in your head).`,`Count ${sm} more on your fingers: ${Array.from({length:Math.min(sm,3)},(_,i)=>big+i+1).join(', ')}${sm>3?', …':''}`,`The number where you stop is the answer: <b>?</b>`)}
+  else{name='Break apart by place value';const pa=hxParts(a),pb=hxParts(b);const pl=[1000,100,10,1];const sums=[];
+   S.push(`Break both numbers into parts: ${a} = ${pa.join(' + ')} and ${b} = ${pb.join(' + ')}.`);
+   for(const k of pl){const x=pa.filter(v=>v>=k&&v<k*10).reduce((s,v)=>s+v,0),y=pb.filter(v=>v>=k&&v<k*10).reduce((s,v)=>s+v,0);if(x||y){S.push(`${({1000:'Thousands',100:'Hundreds',10:'Tens',1:'Ones'})[k]}: ${x} + ${y} = <b>${hxN(x+y)}</b>`);sums.push(x+y)}}
+   S.push(`Put the parts together: ${sums.map(hxN).join(' + ')} = <b>?</b>`)}
+  check=`Check: the answer − ${b} should give back ${a}.`}
+ else if(op==='−'){val=a-b;if(val<0)return null;
+  if(a<=20){name='Count up';S.push(`Start at the smaller number: <b>${b}</b>.`,`Count up to ${a}: ${Array.from({length:Math.min(val,3)},(_,i)=>b+i+1).join(', ')}${val>3?', …':''}`,`How many numbers did you count? That is the answer: <b>?</b>`)}
+  else if(b>=10&&b%10>=8){const r=Math.ceil(b/10)*10,d=r-b;name='Round, then fix it';S.push(`${b} is close to <b>${r}</b>. Take away ${r} first: ${a} − ${r} = <b>${hxN(a-r)}</b>.`,`You took away ${d} too many, so add ${d} back: ${hxN(a-r)} + ${d} = <b>?</b>`)}
+  else{let noBorrow=true;{let x=a,y=b;while(y>0){if(y%10>x%10)noBorrow=false;x=Math.floor(x/10);y=Math.floor(y/10)}}
+   if(noBorrow){name='Subtract each place';const pa=hxParts(a),pb=hxParts(b);const res=[];S.push(`Break apart: ${a} = ${pa.join(' + ')} and ${b} = ${pb.join(' + ')}.`);
+    for(const k of [1000,100,10,1]){const x=pa.find(v=>v>=k&&v<k*10)||0,y=pb.find(v=>v>=k&&v<k*10)||0;if(x||y){S.push(`${({1000:'Thousands',100:'Hundreds',10:'Tens',1:'Ones'})[k]}: ${x} − ${y} = <b>${x-y}</b>`);res.push(x-y)}}
+    S.push(`Put them together: ${res.filter(Boolean).join(' + ')||0} = <b>?</b>`)}
+   else{name='Count up in easy jumps';let cur=b;const J=[];for(const k of [10,100,1000]){const n=Math.ceil(cur/k)*k;if(cur%k&&n<=a&&n!==cur){J.push([cur,n]);cur=n}}if(cur<a)J.push([cur,a]);
+    S.push(`Instead of taking away, count UP from ${b} to ${a} in easy jumps.`);J.forEach(([x,y])=>S.push(`${hxN(x)} → ${hxN(y)}: a jump of <b>${hxN(y-x)}</b>`));S.push(`Add all the jumps: ${J.map(([x,y])=>hxN(y-x)).join(' + ')} = <b>?</b>`)}}
+  check=`Check: the answer + ${b} should give back ${a}.`}
+ else if(op==='×'){val=a*b;
+  if(a<=10&&b<=10){const pref=[0,1,10,2,5,9,4,3,6,8,7];const f=pref.find(x=>x===a||x===b);const o=f===a?b:a;name=`The ×${f} trick`;
+   const T={0:[`Anything × 0 = <b>0</b>. So ${o} × 0 = <b>?</b>`],1:[`Anything × 1 stays the same: ${o} × 1 = <b>?</b>`],10:[`× 10: put a zero after the number: ${o} → <b>?</b>`],
+    2:[`× 2 means double: ${o} + ${o} = <b>?</b>`],5:[`× 5 is half of × 10. First ${o} × 10 = <b>${o*10}</b>.`,`Half of ${o*10} = <b>?</b>`],
+    9:[`× 9 = × 10, minus one group. First ${o} × 10 = <b>${o*10}</b>.`,`Take away one ${o}: ${o*10} − ${o} = <b>?</b>`],
+    4:[`× 4 = double, then double again. Double ${o} = <b>${o*2}</b>.`,`Double ${o*2} = <b>?</b>`],3:[`× 3 = × 2, plus one more group. ${o} × 2 = <b>${o*2}</b>.`,`Add one more ${o}: ${o*2} + ${o} = <b>?</b>`],
+    6:[`× 6 = × 5, plus one more group. ${o} × 5 = <b>${o*5}</b>.`,`Add one more ${o}: ${o*5} + ${o} = <b>?</b>`],8:[`× 8 = double × 4. ${o} × 4 = <b>${o*4}</b>.`,`Double ${o*4} = <b>?</b>`],
+    7:[`× 7 = × 5 + × 2. ${o} × 5 = <b>${o*5}</b> and ${o} × 2 = <b>${o*2}</b>.`,`Add them: ${o*5} + ${o*2} = <b>?</b>`]};S.push(...T[f])}
+  else{const sp=hxParts(a).length<=hxParts(b).length?a:b;const ot=sp===a?b:a;const ps=hxParts(sp);name='Split into easy parts';
+   S.push(`Split ${sp} into parts: ${ps.join(' + ')}. Multiply each part by ${ot}.`);ps.forEach(p=>S.push(`${hxN(p)} × ${ot} = <b>${hxN(p*ot)}</b>`));S.push(`Add the parts: ${ps.map(p=>hxN(p*ot)).join(' + ')} = <b>?</b>`)}
+  const rb=b>=10?Math.round(b/10)*10:b,ra=a>=10?Math.round(a/10)*10:a;check=(a>=10||b>=10)?`Check by estimating: about ${ra} × ${rb} = ${hxN(ra*rb)}. The answer should be close to that.`:`Check: count by ${b}s, ${a} times.`}
+ else if(op==='÷'){if(!b)return null;val=Math.floor(a/b);const rem=a%b;
+  if(a<=b*10){name='Think multiplication';S.push(`Division is multiplication backwards. Ask: <b>${b} × what = ${a}</b>?`,`Count by ${b}s: ${Array.from({length:Math.min(val,4)},(_,i)=>b*(i+1)).join(', ')}${val>4?', …':''}`,`How many ${b}s fit without going over ${a}? That is the answer${rem?'':': <b>?</b>'}`);if(rem)S.push(`${a} − (that × ${b}) = what is left over = the <b>remainder</b>. Answer: <b>? R ?</b>`)}
+  else{name='Split into easy parts';let left=a;const qs=[];S.push(`Split ${hxN(a)} into parts that are easy to divide by ${b}.`);
+   for(let i=0;i<3&&left>=b;i++){const qt=Math.floor(left/b);if(qt<=10||i===2){S.push(`${hxN(left)} ÷ ${b} → think ${b} × ? = ${hxN(left)} → <b>${hxN(qt)}</b>${left%b?` (${left%b} left over)`:''}`);qs.push(qt);left=left%b;break}
+    const p=Math.pow(10,String(qt).length-1);const q1=Math.floor(qt/p)*p;const ch=q1*b;S.push(`Take <b>${hxN(ch)}</b> (because ${b} × ${hxN(q1)} = ${hxN(ch)}). That gives <b>${hxN(q1)}</b>. Left: ${hxN(left)} − ${hxN(ch)} = <b>${hxN(left-ch)}</b>.`);qs.push(q1);left-=ch}
+   S.push(`Add what you got: ${qs.map(hxN).join(' + ')} = <b>?</b>`);if(left)S.push(`${left} is left over (it is smaller than ${b}), so it is the <b>remainder</b>. Answer: <b>? R ${left}</b>`)}
+  check=`Check: the answer × ${b} should give ${hxN(a)}${rem?` (then add the ${rem} left over)`:''}.`;if(rem)val=val+' R'+rem}
+ if(val==null||!S.length)return null;return{name,steps:S,check,val}}
+function hxFor(q){const p=hxParse(q);if(!p)return null;
+ if(p.miss){let A,B,inv;const {a,b,c,op}=p;
+  if(p.miss==='b'){if(op==='+'){A=c;inv='−';B=a}else if(op==='−'){A=a;inv='−';B=c}else if(op==='×'){A=c;inv='÷';B=a}else{A=a;inv='÷';B=c}}
+  else{if(op==='+'){A=c;inv='−';B=b}else if(op==='−'){A=c;inv='+';B=b}else if(op==='×'){A=c;inv='÷';B=b}else{A=c;inv='×';B=b}}
+  const t=hxTech(A,inv,B);if(!t)return null;t.steps.unshift(`Find the missing number with the opposite operation: <b>${hxN(A)} ${inv} ${hxN(B)}</b>.`);t.name='Opposite operation + '+t.name.toLowerCase();return t}
+ const t=hxTech(p.a,p.op,p.b);return t}
+let HX=null;
+{const _sh=showHint;showHint=function(auto){const Y=YL;if(!Y||Y.kind!=='math'||Y.cur.done)return;const it=Y.items[Y.i];const q=it&&it.q;let t=null;try{t=q&&hxFor(q)}catch(e){}
+  if(t&&hxNorm(q.a)!==hxNorm(t.val))t=null;   // safety: only when our steps lead to the real answer
+  if(!t)return _sh.apply(this,arguments);const box=document.getElementById('hintbox');if(!box)return;
+  HX={t,n:1,q};hxDraw(auto);try{if(+P.yk.grade>=100||+P.yk.grade<=3||auto)hxSay(0)}catch(e){}}}
+function hxSay(i){const s=HX&&HX.t.steps[i];if(s)say(s.replace(/<[^>]*>/g,'').replace(/\?/g,'what').replace(/−/g,' minus ').replace(/×/g,' times ').replace(/÷/g,' divided by '),.9,null,'en')}
+function hxDraw(auto){const box=document.getElementById('hintbox');if(!box||!HX)return;const {t,n}=HX;const it=YL.items[YL.i];const done=n>=t.steps.length;
+ const canCut=!it.cut&&it.q.ch.length>2&&[...document.querySelectorAll('.kch .kbtn')].filter(b=>!b.disabled).length>2;
+ box.innerHTML=`<div class="lesson" style="margin:2px auto 0;text-align:left;max-width:640px;border-left:5px solid #f2b705"><b>💡 ${auto?'Taking a while? Try this — ':''}Technique: ${esc(t.name)}</b>
+  <ol style="margin:6px 0 0 20px;padding:0;line-height:1.55;font-size:17px">${t.steps.slice(0,n).map((s,i)=>`<li style="${i===n-1?'background:#fff6cc;border-radius:6px;padding:0 4px':''}">${s}</li>`).join('')}</ol>
+  ${done?`<div style="margin-top:6px;font-size:15px">✅ ${esc(t.check)} Now pick the answer that matches!</div>`:''}
+  <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">${done?'':`<button class="btn green sm" onclick="HX.n++;hxDraw();hxSay(HX.n-1)">👣 Next step (${n}/${t.steps.length})</button>`}${canCut?`<button class="btn sec sm" onclick="hintCut()">✂️ ${T('Remove one wrong answer','Alisin ang isang maling sagot')}</button>`:''}</div></div>`}
+// put the hint right under the question (above the answer choices), next to "Hear it"
+{const _r=renderMathQ;renderMathQ=function(){const r=_r.apply(this,arguments);try{HX=null;const hb=document.getElementById('hintbox'),ch=document.querySelector('.kch');if(hb&&ch&&hb.nextElementSibling!==ch){ch.before(hb);hb.style.margin='6px 0 4px'}}catch(e){}return r}}
+// 36. 📝 Solution help for EVERY math question: computed technique (fractions, decimals, percent, ratio, equations, integers, order of operations,
+//     perimeter/area/volume/circles, word problems) → worked solution with the answer hidden → 🔓 "Show the full solution" (counts as "with help")
+function hxNorm(x){return String(x==null?'':x).replace(/<[^>]*>/g,'').toLowerCase().replace(/[₱,\s]/g,'').replace(/(sq\.?|square|cubic)?(cm|m|km|g|kg|l|ml)\b.*$/,'').replace(/r(\d)/,'r$1')}
+const hxGcd=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b)[a,b]=[b,a%b];return a||1},hxLcm=(a,b)=>a/hxGcd(a,b)*b;
+const hxDp=s=>(String(s).split('.')[1]||'').length;
+function hxTxt(q){const d=document.createElement('div');d.innerHTML=q.html||'';return (d.textContent||'').replace(/(\d),(?=\d{3})/g,'$1').replace(/\s+/g,' ').replace(/[–−]/g,'-').trim()}
+function hxEval(expr){// order of operations, one step at a time
+ const steps=[];let e=expr.replace(/\s+/g,'').replace(/x/g,'×').replace(/\*/g,'×').replace(/\//g,'÷');const N='-?\\d+(?:\\.\\d+)?';
+ const one=(s)=>{let m=s.match(new RegExp('('+N+')([×÷])('+N+')'));if(!m)m=s.match(new RegExp('('+N+')([+\\-])('+N+')'));if(!m)return null;const a=+m[1],b=+m[3];const r=m[2]==='×'?a*b:m[2]==='÷'?a/b:m[2]==='+'?a+b:a-b;return{s:s.replace(m[0],String(+r.toFixed(6))),t:`${m[1]} ${m[2]==='-'?'−':m[2]} ${m[3]}`,r:+r.toFixed(6)}};
+ for(let g=0;g<12;g++){const p=e.match(/\(([^()]+)\)/);if(p){const o=one(p[1]);if(!o){e=e.replace(p[0],p[1]);continue}steps.push(['Parentheses first',o.t,o.r]);e=e.replace(p[0],/^-?[\d.]+$/.test(o.s)?o.s:'('+o.s+')');continue}
+  const o=one(e);if(!o)break;steps.push([/[×÷]/.test(o.t)?'× and ÷ before + and −':'Then + and − from left to right',o.t,o.r]);e=o.s}
+ return /^-?[\d.]+$/.test(e)?{steps,val:+e}:null}
+function hxTopic(q){const t=hxTxt(q);let m;const S=[];let name='';
+ // fractions a/b op c/d
+ if(m=t.match(/(\d+)\/(\d+)\s*([+\-×÷x])\s*(\d+)\/(\d+)\s*=\s*\?/)){const [a,b,op,c,d]=[+m[1],+m[2],m[3],+m[4],+m[5]];
+  if(op==='+'||op==='-'){const l=hxLcm(b,d);name=b===d?'Same bottoms: work with the tops':'Make the bottoms the same (LCD)';
+   if(b!==d){S.push(`The bottoms are ${b} and ${d}. The smallest number both go into is <b>${l}</b> (the LCD).`,`Change both fractions: ${a}/${b} = <b>${a*l/b}/${l}</b> and ${c}/${d} = <b>${c*l/d}/${l}</b>.`)}else S.push(`The bottoms are the same (${b}). Keep the bottom.`);
+   S.push(`${op==='+'?'Add':'Subtract'} the tops: ${a*l/b} ${op==='+'?'+':'−'} ${c*l/d} = <b>?</b> — keep the bottom ${l}.`,`Simplify if top and bottom can both be divided by the same number.`)}
+  else if(op==='×'||op==='x'){name='Top × top, bottom × bottom';S.push(`Multiply the tops: ${a} × ${c} = <b>${a*c}</b>.`,`Multiply the bottoms: ${b} × ${d} = <b>${b*d}</b>.`,hxGcd(a*c,b*d)>1?`Simplify ${a*c}/${b*d}: divide top and bottom by ${hxGcd(a*c,b*d)} → <b>?</b>`:`${a*c}/${b*d} is already in lowest terms → <b>?</b>`)}
+  else{name='Keep · Change · Flip';S.push(`Keep ${a}/${b}, change ÷ to ×, flip ${c}/${d} to <b>${d}/${c}</b>.`,`Now multiply: tops ${a} × ${d} = <b>${a*d}</b>, bottoms ${b} × ${c} = <b>${b*c}</b>.`,hxGcd(a*d,b*c)>1?`Simplify ${a*d}/${b*c} (divide top and bottom by ${hxGcd(a*d,b*c)}) → <b>?</b>`:`${a*d}/${b*c} is already in lowest terms → <b>?</b>`)}
+  return{name,steps:S,check:'Check: is your fraction in lowest terms?'}}
+ // fraction of a number
+ if(m=t.match(/(\d+)\/(\d+)\s*of\s*(\d+)/)){const [a,b,n]=[+m[1],+m[2],+m[3]];name='Fraction of a number';S.push(`Split ${n} into ${b} equal parts: ${n} ÷ ${b} = <b>${n/b}</b>.`,`Take ${a} of those parts: ${a} × ${n/b} = <b>?</b>`);
+  if(/left|remain/i.test(t))S.push(`The question asks what is LEFT: ${n} − (your answer above) = <b>?</b>`);return{name,steps:S,check:`Check: the part must be smaller than ${n}.`}}
+ // percent
+ if(m=t.match(/(\d+(?:\.\d+)?)\s*%\s*(?:of\s*₱?\s*(\d+(?:\.\d+)?))?/)){let p=+m[1],n=m[2]?+m[2]:null;if(n==null){const mm=t.match(/₱\s*(\d+(?:\.\d+)?)/);if(mm)n=+mm[1]}
+  if(n!=null){name='Percent: find 1% (or 10%) first';S.push(`Percent means “out of 100”: ${p}% = ${p}/100.`,p%10===0?`10% of ${n} = ${n} ÷ 10 = <b>${+(n/10).toFixed(4)}</b>.`:`1% of ${n} = ${n} ÷ 100 = <b>${+(n/100).toFixed(4)}</b>.`,
+   p%10===0?`${p}% = ${p/10} × 10%, so ${p/10} × ${+(n/10).toFixed(4)} = <b>${/off|sale|discount|tax|interest|increase/i.test(t)?+(n*p/100).toFixed(2):'?'}</b>`:`${p}% = ${p} × 1%, so ${p} × ${+(n/100).toFixed(4)} = <b>${/off|sale|discount|tax|interest|increase/i.test(t)?+(n*p/100).toFixed(2):'?'}</b>`);
+   if(/off|sale|discount/i.test(t))S.push(`That is the discount. Sale price = ${n} − ${+(n*p/100).toFixed(2)} = <b>?</b>`);else if(/tax|interest|increase/i.test(t))S.push(`Add it to the original: ${n} + ${+(n*p/100).toFixed(2)} = <b>?</b>`);
+   return{name,steps:S,check:'Check: 50% is half, 25% is a quarter, 10% is one tenth — is your answer about right?'}}}
+ // ratio a:b = c:?
+ if(m=t.match(/(\d+)\s*:\s*(\d+)\s*=\s*(\d+)\s*:\s*\?/)){const [a,b,c]=[+m[1],+m[2],+m[3]];name='Equal ratios: do the same to both';const f=c/a;
+  S.push(Number.isInteger(f)?`How did ${a} become ${c}? ${a} × <b>${f}</b> = ${c}.`:`Cross-multiply: ? = ${b} × ${c} ÷ ${a}.`,Number.isInteger(f)?`Do the same to ${b}: ${b} × ${f} = <b>?</b>`:`${b} × ${c} = <b>${b*c}</b>, then ÷ ${a} = <b>?</b>`);return{name,steps:S,check:'Check: both ratios should simplify to the same thing.'}}
+ if(m=t.match(/ratio[^0-9]*(\d+)\s*:\s*(\d+)/i)){const [a,b]=[+m[1],+m[2]];const nums=(t.replace(m[0],'').match(/\d+/g)||[]).map(Number);if(nums.length){const n=nums[0];name='Units (bar model)';
+  S.push(`Draw ${a} boxes for the first and ${b} boxes for the second. Total: ${a} + ${b} = <b>${a+b}</b> units (difference: ${Math.abs(a-b)}).`,`Use the number you know (${n}) to find 1 unit: divide ${n} by the units it stands for.`,`Multiply 1 unit by the number of units the question asks for = <b>?</b>`);return{name,steps:S,check:'Check: do the two amounts make the ratio?'}}}
+ // equations
+ if(m=t.match(/(\d*)\s*([a-z])\s*([+\-])\s*(\d+)\s*=\s*(-?\d+)/i)){const k=+(m[1]||1),v=m[2],op=m[3],n=+m[4],c=+m[5];name='Undo the operations (keep it balanced)';
+  S.push(`${op==='+'?`Undo “+ ${n}”: subtract ${n} from both sides`:`Undo “− ${n}”: add ${n} to both sides`}: ${k>1?k:''}${v} = ${c} ${op==='+'?'−':'+'} ${n} = <b>${op==='+'?c-n:c+n}</b>.`);
+  if(k>1)S.push(`Undo “× ${k}”: divide both sides by ${k}: ${v} = ${op==='+'?c-n:c+n} ÷ ${k} = <b>?</b>`);else S[0]=S[0].replace(/<b>[^<]*<\/b>\.$/,'<b>?</b>');
+  return{name,steps:S,check:`Check: put your answer in place of ${v} — both sides must be equal.`}}
+ if(m=t.match(/(\d+)\s*([a-z])\s*=\s*(-?\d+)/i)){name='Undo the multiplication';S.push(`${m[1]}${m[2]} means ${m[1]} × ${m[2]}.`,`Divide both sides by ${m[1]}: ${m[2]} = ${m[3]} ÷ ${m[1]} = <b>?</b>`);return{name,steps:S,check:'Check: multiply back.'}}
+ if(m=t.match(/([a-z])\s*([÷/])\s*(\d+)\s*=\s*(-?\d+)/i)){name='Undo the division';S.push(`Multiply both sides by ${m[3]}: ${m[1]} = ${m[4]} × ${m[3]} = <b>?</b>`);return{name,steps:S,check:'Check: divide back.'}}
+ // order of operations / integers / decimals: a full expression = ?
+ if(m=t.match(/^(?:.*?)((?:\(?-?\d+(?:\.\d+)?\)?\s*[+\-×÷x*/]\s*)+\(?-?\d+(?:\.\d+)?\)?)\s*=\s*\?/)){const ex=m[1];const ops=(ex.replace(/^-|\(-|[+\-×÷x*/]\s*-(?=\d)/g,'').match(/[+\-×÷x*/]/g)||[]).length;const neg=/(^|[\s(+\-×÷x*/])-\d/.test(ex);const lessSub=(()=>{const z=ex.match(/^\s*(\d+)\s*-\s*(\d+)\s*$/);return z&&+z[1]<+z[2]})();const dec=/\d\.\d/.test(ex);
+  if(ops>=2||/\(/.test(ex)){const E=hxEval(ex);if(E&&E.steps.length>=2){name='Order of operations: ( ) → × ÷ → + −';E.steps.forEach((s,i)=>S.push(`${s[0]}: ${s[1]} = <b>${i===E.steps.length-1?'?':s[2]}</b>`));return{name,steps:S,check:'Remember: × and ÷ come before + and −, from left to right.'}}}
+  if(neg||lessSub){const mm=ex.match(/\(?(-?\d+)\)?\s*([+\-×÷x*/])\s*\(?(-?\d+)\)?/);if(mm){const a=+mm[1],op=mm[2],b=+mm[3];
+   if(op==='+'||op==='-'){const mv=op==='+'?b:-b;name='Integers on a number line';S.push(`Start at <b>${a}</b> on the number line.`,`${op==='+'?'Adding':'Subtracting'} ${b} means move <b>${Math.abs(mv)}</b> step${Math.abs(mv)===1?'':'s'} to the <b>${mv>=0?'right ➡️':'left ⬅️'}</b>.`,`Where do you land? <b>?</b>`)}
+   else{name='Sign rule';S.push(`Ignore the signs first: ${Math.abs(a)} ${op==='÷'||op==='/'?'÷':'×'} ${Math.abs(b)} = <b>${op==='÷'||op==='/'?Math.abs(a)/Math.abs(b):Math.abs(a*b)}</b>.`,`Same signs → positive. Different signs → negative. Here the signs are <b>${(a<0)===(b<0)?'the same → +':'different → −'}</b>. Answer: <b>?</b>`)}
+   return{name,steps:S,check:'Check on the number line: does your answer make sense?'}}}
+  if(dec){const mm=ex.match(/(\d+(?:\.\d+)?)\s*([+\-×÷x*/])\s*(\d+(?:\.\d+)?)/);if(mm){const [A,op,B]=[mm[1],mm[2],mm[3]];
+   if(op==='+'||op==='-'){const n=Math.max(hxDp(A),hxDp(B));name='Line up the decimal points';S.push(`Write both with ${n} decimal place${n>1?'s':''}: <b>${(+A).toFixed(n)}</b> and <b>${(+B).toFixed(n)}</b> (add zeros if needed).`,`Put them one above the other with the points in a line. ${op==='+'?'Add':'Subtract'} like whole numbers: ${String((+A).toFixed(n)).replace('.','')} ${op==='+'?'+':'−'} ${String((+B).toFixed(n)).replace('.','')} = <b>${op==='+'?Math.round(+A*10**n)+Math.round(+B*10**n):Math.round(+A*10**n)-Math.round(+B*10**n)}</b>`,`Put the point back so there are ${n} decimal place${n>1?'s':''}: <b>?</b>`)}
+   else if(op==='×'||op==='x'||op==='*'){const n=hxDp(A)+hxDp(B);name='Multiply, then count decimal places';S.push(`Multiply without the points: ${A.replace('.','').replace(/^0+(?=\d)/,'')} × ${B.replace('.','').replace(/^0+(?=\d)/,'')} = <b>${(+A.replace('.',''))*(+B.replace('.',''))}</b>.`,`Count the decimal places: ${hxDp(A)} + ${hxDp(B)} = <b>${n}</b>.`,`Move the point ${n} place${n>1?'s':''} from the right: <b>?</b>`)}
+   else{const n=hxDp(B);name='Make the divisor a whole number';S.push(n?`Move the point ${n} place${n>1?'s':''} right in BOTH numbers: ${A} ÷ ${B} → <b>${+(+A*10**n).toFixed(6)} ÷ ${+(+B*10**n).toFixed(6)}</b>.`:`The divisor ${B} is already a whole number.`,`Divide like whole numbers, and put the point in the answer right above the point in ${n?+(+A*10**n).toFixed(6):A}: <b>?</b>`)}
+   return{name,steps:S,check:'Check by estimating with whole numbers — is your answer close?'}}}}
+ // shapes
+ const dims=[...t.matchAll(/(\d+(?:\.\d+)?)\s*(cm|m|km|mm)\b/g)].map(x=>+x[1]);const u=(t.match(/\d\s*(cm|m|km|mm)\b/)||[])[1]||'units';
+ if(/circumference/i.test(t)&&(m=t.match(/radius\s*(?:of\s*)?(\d+(?:\.\d+)?)/i)||t.match(/diameter\s*(?:of\s*)?(\d+(?:\.\d+)?)/i))){const dia=/diameter/i.test(m[0]);const pi=/22\/7/.test(t)?'22/7':'3.14';name='Circumference = π × diameter';
+  S.push(dia?`The diameter is ${m[1]} ${u}.`:`Diameter = 2 × radius = 2 × ${m[1]} = <b>${2*m[1]}</b> ${u}.`,`C = π × diameter = ${pi} × ${dia?m[1]:2*m[1]} = <b>?</b> ${u}`);return{name,steps:S,check:'Check: the distance around is a bit more than 3 times the diameter.'}}
+ if(/area/i.test(t)&&/circle/i.test(t)&&(m=t.match(/radius\s*(?:of\s*)?(\d+(?:\.\d+)?)/i))){const pi=/22\/7/.test(t)?'22/7':'3.14';name='Area of a circle = π × r × r';S.push(`r × r = ${m[1]} × ${m[1]} = <b>${m[1]*m[1]}</b>.`,`Multiply by π: ${pi} × ${m[1]*m[1]} = <b>?</b> square ${u}`);return{name,steps:S,check:'Area is always in square units.'}}
+ if(/volume/i.test(t)&&dims.length>=3){name='Volume = length × width × height';S.push(`${dims[0]} × ${dims[1]} = <b>${dims[0]*dims[1]}</b> (the bottom layer).`,`× the height ${dims[2]}: ${dims[0]*dims[1]} × ${dims[2]} = <b>?</b> cubic ${u}`);return{name,steps:S,check:'Volume is in cubic units.'}}
+ if(/perimeter/i.test(t)&&dims.length>=2&&/rectangle/i.test(t)){const [L,W]=dims;name='Perimeter = distance all around';S.push(`A rectangle has 2 lengths and 2 widths: ${L} + ${W} + ${L} + ${W}.`,`Easier: (${L} + ${W}) × 2 = ${L+W} × 2 = <b>?</b> ${u}`);return{name,steps:S,check:'Perimeter is in plain units (cm, m), not square units.'}}
+ if(/perimeter/i.test(t)&&/square/i.test(t)&&dims.length){name='Perimeter of a square';S.push(`A square has 4 equal sides of ${dims[0]} ${u}.`,`4 × ${dims[0]} = <b>?</b> ${u}`);return{name,steps:S,check:''}}
+ if(/area/i.test(t)&&dims.length>=2&&/rectangle|square|floor|garden|room|lot/i.test(t)){const [L,W]=dims;name='Area = length × width';S.push(`Area counts the squares inside: length × width.`,`${L} × ${W} = <b>?</b> square ${u}`);return{name,steps:S,check:'Area is in square units.'}}
+ if(/area/i.test(t)&&/triangle/i.test(t)&&dims.length>=2){const [B,H]=dims;name='Area of a triangle = base × height ÷ 2';S.push(`${B} × ${H} = <b>${B*H}</b> (that is a whole rectangle).`,`A triangle is half of it: ${B*H} ÷ 2 = <b>?</b> square ${u}`);return{name,steps:S,check:''}}
+ // word problems: find the numbers + the key words
+ const nums=(t.replace(/\d+\s*:\s*\d+|\d+\/\d+/g,' ').match(/\d+(?:\.\d+)?/g)||[]).map(Number).filter(x=>x>0);
+ if(nums.length===2&&/[a-z]{3,}/i.test(t)&&/\?/.test(t)&&!/=\s*\?/.test(t)){const [x,y]=nums;let op=null,kw='';
+  const K=[['÷',/shared? equally|equally|each (?:kid|child|basket|box|friend|person|get)s?|per |divided|split|how many (?:groups|bags|boxes|packs) (?:can|are|will)/i],['×',/times as many|groups? of|each (?:has|have|box|bag|row|pack)|in each|every|rows? of|boxes with|bags of|packs of|costs? .* each/i],
+   ['−',/left|remain|gave|give away|spent|lost|ate|sold|how many more|how much more|fewer|less than|difference|change|sukli|older|taller|longer than/i],['+',/in all|altogether|total|both|together|sum|more than|added|bought another|got \d+ more|then got|received/i]];
+  for(const [o,re] of K){const mm=t.match(re);if(mm){op=o;kw=mm[0].trim();break}}
+  if(op){const A=op==='−'||op==='÷'?Math.max(x,y):x,B=op==='−'||op==='÷'?Math.min(x,y):y;const val=op==='+'?A+B:op==='−'?A-B:op==='×'?A*B:A/B;
+   if(hxNorm(q.a)===hxNorm(val)||String(q.a).replace(/[^\d.]/g,'')===String(+val.toFixed(4))){name='Word problem: find the numbers and the key word';
+    S.push(`Read it twice. The numbers are <b>${A}</b> and <b>${B}</b>.`,`Key word: “<b>${esc(kw)}</b>” → this is <b>${({'+':'addition (+)','−':'subtraction (−)','×':'multiplication (×)','÷':'division (÷)'})[op]}</b>.`,`Write the number sentence: <b>${A} ${op} ${B} = ?</b>`);
+    const tt=Number.isInteger(A)&&Number.isInteger(B)?hxTech(A,op,B):null;if(tt&&!/R/.test(String(tt.val)))S.push(...tt.steps.map(s=>'➜ '+s));return{name,steps:S,check:'Check: does your answer make sense in the story?'}}}}
+ return null}
+function hxMask(q){const w=String(q.why||'');if(!w)return null;const a=String(q.a==null?'':q.a).replace(/<[^>]*>/g,'').trim();if(!a)return null;
+ const plain=w.replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim();const cands=[a,a.replace(/^₱/,''),a.replace(/\s*(sq|square|cubic)?\s*(cm|m|km|g|kg|L|mL)\.?$/i,'')].filter((x,i,arr)=>x&&arr.indexOf(x)===i).sort((x,y)=>y.length-x.length);
+ for(const c of cands){const i=plain.lastIndexOf(c);if(i>=0){const before=plain[i-1],after=plain[i+c.length];if(/\d/.test(before||'')||/\d/.test(after||''))continue;return plain.slice(0,i)+'<b>?</b>'+plain.slice(i+c.length)}}return null}
+{const _sh=showHint;showHint=function(auto){const Y=YL;if(!Y||Y.kind!=='math'||Y.cur.done)return;const it=Y.items[Y.i];const q=it&&it.q;if(!q)return _sh.apply(this,arguments);
+  let t=null;try{t=hxFor(q);if(t&&hxNorm(q.a)!==hxNorm(t.val))t=null}catch(e){t=null}
+  if(!t)try{t=hxTopic(q)}catch(e){console.warn(e);t=null}
+  const mw=hxMask(q);
+  if(!t){const road=(LVM[Y.L.id]||{}).road||{};t={name:'Think it through',steps:hintFor(Y.L,road).slice(0,2),check:''};if(mw)t.steps.push(`Worked solution: ${mw}`)}
+  else if(mw&&!/\?<\/b>/.test(t.steps[t.steps.length-1]))t.steps.push(`Worked solution: ${mw}`);
+  t.full=q.why||'';HX={t,n:1,q};hxDraw(auto);try{if(+P.yk.grade>=100||+P.yk.grade<=3||auto)hxSay(0)}catch(e){}}}
+{const _d=hxDraw;hxDraw=function(auto){_d.apply(this,arguments);try{const box=document.getElementById('hintbox');if(!box||!HX)return;const done=HX.n>=HX.t.steps.length;const row=box.querySelector('.lesson > div:last-child');
+  if(done&&HX.t.full&&row&&!box.querySelector('.hxfull'))row.insertAdjacentHTML('beforeend',`<button class="btn sec sm hxfull" onclick="hxFull()">🔓 Show the full solution</button>`)}catch(e){}}}
+function hxFull(){const Y=YL;if(!Y||Y.cur.done||!HX)return;const it=Y.items[Y.i];it.tries=Math.max(it.tries,1);it.cut=true;   // counts as "with help": no first-try stars, comes back for review
+ const box=document.getElementById('hintbox');const b=box&&box.querySelector('.hxfull');if(b)b.outerHTML=`<div style="margin-top:6px;padding:8px;border-radius:10px;background:#e8f7ee;font-size:16px;width:100%">📝 <b>Full solution:</b> ${HX.t.full}<br><small class="muted">Now tap the matching answer — and try the next one on your own! 💪</small></div>`}
+
+{const _tp=hxTopic;hxTopic=function(q){const t=hxTxt(q);let m;
+ if(/spot the mistake/i.test(t))return{name:'Be the teacher: check every line',steps:['Cover the solution. Solve the first line yourself on paper.','Compare your line with the line in the solution. Same? ✅ Go to the next line.','The first line that is different from yours is the mistake. If every line matches, choose “Every line is correct”.'],check:'Tip: the mistake is often a wrong operation, a sign, or a decimal place.'};
+ if(m=t.match(/is\s+([\d,]+)\s+divisible\s+by\s+(\d+)/i)){const n=m[1].replace(/,/g,''),k=+m[2];const ds=n.split('').reduce((a,c)=>a+ +c,0);const R={2:[`Look at the last digit: <b>${n.slice(-1)}</b>.`,'Divisible by 2 if the last digit is 0, 2, 4, 6 or 8. Is it? <b>?</b>'],5:[`Look at the last digit: <b>${n.slice(-1)}</b>.`,'Divisible by 5 if the last digit is 0 or 5. Is it? <b>?</b>'],10:[`Look at the last digit: <b>${n.slice(-1)}</b>.`,'Divisible by 10 if the last digit is 0. Is it? <b>?</b>'],
+  3:[`Add the digits: ${n.split('').join(' + ')} = <b>${ds}</b>.`,`Divisible by 3 if that sum is in the 3 times table. Is ${ds}? <b>?</b>`],9:[`Add the digits: ${n.split('').join(' + ')} = <b>${ds}</b>.`,`Divisible by 9 if that sum is in the 9 times table. Is ${ds}? <b>?</b>`],
+  4:[`Look at the last two digits: <b>${n.slice(-2)}</b>.`,`Divisible by 4 if ${n.slice(-2)} ÷ 4 has no remainder. Does it? <b>?</b>`],6:[`It must pass BOTH tests: even (last digit ${n.slice(-1)}) AND digit sum ${ds} in the 3 times table.`,'Both yes? Then divisible by 6. <b>?</b>'],
+  8:[`Look at the last three digits: <b>${n.slice(-3)}</b>.`,`Divisible by 8 if ${n.slice(-3)} ÷ 8 has no remainder. <b>?</b>`]};if(R[k])return{name:`Divisibility rule for ${k}`,steps:R[k],check:''}}
+ if(/which decimal is (greater|bigger|larger|smaller|less)/i.test(t)||/greater, ?[\d.]+ or [\d.]+/i.test(t))return{name:'Compare decimals place by place',steps:['Write the numbers with the same number of decimal places (add zeros): 0.4 → 0.40.','Compare from the LEFT: ones, then tenths, then hundredths.','The first place where the digits are different decides. Which is '+((t.match(/greater|bigger|larger|smaller|less/i)||['greater'])[0].toLowerCase())+'? <b>?</b>'],check:'More digits does NOT mean bigger: 0.4 is greater than 0.39.'};
+ if(m=t.match(/starts? at (\d{1,2}):(\d{2}).*?ends? at (\d{1,2}):(\d{2})/i)){const [h1,m1,h2,m2]=[+m[1],+m[2],+m[3],+m[4]];const st=[];let h=h1,mi=m1,hrs=0;while(h+1<h2||(h+1===h2&&m1<=m2)){h++;hrs++}
+  st.push(`Count whole hours from ${h1}:${String(m1).padStart(2,'0')}: ${hrs?Array.from({length:hrs},(_,i)=>`${h1+i+1}:${String(m1).padStart(2,'0')}`).join(', '):'none'} → <b>${hrs} hour${hrs===1?'':'s'}</b>.`);const left=(h2*60+m2)-((h1+hrs)*60+m1);
+  st.push(left?`From ${h1+hrs}:${String(m1).padStart(2,'0')} to ${h2}:${String(m2).padStart(2,'0')} is <b>${left} minutes</b>${left===30?' = half an hour (0.5)':''}.`:'No minutes are left over.');st.push('Put the hours and minutes together: <b>?</b>');return{name:'Count hours, then minutes',steps:st,check:'30 minutes = ½ hour = 0.5 hour.'}}
+ if(/what time is it/i.test(t))return{name:'Read the clock',steps:['The SHORT hand shows the hour. Which number did it just pass?','The LONG hand shows the minutes: each number is 5 minutes (1 → 5, 2 → 10, 3 → 15, 6 → 30 …).','Hour first, then minutes: <b>?</b>'],check:'When the long hand points at 12, it is “o’clock”.'};
+ if(/odd or even/i.test(t))return{name:'Look at the last digit',steps:['Only the ONES digit matters.','Ends in 0, 2, 4, 6, 8 → even. Ends in 1, 3, 5, 7, 9 → odd. <b>?</b>'],check:''};
+ if(/equal\?|fair\?/i.test(t))return{name:'Count each group',steps:['Count how many are in each group (or each child).','If every group has the same number, it is equal / fair. Is it? <b>?</b>'],check:''};
+ if(/which sign/i.test(t))return{name:'Compare from the biggest place',steps:['Compare the hundreds first, then the tens, then the ones.','The mouth of < or > always opens to the BIGGER number. <b>?</b>'],check:''};
+ return _tp.apply(this,arguments)}}
+{const _tp=hxTopic;hxTopic=function(q){const t=hxTxt(q);
+ const R=[[/heavier|lighter/i,'Read the scale',['The HEAVIER side of a balance goes DOWN; the lighter side goes UP.','Look at which side is lower. <b>?</b>']],
+  [/longer|shorter|taller/i,'Line up the starts',['Look at the left ends — make sure they start at the same place.','Now compare the right ends: the one that goes farther is longer. <b>?</b>']],
+  [/has (the )?(most|more|least|fewer|less)|got the most|most votes/i,'Count and compare',['Count each row or bar (use your finger).','Write the counts, then pick the biggest (most) or smallest (least). <b>?</b>']],
+  [/which unit|best to measure|unit measures/i,'Pick the unit by size',['Small lengths (pencil, book) → <b>cm</b>. Big lengths (room, road) → <b>m</b> or <b>km</b>.','Heavy things → <b>kg</b>; light things → <b>g</b>. Liquids (water, juice) → <b>L</b> or <b>mL</b>. <b>?</b>']],
+  [/hour|minute|centimet|meter|kilo|gram|liter|litre|day|week/i,'Remember the unit facts',['1 hour = 60 minutes · 1 day = 24 hours · 1 week = 7 days','1 m = 100 cm · 1 km = 1,000 m · 1 kg = 1,000 g · 1 L = 1,000 mL','Find the fact that matches the question: <b>?</b>']],
+  [/slide|flip|turn/i,'Slide, flip or turn?',['Slide: the shape moves but looks exactly the same.','Flip: it becomes a mirror image (facing the other way). Turn: it rotates around a point. <b>?</b>']],
+  [/what is this called|line segment|\bray\b/i,'Look at the ends',['A dot means it STOPS there; an arrow means it goes on forever.','Two dots = line segment · one dot + one arrow = ray · two arrows = line. <b>?</b>']]];
+ if(!/spot the mistake/i.test(t))for(const [re,name,steps] of R)if(re.test(t)){const r0=_tp.apply(this,arguments);if(r0)return r0;return{name,steps,check:''}}
+ return _tp.apply(this,arguments)}}
 
 // ---------- boot ----------
 load();
