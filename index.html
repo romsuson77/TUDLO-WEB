@@ -1039,7 +1039,7 @@ function scrTitle(){P=null;const profs=Object.entries(STORE.profiles).filter(([i
    <div class="crests">${CRESTS.map(c=>`<button class="${c===newCrest?'on':''}" onclick="newCrest='${c}';document.querySelectorAll('.crests button').forEach(b=>b.classList.toggle('on',b.textContent==='${c}'))">${c}</button>`).join('')}</div>
    <div class="center" style="margin-top:14px"><button class="btn" onclick="createProfile()">🏰 Found my Kingdom</button></div>
    ${MEMONLY?'<p class="muted center">Note: this browser is not allowing saving, so progress lasts only while this page is open.</p>':''}
-  </div><p class="center acr">${ED.foot}</p><p class="center" style="color:#9fb0d8;font-size:12px;margin:2px 0 0">TUDLO v11.36 · 12 Dec 2026 · 📝 Solution help on every math question</p>`)}
+  </div><p class="center acr">${ED.foot}</p><p class="center" style="color:#9fb0d8;font-size:12px;margin:2px 0 0">TUDLO v11.38 · 12 Dec 2026 · ✨ Modern Art studio</p>`)}
 function createProfile(){const n=($('#pname').value||'').trim();if(!n){$('#pname').focus();toast('✍️ Type your name first, Commander!');return}
   const id='p'+Date.now();STORE.profiles[id]=newProfile(n,newCrest);STORE.current=id;P=STORE.profiles[id];if(newMode!=='g6'){P.young=true;P.yk.grade=newGrade;P.intro=true;P.assess={done:true,skipped:true,res:{}};save();scrYoung();return}save();scrKingdom()}
 function pickProfile(id){STORE.current=id;P=STORE.profiles[id];migrate();save();P.young?scrYoung():scrKingdom()}
@@ -12895,10 +12895,10 @@ function hxTopic(q){const t=hxTxt(q);let m;const S=[];let name='';
  if(m=t.match(/(\d+)\/(\d+)\s*of\s*(\d+)/)){const [a,b,n]=[+m[1],+m[2],+m[3]];name='Fraction of a number';S.push(`Split ${n} into ${b} equal parts: ${n} ÷ ${b} = <b>${n/b}</b>.`,`Take ${a} of those parts: ${a} × ${n/b} = <b>?</b>`);
   if(/left|remain/i.test(t))S.push(`The question asks what is LEFT: ${n} − (your answer above) = <b>?</b>`);return{name,steps:S,check:`Check: the part must be smaller than ${n}.`}}
  // percent
- if(m=t.match(/(\d+(?:\.\d+)?)\s*%\s*(?:of\s*₱?\s*(\d+(?:\.\d+)?))?/)){let p=+m[1],n=m[2]?+m[2]:null;if(n==null){const mm=t.match(/₱\s*(\d+(?:\.\d+)?)/);if(mm)n=+mm[1]}
+ if((t.match(/%/g)||[]).length===1&&(m=t.match(/(\d+(?:\.\d+)?)\s*%\s*(?:of\s*₱?\s*(\d+(?:\.\d+)?))?/))){const askPart=/how much is the (vat|tax|discount|interest|commission|tip)|what is the (discount|tax|vat|interest)|how much (discount|tax|interest)|how much (is|was) saved|savings?\b/i.test(t);let p=+m[1],n=m[2]?+m[2]:null;if(n==null){const mm=t.match(/₱\s*(\d+(?:\.\d+)?)/);if(mm)n=+mm[1]}
   if(n!=null){name='Percent: find 1% (or 10%) first';S.push(`Percent means “out of 100”: ${p}% = ${p}/100.`,p%10===0?`10% of ${n} = ${n} ÷ 10 = <b>${+(n/10).toFixed(4)}</b>.`:`1% of ${n} = ${n} ÷ 100 = <b>${+(n/100).toFixed(4)}</b>.`,
-   p%10===0?`${p}% = ${p/10} × 10%, so ${p/10} × ${+(n/10).toFixed(4)} = <b>${/off|sale|discount|tax|interest|increase/i.test(t)?+(n*p/100).toFixed(2):'?'}</b>`:`${p}% = ${p} × 1%, so ${p} × ${+(n/100).toFixed(4)} = <b>${/off|sale|discount|tax|interest|increase/i.test(t)?+(n*p/100).toFixed(2):'?'}</b>`);
-   if(/off|sale|discount/i.test(t))S.push(`That is the discount. Sale price = ${n} − ${+(n*p/100).toFixed(2)} = <b>?</b>`);else if(/tax|interest|increase/i.test(t))S.push(`Add it to the original: ${n} + ${+(n*p/100).toFixed(2)} = <b>?</b>`);
+   p%10===0?`${p}% = ${p/10} × 10%, so ${p/10} × ${+(n/10).toFixed(4)} = <b>${!askPart&&/off|sale|discount|tax|vat|interest|increase|mark ?up/i.test(t)?+(n*p/100).toFixed(2):'?'}</b>`:`${p}% = ${p} × 1%, so ${p} × ${+(n/100).toFixed(4)} = <b>${!askPart&&/off|sale|discount|tax|vat|interest|increase|mark ?up/i.test(t)?+(n*p/100).toFixed(2):'?'}</b>`);
+   if(askPart){}else if(/off|sale|discount/i.test(t))S.push(`That is the discount. Sale price = ${n} − ${+(n*p/100).toFixed(2)} = <b>?</b>`);else if(/tax|vat|interest|increase|mark ?up/i.test(t))S.push(`Add it to the original: ${n} + ${+(n*p/100).toFixed(2)} = <b>?</b>`);
    return{name,steps:S,check:'Check: 50% is half, 25% is a quarter, 10% is one tenth — is your answer about right?'}}}
  // ratio a:b = c:?
  if(m=t.match(/(\d+)\s*:\s*(\d+)\s*=\s*(\d+)\s*:\s*\?/)){const [a,b,c]=[+m[1],+m[2],+m[3]];name='Equal ratios: do the same to both';const f=c/a;
@@ -12906,12 +12906,12 @@ function hxTopic(q){const t=hxTxt(q);let m;const S=[];let name='';
  if(m=t.match(/ratio[^0-9]*(\d+)\s*:\s*(\d+)/i)){const [a,b]=[+m[1],+m[2]];const nums=(t.replace(m[0],'').match(/\d+/g)||[]).map(Number);if(nums.length){const n=nums[0];name='Units (bar model)';
   S.push(`Draw ${a} boxes for the first and ${b} boxes for the second. Total: ${a} + ${b} = <b>${a+b}</b> units (difference: ${Math.abs(a-b)}).`,`Use the number you know (${n}) to find 1 unit: divide ${n} by the units it stands for.`,`Multiply 1 unit by the number of units the question asks for = <b>?</b>`);return{name,steps:S,check:'Check: do the two amounts make the ratio?'}}}
  // equations
- if(m=t.match(/(\d*)\s*([a-z])\s*([+\-])\s*(\d+)\s*=\s*(-?\d+)/i)){const k=+(m[1]||1),v=m[2],op=m[3],n=+m[4],c=+m[5];name='Undo the operations (keep it balanced)';
+ if(!/[²³^]|=.*\band\b.*=|\b[a-wyz]\b\s*[+\-=]/i.test(t)&&(m=t.match(/(?<![a-z\d^])(\d*)\s*([a-z])(?![a-z²³^])\s*([+\-])\s*(\d+)\s*=\s*(-?\d+)(?![\d.])/i))){const k=+(m[1]||1),v=m[2],op=m[3],n=+m[4],c=+m[5];name='Undo the operations (keep it balanced)';
   S.push(`${op==='+'?`Undo “+ ${n}”: subtract ${n} from both sides`:`Undo “− ${n}”: add ${n} to both sides`}: ${k>1?k:''}${v} = ${c} ${op==='+'?'−':'+'} ${n} = <b>${op==='+'?c-n:c+n}</b>.`);
   if(k>1)S.push(`Undo “× ${k}”: divide both sides by ${k}: ${v} = ${op==='+'?c-n:c+n} ÷ ${k} = <b>?</b>`);else S[0]=S[0].replace(/<b>[^<]*<\/b>\.$/,'<b>?</b>');
   return{name,steps:S,check:`Check: put your answer in place of ${v} — both sides must be equal.`}}
- if(m=t.match(/(\d+)\s*([a-z])\s*=\s*(-?\d+)/i)){name='Undo the multiplication';S.push(`${m[1]}${m[2]} means ${m[1]} × ${m[2]}.`,`Divide both sides by ${m[1]}: ${m[2]} = ${m[3]} ÷ ${m[1]} = <b>?</b>`);return{name,steps:S,check:'Check: multiply back.'}}
- if(m=t.match(/([a-z])\s*([÷/])\s*(\d+)\s*=\s*(-?\d+)/i)){name='Undo the division';S.push(`Multiply both sides by ${m[3]}: ${m[1]} = ${m[4]} × ${m[3]} = <b>?</b>`);return{name,steps:S,check:'Check: divide back.'}}
+ if(!/[²³^]|=.*\band\b.*=|\b[a-wyz]\b\s*[+\-=]/i.test(t)&&(m=t.match(/(?<![a-z\d^])(\d+)\s*([a-z])(?![a-z²³^])\s*=\s*(-?\d+)(?![\d.])/i))){name='Undo the multiplication';S.push(`${m[1]}${m[2]} means ${m[1]} × ${m[2]}.`,`Divide both sides by ${m[1]}: ${m[2]} = ${m[3]} ÷ ${m[1]} = <b>?</b>`);return{name,steps:S,check:'Check: multiply back.'}}
+ if(!/[²³^]|=.*\band\b.*=|\b[a-wyz]\b\s*[+\-=]/i.test(t)&&(m=t.match(/(?<![a-z])([a-z])\s*([÷/])\s*(\d+)\s*=\s*(-?\d+)(?![\d.])/i))){name='Undo the division';S.push(`Multiply both sides by ${m[3]}: ${m[1]} = ${m[4]} × ${m[3]} = <b>?</b>`);return{name,steps:S,check:'Check: divide back.'}}
  // order of operations / integers / decimals: a full expression = ?
  if(m=t.match(/^(?:.*?)((?:\(?-?\d+(?:\.\d+)?\)?\s*[+\-×÷x*/]\s*)+\(?-?\d+(?:\.\d+)?\)?)\s*=\s*\?/)){const ex=m[1];const ops=(ex.replace(/^-|\(-|[+\-×÷x*/]\s*-(?=\d)/g,'').match(/[+\-×÷x*/]/g)||[]).length;const neg=/(^|[\s(+\-×÷x*/])-\d/.test(ex);const lessSub=(()=>{const z=ex.match(/^\s*(\d+)\s*-\s*(\d+)\s*$/);return z&&+z[1]<+z[2]})();const dec=/\d\.\d/.test(ex);
   if(ops>=2||/\(/.test(ex)){const E=hxEval(ex);if(E&&E.steps.length>=2){name='Order of operations: ( ) → × ÷ → + −';E.steps.forEach((s,i)=>S.push(`${s[0]}: ${s[1]} = <b>${i===E.steps.length-1?'?':s[2]}</b>`));return{name,steps:S,check:'Remember: × and ÷ come before + and −, from left to right.'}}}
@@ -12929,7 +12929,8 @@ function hxTopic(q){const t=hxTxt(q);let m;const S=[];let name='';
  if(/circumference/i.test(t)&&(m=t.match(/radius\s*(?:of\s*)?(\d+(?:\.\d+)?)/i)||t.match(/diameter\s*(?:of\s*)?(\d+(?:\.\d+)?)/i))){const dia=/diameter/i.test(m[0]);const pi=/22\/7/.test(t)?'22/7':'3.14';name='Circumference = π × diameter';
   S.push(dia?`The diameter is ${m[1]} ${u}.`:`Diameter = 2 × radius = 2 × ${m[1]} = <b>${2*m[1]}</b> ${u}.`,`C = π × diameter = ${pi} × ${dia?m[1]:2*m[1]} = <b>?</b> ${u}`);return{name,steps:S,check:'Check: the distance around is a bit more than 3 times the diameter.'}}
  if(/area/i.test(t)&&/circle/i.test(t)&&(m=t.match(/radius\s*(?:of\s*)?(\d+(?:\.\d+)?)/i))){const pi=/22\/7/.test(t)?'22/7':'3.14';name='Area of a circle = π × r × r';S.push(`r × r = ${m[1]} × ${m[1]} = <b>${m[1]*m[1]}</b>.`,`Multiply by π: ${pi} × ${m[1]*m[1]} = <b>?</b> square ${u}`);return{name,steps:S,check:'Area is always in square units.'}}
- if(/volume/i.test(t)&&dims.length>=3){name='Volume = length × width × height';S.push(`${dims[0]} × ${dims[1]} = <b>${dims[0]*dims[1]}</b> (the bottom layer).`,`× the height ${dims[2]}: ${dims[0]*dims[1]} × ${dims[2]} = <b>?</b> cubic ${u}`);return{name,steps:S,check:'Volume is in cubic units.'}}
+ if(/volume/i.test(t)&&dims.length>=3&&/pyramid|cone/i.test(t)){name='Volume of a pyramid = (base area × height) ÷ 3';S.push(`Base area: ${dims[0]} × ${dims[1]} = <b>${dims[0]*dims[1]}</b>.`,`× height: ${dims[0]*dims[1]} × ${dims[2]} = <b>${dims[0]*dims[1]*dims[2]}</b>.`,`A pyramid is one third of the box: ${dims[0]*dims[1]*dims[2]} ÷ 3 = <b>?</b> cubic ${u}`);return{name,steps:S,check:'Pyramid = ⅓ of the prism with the same base and height.'}}
+ if(/volume/i.test(t)&&dims.length>=3&&!/cylinder|sphere|cone|pyramid|radius/i.test(t)){name='Volume = length × width × height';S.push(`${dims[0]} × ${dims[1]} = <b>${dims[0]*dims[1]}</b> (the bottom layer).`,`× the height ${dims[2]}: ${dims[0]*dims[1]} × ${dims[2]} = <b>?</b> cubic ${u}`);return{name,steps:S,check:'Volume is in cubic units.'}}
  if(/perimeter/i.test(t)&&dims.length>=2&&/rectangle/i.test(t)){const [L,W]=dims;name='Perimeter = distance all around';S.push(`A rectangle has 2 lengths and 2 widths: ${L} + ${W} + ${L} + ${W}.`,`Easier: (${L} + ${W}) × 2 = ${L+W} × 2 = <b>?</b> ${u}`);return{name,steps:S,check:'Perimeter is in plain units (cm, m), not square units.'}}
  if(/perimeter/i.test(t)&&/square/i.test(t)&&dims.length){name='Perimeter of a square';S.push(`A square has 4 equal sides of ${dims[0]} ${u}.`,`4 × ${dims[0]} = <b>?</b> ${u}`);return{name,steps:S,check:''}}
  if(/area/i.test(t)&&dims.length>=2&&/rectangle|square|floor|garden|room|lot/i.test(t)){const [L,W]=dims;name='Area = length × width';S.push(`Area counts the squares inside: length × width.`,`${L} × ${W} = <b>?</b> square ${u}`);return{name,steps:S,check:'Area is in square units.'}}
@@ -12980,11 +12981,253 @@ function hxFull(){const Y=YL;if(!Y||Y.cur.done||!HX)return;const it=Y.items[Y.i]
   [/longer|shorter|taller/i,'Line up the starts',['Look at the left ends — make sure they start at the same place.','Now compare the right ends: the one that goes farther is longer. <b>?</b>']],
   [/has (the )?(most|more|least|fewer|less)|got the most|most votes/i,'Count and compare',['Count each row or bar (use your finger).','Write the counts, then pick the biggest (most) or smallest (least). <b>?</b>']],
   [/which unit|best to measure|unit measures/i,'Pick the unit by size',['Small lengths (pencil, book) → <b>cm</b>. Big lengths (room, road) → <b>m</b> or <b>km</b>.','Heavy things → <b>kg</b>; light things → <b>g</b>. Liquids (water, juice) → <b>L</b> or <b>mL</b>. <b>?</b>']],
-  [/hour|minute|centimet|meter|kilo|gram|liter|litre|day|week/i,'Remember the unit facts',['1 hour = 60 minutes · 1 day = 24 hours · 1 week = 7 days','1 m = 100 cm · 1 km = 1,000 m · 1 kg = 1,000 g · 1 L = 1,000 mL','Find the fact that matches the question: <b>?</b>']],
+  [/(\d+\s*(hours?|minutes?|days?|weeks?|centimeters?|meters?|kilometers?|kilograms?|grams?|liters?|cm|km|kg|mL|L)\b\s*=)|how many (minutes|hours|days|seconds|centimeters|meters|grams|milliliters)\b/i,'Remember the unit facts',['1 hour = 60 minutes · 1 day = 24 hours · 1 week = 7 days','1 m = 100 cm · 1 km = 1,000 m · 1 kg = 1,000 g · 1 L = 1,000 mL','Find the fact that matches the question: <b>?</b>']],
   [/slide|flip|turn/i,'Slide, flip or turn?',['Slide: the shape moves but looks exactly the same.','Flip: it becomes a mirror image (facing the other way). Turn: it rotates around a point. <b>?</b>']],
   [/what is this called|line segment|\bray\b/i,'Look at the ends',['A dot means it STOPS there; an arrow means it goes on forever.','Two dots = line segment · one dot + one arrow = ray · two arrows = line. <b>?</b>']]];
- if(!/spot the mistake/i.test(t))for(const [re,name,steps] of R)if(re.test(t)){const r0=_tp.apply(this,arguments);if(r0)return r0;return{name,steps,check:''}}
+ const kg=(RV&&RV.mode==='drill'&&RV.cur)?+RV.g:+((P&&P.yk&&P.yk.grade)||0);if((kg<=6||kg>=100)&&!/spot the mistake|identify the error/i.test(t))for(const [re,name,steps] of R)if(re.test(t)){const r0=_tp.apply(this,arguments);if(r0)return r0;return{name,steps,check:''}}
  return _tp.apply(this,arguments)}}
+// 37. 💡 Hints + 📝 solution help in Reviewer PRACTICE (drill) for every grade, CET and TUDLO+ (timed/mock exams and the Pisay daily test stay hint-free)
+{const _tp=hxTopic;hxTopic=function(q){const t=hxTxt(q);
+ if(/(day|month)s?\b.*\b(before|after|comes|next)|\b(before|after)\b.*\b(monday|tuesday|wednesday|thursday|friday|saturday|sunday|january|february|march|april|may|june|july|august|september|october|november|december)/i.test(t)&&!/\d\s*(hour|minute)/i.test(t)){
+  const mon=/january|february|march|april|may|june|july|august|september|october|november|december|month/i.test(t);
+  return{name:mon?'Say the months in order':'Say the days in order',steps:[mon?'Say them in order: January, February, March, April, May, June, July, August, September, October, November, December.':'Say them in order: Sunday, Monday, Tuesday, Wednesday, Thursday, Friday, Saturday.',`Find the ${mon?'month':'day'} in the question. BEFORE = the one just in front of it. AFTER = the one just behind it. <b>?</b>`],check:''}}
+ return _tp.apply(this,arguments)}}
+const RV_HINT={math:HINT_MATH_GEN,gmath:HINT_MATH_GEN,sci:HINT_SUBJ.sci,gsci:HINT_SUBJ.sci,eng:HINT_SUBJ.eng,read:HINT_SUBJ.read,lang:HINT_SUBJ.lang,fil:HINT_SUBJ.fil,ap:HINT_SUBJ.ap,mapeh:HINT_SUBJ.mapeh,mak:HINT_SUBJ.mak,gmrc:HINT_SUBJ.gmrc,ve:HINT_SUBJ.gmrc,tle:HINT_SUBJ.tle,epp:HINT_SUBJ.epp,
+ brain:['Look for the pattern: what changes from one to the next?','Try each choice — which one follows the rule every time?'],
+ _:['Read the question twice and underline the key word.','Cross out the choices you are sure are wrong, then compare the rest.','If there are numbers, write them down and decide the operation first.']};
+let RX=null;
+function rxCan(){const R=RV;return !!(R&&R.mode==='drill'&&!R.dt&&!R.done&&R.cur)}
+function rxBuild(){const R=RV,it=R.cur;const q={html:it.q,a:it.choices[it.a],why:it.why};let t=null;
+ try{t=hxFor(q);if(t&&hxNorm(q.a)!==hxNorm(t.val))t=null}catch(e){t=null}
+ if(!t)try{t=hxTopic(q)}catch(e){t=null}
+ const mw=hxMask(q);const gen=(RV_HINT[R.s]||((REV[R.g]&&REV[R.g][R.s]&&/math|algebra|geometry|statistic|calculus/i.test(REV[R.g][R.s].name||''))?HINT_MATH_GEN:RV_HINT._)).slice(0,2);
+ if(!t){t={name:'Think it through',steps:gen.slice(),check:''};if(mw)t.steps.push(`Worked solution: ${mw}`)}
+ else if(mw&&!/\?<\/b>/.test(t.steps[t.steps.length-1]))t.steps.push(`Worked solution: ${mw}`);
+ t.full=it.why||'';return t}
+function rxHint(){if(!rxCan())return;RX={t:rxBuild(),n:1,full:false,cut:false,it:RV.cur};rxDraw();try{rxSay(0)}catch(e){}}
+function rxSay(i){const s=RX&&RX.t.steps[i];if(s&&(+RV.g<=3||+RV.g>=100))say(s.replace(/<[^>]*>/g,'').replace(/\?/g,'what').replace(/−/g,' minus ').replace(/×/g,' times ').replace(/÷/g,' divided by '),.9,null,/\b(ang|ng|mga|sa)\b/i.test(s)?'fil':'en')}
+function rxDraw(){const box=document.getElementById('rxbox');if(!box||!RX)return;const {t,n}=RX;const done=n>=t.steps.length;
+ const live=[...document.querySelectorAll('#rvch button')].filter(b=>!b.disabled);const chVisible=(document.getElementById('rvch')||{}).style?.display!=='none';
+ box.innerHTML=`<div class="lesson" style="margin:4px 0 10px;text-align:left;border-left:5px solid #f2b705"><b>💡 Technique: ${esc(t.name)}</b>
+  <ol style="margin:6px 0 0 20px;padding:0;line-height:1.55;font-size:16.5px">${t.steps.slice(0,n).map((s,i)=>`<li style="${i===n-1?'background:#fff6cc;border-radius:6px;padding:0 4px':''}">${s}</li>`).join('')}</ol>
+  ${done&&t.check?`<div style="margin-top:6px;font-size:15px">✅ ${esc(t.check)}</div>`:''}
+  <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">${done?'':`<button class="btn green sm" onclick="RX.n++;rxDraw();rxSay(RX.n-1)">👣 Next step (${n}/${t.steps.length})</button>`}
+   ${!RX.cut&&chVisible&&live.length>2?`<button class="btn sec sm" onclick="rxCut()">✂️ Remove one wrong answer</button>`:''}
+   ${done&&t.full&&!RX.full?`<button class="btn sec sm" onclick="rxFull()">🔓 Show the full solution</button>`:''}</div>
+  ${RX.full?`<div style="margin-top:6px;padding:8px;border-radius:10px;background:#e8f7ee">📝 <b>Full solution:</b> ${t.full}<br><small class="muted">Now pick the matching answer — it will come back later so you can do it on your own. 💪</small></div>`:''}</div>`}
+function rxCut(){if(!rxCan()||!RX)return;const it=RV.cur;const bs=[...document.querySelectorAll('#rvch button')];const w=bs.map((b,i)=>({b,i})).filter(x=>x.i!==it.a&&!x.b.disabled);if(w.length<2)return;const x=w[Math.floor(Math.random()*w.length)];
+ x.b.disabled=true;x.b.style.opacity='.35';x.b.style.textDecoration='line-through';RX.cut=true;rxDraw()}
+function rxFull(){if(!rxCan()||!RX)return;RX.full=true;rxDraw()}
+{const _q=rvDrillQ;rvDrillQ=function(){RX=null;const r=_q.apply(this,arguments);try{if(rxCan()&&!document.getElementById('rxbox')){const anchor=document.getElementById('rvtype')||document.getElementById('rvch');
+  if(anchor)anchor.insertAdjacentHTML('beforebegin',`<div id="rxbox"><button class="btn sec sm" style="margin:0 0 10px" onclick="rxHint()">💡 Hint — show me how</button></div>`)}}catch(e){}return r}}
+// a question solved after "full solution" counts as "with help": no score / streak, and it goes to 🔁 My Mistakes for later
+{const _p=rvDrillPick;rvDrillPick=function(k,el){const R=RV;const it=R&&R.cur;const was=R&&R.done;const helped=RX&&RX.full&&RX.it===it;const r=_p.apply(this,arguments);
+  try{if(R&&!was&&R.done&&it){const box=document.getElementById('rxbox');if(box)box.remove();
+   if(helped&&k===it.a){R.ok=Math.max(0,R.ok-1);R.streak=0;try{const rec=rvRec(R.g,R.s,R.q);rec.exOk=Math.max(0,(rec.exOk||0)-1)}catch(e){}
+    if(R.s!=='mist'&&R.s!=='prep'&&typeof mistAdd==='function')mistAdd(it,R.g+'.'+R.s+'.'+R.q);save();
+    const fb=document.getElementById('rvfb');if(fb)fb.insertAdjacentHTML('afterbegin',`<div class="muted" style="margin:6px 0">🤝 Solved with help — it is saved in 🔁 My Mistakes so you can try it again on your own.</div>`)}}}catch(e){}RX=null;return r}}
+// typed answers go through rvTypeCheck → rvDrillPick, so the same rule applies; hide the hint when the round ends
+
+{const _tp=hxTopic;hxTopic=function(q){const t=hxTxt(q);let m;
+ if(/identify the error|spot the error|alphabetical/i.test(t))return null;
+ if(/simple interest/i.test(t)&&(m=t.match(/₱\s*([\d.]+)/))){const P0=+m[1];const r=+((t.match(/([\d.]+)\s*%/)||[])[1]||0);const y=+((t.match(/([\d.]+)\s*(years?|yrs?)/i)||[])[1]||0);if(r&&y){const I1=+(P0*r/100).toFixed(2);const tot=/total|amount|how much (will|money)|in all|altogether/i.test(t);
+  return{name:'Simple interest: I = P × r × t',steps:[`P (principal) = ₱${hxN(P0)}, r = ${r}% = ${r/100}, t = ${y} year${y===1?'':'s'}.`,`Interest for 1 year = ${r}% of ₱${hxN(P0)} = <b>₱${hxN(I1)}</b>.`,tot?`For ${y} years: ₱${hxN(I1)} × ${y} = <b>₱${hxN(+(I1*y).toFixed(2))}</b>. The question asks for the TOTAL: ₱${hxN(P0)} + interest = <b>?</b>`:`For ${y} years: ₱${hxN(I1)} × ${y} = <b>?</b>`],check:'Interest is only the extra money; the amount = principal + interest.'}}}
+ if(/speed|km\/h|m\/s|kph|how far|how fast/i.test(t)&&!/force|accelerat/i.test(t)){const ask=/how far|distance/i.test(t)&&!/speed|how fast/i.test(t.split(/[.?]/).slice(-2).join(' '))?'d':/how long|how many hours|time/i.test(t)?'t':'s';
+  return{name:'Speed · distance · time triangle',steps:['Speed = distance ÷ time · Distance = speed × time · Time = distance ÷ speed.',`This question asks for the <b>${({d:'distance',t:'time',s:'speed'})[ask]}</b>, so use: ${({d:'speed × time',t:'distance ÷ speed',s:'distance ÷ time'})[ask]}.`,'Put the numbers in (check the units match), then calculate: <b>?</b>'],check:'Check the unit: km/h for speed, km for distance, hours for time.'}}
+ if(/average|mean/i.test(t)&&!/median|mode/i.test(t)){const nums=(t.match(/-?\d+(?:\.\d+)?/g)||[]).map(Number);if(nums.length>=3&&nums.length<=10){const s=+nums.reduce((a,b)=>a+b,0).toFixed(4);
+  return{name:'Mean = total ÷ how many',steps:[`Add all the values: ${nums.join(' + ')} = <b>${s}</b>.`,`Count them: <b>${nums.length}</b> values.`,`Divide: ${s} ÷ ${nums.length} = <b>?</b>`],check:'The mean is always between the smallest and the biggest value.'}}}
+ if(/hypotenuse|pythag/i.test(t)||(/right triangle/i.test(t)&&/legs?/i.test(t))){const n=(t.match(/\d+(?:\.\d+)?/g)||[]).map(Number);if(n.length>=2){const [a,b]=n;const hyp=/hypotenuse/i.test(t)&&!/hypotenuse (is|of|=)\s*\d/i.test(t);
+  return{name:'Pythagorean theorem: a² + b² = c²',steps:hyp?[`Square the legs: ${a}² = <b>${a*a}</b> and ${b}² = <b>${b*b}</b>.`,`Add: ${a*a} + ${b*b} = <b>${a*a+b*b}</b>.`,`c = √${a*a+b*b} = <b>?</b>`]:[`c is the longest side (hypotenuse). Missing leg² = c² − known leg².`,`Square both, subtract, then take the square root: <b>?</b>`],check:'The hypotenuse is always the longest side.'}}}
+ if(m=t.match(/(?:slope|gradient)[^()]*\((-?\d+)\s*,\s*(-?\d+)\)[^()]*\((-?\d+)\s*,\s*(-?\d+)\)/i)){const [x1,y1,x2,y2]=m.slice(1).map(Number);
+  return{name:'Slope = rise ÷ run',steps:[`Rise = y₂ − y₁ = ${y2} − (${y1}) = <b>${y2-y1}</b>.`,`Run = x₂ − x₁ = ${x2} − (${x1}) = <b>${x2-x1}</b>.`,`Slope = ${y2-y1} ÷ ${x2-x1} = <b>?</b> (simplify)`],check:'Going up from left to right → positive slope.'}}
+ if(m=t.match(/(?:√|square root of)\s*(\d+)/i)){const n=+m[1];const r=Math.floor(Math.sqrt(n));return{name:'Square roots: which number times itself?',steps:[`Ask: what number × itself = ${n}?`,`Try nearby squares: ${r}² = ${r*r}${r*r!==n?`, ${r+1}² = ${(r+1)*(r+1)}`:''}.`,r*r===n?'So the square root is <b>?</b>':`${n} is between them, so √${n} is between ${r} and ${r+1}: <b>?</b>`],check:''}}
+ if(m=t.match(/(-?\d+)\s*(?:\^|to the power of)\s*(\d+)|(\d+)([²³])/)){const base=+(m[1]||m[3]),ex=m[2]?+m[2]:(m[4]==='²'?2:3);if(ex>=2&&ex<=6&&Math.abs(base)<=20&&!/[a-z]\s*[²³]/i.test(t)&&!/10\s*[⁰¹²³⁴⁵⁶⁷⁸⁹]|10\^|×\s*10/.test(t))return{name:'An exponent means repeated multiplication',steps:[`${base}${m[2]?'^'+ex:m[4]} = ${Array(ex).fill(base<0?'('+base+')':base).join(' × ')}.`,`Multiply step by step from the left: <b>?</b>`],check:base<0?'A negative number to an EVEN power is positive; to an ODD power it is negative.':''}}
+ return _tp.apply(this,arguments)}}
+// 38. ✨ MODERN ART for Kinder 1, Kinder 2 and Grade 1 (made for touch screens, laptops and tablets)
+//     Magic Studio (rainbow · neon glow · sparkle · spray · crayon · stickers · fill · undo · day/night/lined paper · mirror ×2/×4/×8)
+//     ✏️ Write & Trace (on-screen handwriting with stars) · 🖍️ Coloring Book (magic fill never crosses the lines) · 🟥 Pixel Art
+(function(){const st=document.createElement('style');st.textContent=`
+.ma{max-width:760px;margin:0 auto}.ma .mahead{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.ma .mahead b{flex:1;font-size:19px}
+.ma .prompt{background:linear-gradient(90deg,#fff1fb,#eef4ff);border-radius:16px;padding:8px 12px;font-size:19px;font-weight:800;margin:6px 0;display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap}
+.mastage{position:relative;margin:6px auto 0;border-radius:22px;overflow:hidden;border:5px solid #fff;box-shadow:0 6px 0 #d9c7ff,0 10px 24px #6b4bd233;touch-action:none;background:#fff}
+.mastage canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}.mastage canvas.paint{cursor:crosshair}.mastage canvas.ov{pointer-events:none}
+.matools{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:8px}
+.matools button{width:54px;height:54px;border-radius:18px;border:3px solid #ece6ff;background:#fff;font-size:26px;line-height:1;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 3px 0 #e2dbff;transition:transform .1s}
+.matools button small{font-size:9.5px;font-weight:800;color:#6b5fa3;margin-top:2px}.matools button.on{border-color:#7c4dff;background:#f1ebff;transform:translateY(-3px) scale(1.06);box-shadow:0 6px 0 #c9b8ff}
+.macols{display:flex;gap:7px;justify-content:center;flex-wrap:wrap;margin-top:8px}.macols button{width:38px;height:38px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px #0002;cursor:pointer}
+.macols button.on{transform:scale(1.25);box-shadow:0 0 0 3px #7c4dff}.macols .rb{background:conic-gradient(red,orange,yellow,lime,cyan,blue,magenta,red)}
+.maopt{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:8px}.maopt button{border-radius:999px;border:2px solid #e3dcff;background:#fff;padding:5px 11px;font-weight:800;font-size:14px;cursor:pointer}.maopt button.on{background:#7c4dff;color:#fff;border-color:#7c4dff}
+.mastk{display:flex;gap:4px;justify-content:center;flex-wrap:wrap;margin-top:6px}.mastk button{font-size:28px;background:#fff;border:2px solid transparent;border-radius:12px;padding:0 4px;cursor:pointer}.mastk button.on{border-color:#7c4dff;background:#f1ebff}
+.mabar{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+.mastars{font-size:40px;letter-spacing:4px;text-align:center}
+.pxg{display:grid;gap:2px;background:#e8e2fb;padding:4px;border-radius:14px;margin:6px auto;touch-action:none;user-select:none}.pxg div{aspect-ratio:1;border-radius:4px;background:#fff;cursor:pointer}
+.pxt{display:grid;gap:1px;width:96px;border-radius:8px;overflow:hidden;border:2px solid #e8e2fb}.pxt div{aspect-ratio:1}
+`;document.head.appendChild(st)})();
+const MA_COLS=['#ff1744','#ff9100','#ffd600','#00e676','#00b0ff','#2962ff','#d500f9','#ff4081','#8d6e63','#212121','#ffffff'];
+const MA_STK=['⭐','🌈','❤️','🌸','🦋','🐱','🐶','🦄','🐉','🚀','🌙','☀️','🍦','🎈','👑','🏰','🚌','🥭','🐟','🌳'];
+const MA_TOOLS={pen:['✏️','Pen'],rainbow:['🌈','Rainbow'],neon:['💡','Neon'],sparkle:['✨','Sparkle'],spray:['💨','Spray'],crayon:['🖍️','Crayon'],sticker:['😀','Sticker'],fill:['🪣','Fill'],erase:['🧽','Eraser']};
+let MA=null;
+function maGrade(){return +((P&&P.yk&&P.yk.grade)||1)}
+function maBg(ctx,W,H,bg){ctx.clearRect(0,0,W,H);if(bg==='night'){const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#14123a');g.addColorStop(1,'#2b1660');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);ctx.fillStyle='#ffffff33';for(let i=0;i<60;i++){ctx.beginPath();ctx.arc((i*137)%W,(i*263)%H,(i%3)+1,0,7);ctx.fill()}return}
+ ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);if(bg==='lines'){const row=MA&&MA.kind==='trace'?H:Math.round(H/4);for(let y0=0;y0+row<=H+1;y0+=row){const top=y0+row*.18,mid=y0+row*.47,base=y0+row*.76;ctx.lineWidth=3;ctx.setLineDash([]);ctx.strokeStyle='#9ec5ff';ctx.beginPath();ctx.moveTo(0,top);ctx.lineTo(W,top);ctx.stroke();
+   ctx.strokeStyle='#ffb3c1';ctx.beginPath();ctx.moveTo(0,base);ctx.lineTo(W,base);ctx.stroke();ctx.setLineDash([12,12]);ctx.strokeStyle='#c7d7f0';ctx.beginPath();ctx.moveTo(0,mid);ctx.lineTo(W,mid);ctx.stroke();ctx.setLineDash([])}}}
+function maXf(){const M=MA,W=M.W,H=M.H,n=M.mirror;const T=[p=>p];if(n>=2)T.push(p=>[W-p[0],p[1]]);if(n>=4){T.push(p=>[p[0],H-p[1]],p=>[W-p[0],H-p[1]])}
+ if(n>=8){const cx=W/2,cy=H/2;const sw=p=>[cx+(p[1]-cy)*W/H,cy+(p[0]-cx)*H/W];[p=>sw(p),p=>sw([W-p[0],p[1]]),p=>sw([p[0],H-p[1]]),p=>sw([W-p[0],H-p[1]])].forEach(f=>T.push(f))}return T}
+function maColor(){return MA.color==='rainbow'||MA.tool==='rainbow'?`hsl(${(MA.hue=(MA.hue+5)%360)},95%,55%)`:MA.color}
+function maSeg(a,b){const M=MA,ctx=M.ctx,s=M.size;const T=maXf();const tool=M.tool;
+ if(tool==='erase'){ctx.save();ctx.globalCompositeOperation='destination-out';ctx.lineWidth=s*2.2;ctx.lineCap='round';T.forEach(f=>{const A=f(a),B=f(b);ctx.beginPath();ctx.moveTo(...A);ctx.lineTo(...B);ctx.stroke()});ctx.restore();return}
+ const col=maColor();ctx.save();ctx.lineCap='round';ctx.lineJoin='round';
+ if(tool==='spray'){const dots=Array.from({length:Math.round(s*1.6)},()=>{const r=Math.random()*s*2.2,t=Math.random()*6.283;return[Math.cos(t)*r,Math.sin(t)*r]});ctx.fillStyle=col;T.forEach(f=>{const B=f(b);dots.forEach(d=>{ctx.fillRect(B[0]+d[0],B[1]+d[1],2.2,2.2)})})}
+ else if(tool==='neon'){T.forEach(f=>{const A=f(a),B=f(b);ctx.shadowBlur=s*1.8;ctx.shadowColor=col;ctx.strokeStyle=col;ctx.lineWidth=s;ctx.beginPath();ctx.moveTo(...A);ctx.lineTo(...B);ctx.stroke();ctx.shadowBlur=0;ctx.strokeStyle='#ffffffcc';ctx.lineWidth=Math.max(2,s*.35);ctx.beginPath();ctx.moveTo(...A);ctx.lineTo(...B);ctx.stroke()})}
+ else if(tool==='crayon'){ctx.globalAlpha=.55;ctx.strokeStyle=col;const off=[[0,0],[s*.25,s*.15],[-s*.2,s*.2],[s*.1,-s*.25]];T.forEach(f=>{const A=f(a),B=f(b);off.forEach(o=>{ctx.lineWidth=Math.max(2,s*.45);ctx.beginPath();ctx.moveTo(A[0]+o[0],A[1]+o[1]);ctx.lineTo(B[0]+o[0]+Math.random()*2,B[1]+o[1]+Math.random()*2);ctx.stroke()})})}
+ else if(tool==='sparkle'){const sp=Math.random()<.45?[(Math.random()-.5)*s*4,(Math.random()-.5)*s*4,`hsl(${Math.random()*360|0},100%,60%)`,6+Math.random()*s]:null;T.forEach(f=>{const A=f(a),B=f(b);ctx.strokeStyle=col;ctx.lineWidth=Math.max(3,s*.45);ctx.beginPath();ctx.moveTo(...A);ctx.lineTo(...B);ctx.stroke();
+   if(sp){const x=B[0]+sp[0],y=B[1]+sp[1],r=sp[3];ctx.fillStyle=sp[2];ctx.beginPath();for(let k=0;k<8;k++){const rr=k%2?r*.35:r,an=k*Math.PI/4;ctx.lineTo(x+Math.cos(an)*rr,y+Math.sin(an)*rr)}ctx.closePath();ctx.fill()}})}
+ else{ctx.strokeStyle=col;ctx.lineWidth=s;T.forEach(f=>{const A=f(a),B=f(b);ctx.beginPath();ctx.moveTo(...A);ctx.lineTo(...B);ctx.stroke()})}
+ ctx.restore()}
+function maSticker(p){const M=MA,ctx=M.ctx;ctx.save();ctx.font=`${M.size*4+40}px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",serif`;ctx.textAlign='center';ctx.textBaseline='middle';maXf().forEach(f=>{const q=f(p);ctx.fillText(M.stk,q[0],q[1])});ctx.restore();M.marks+=3;tone(880,.06,'triangle',.05);try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}}
+function maFill(p){const M=MA,W=M.W,H=M.H;const pc=M.ctx.getImageData(0,0,W,H),d=pc.data;const od=M.octx.getImageData(0,0,W,H).data;const x0=Math.floor(p[0]),y0=Math.floor(p[1]);if(x0<0||y0<0||x0>=W||y0>=H)return;
+ const i0=(y0*W+x0)*4;if(od[i0+3]>120)return;const tr=d[i0],tg=d[i0+1],tb=d[i0+2],ta=d[i0+3];const c=document.createElement('canvas').getContext('2d');c.fillStyle=maColor();c.fillRect(0,0,1,1);const [fr,fg,fb]=c.getImageData(0,0,1,1).data;
+ const same=i=>od[i+3]<=120&&Math.abs(d[i]-tr)+Math.abs(d[i+1]-tg)+Math.abs(d[i+2]-tb)+Math.abs(d[i+3]-ta)<70;const seen=new Uint8Array(W*H);const st=[x0,y0];let n=0;
+ while(st.length){const y=st.pop(),x=st.pop();if(x<0||y<0||x>=W||y>=H)continue;const k=y*W+x;if(seen[k])continue;seen[k]=1;const i=k*4;if(!same(i))continue;d[i]=fr;d[i+1]=fg;d[i+2]=fb;d[i+3]=255;n++;st.push(x+1,y,x-1,y,x,y+1,x,y-1)}
+ // soften the edge next to outlines so no white gaps show
+ M.ctx.putImageData(pc,0,0);M.marks+=n>500?4:1;tone(420,.12,'sine',.06)}
+function maUndoPush(){const M=MA;try{M.undo.push(M.ctx.getImageData(0,0,M.W,M.H));if(M.undo.length>15)M.undo.shift()}catch(e){}}
+function maUndo(){const M=MA;if(!M||!M.undo.length)return toast('Nothing to undo');M.ctx.putImageData(M.undo.pop(),0,0);M.marks=Math.max(0,M.marks-2);tone(300,.06)}
+function maClear(){const M=MA;maUndoPush();M.ctx.clearRect(0,0,M.W,M.H);M.marks=0;if(M.kind==='trace')maTraceDraw()}
+// ---------- screens ----------
+function maStart(cfg){const L=cfg.L;closeModal();YL=null;window.__act={k:'tr',n:L.name};
+ MA=Object.assign({kind:'studio',W:800,H:800,bg:'white',mirror:1,tool:'rainbow',color:'#2962ff',size:14,stk:'⭐',hue:0,undo:[],marks:0,t0:Date.now(),tools:['pen','rainbow','neon','sparkle','spray','crayon','sticker','fill','erase']},cfg);
+ const M=MA;const showMirror=M.kind==='studio';const showBg=M.kind==='studio';
+ screen(`<div class="kid ma">${ytop()}<div class="card kcard"><div class="mahead"><button class="btn sec sm" onclick="go('young')">◀</button><b>${L.e} ${esc(L.name)}</b><button class="btn sec sm" onclick="maUndo()">↩️ Undo</button><button class="btn sec sm" onclick="maClear()">🗑️</button><button class="btn sec sm" onclick="go('gallery')">🖼️</button></div>
+  <div class="prompt" id="maprompt"></div>
+  <div class="mastage" id="mastage" style="width:min(100%,calc((100vh - 330px) * ${M.W/M.H}),760px);aspect-ratio:${M.W}/${M.H}"><canvas class="bg" width="${M.W}" height="${M.H}"></canvas><canvas class="paint" width="${M.W}" height="${M.H}"></canvas><canvas class="ov" width="${M.W}" height="${M.H}"></canvas></div>
+  <div class="matools">${M.tools.map(t=>`<button data-t="${t}" class="${t===M.tool?'on':''}" onclick="maTool('${t}')">${MA_TOOLS[t][0]}<small>${MA_TOOLS[t][1]}</small></button>`).join('')}</div>
+  <div class="mastk" id="mastk" style="display:none">${MA_STK.map(s=>`<button class="${s===M.stk?'on':''}" onclick="MA.stk='${s}';document.querySelectorAll('#mastk button').forEach(b=>b.classList.toggle('on',b.textContent==='${s}'))">${s}</button>`).join('')}</div>
+  <div class="macols">${MA_COLS.map(c=>`<button style="background:${c}" class="${c===M.color?'on':''}" onclick="maCol('${c}',this)"></button>`).join('')}<button class="rb" title="rainbow" onclick="maCol('rainbow',this)"></button></div>
+  <div class="maopt">${[[8,'• Thin'],[14,'● Medium'],[28,'⬤ Big']].map(([s,l])=>`<button class="sz ${s===M.size?'on':''}" onclick="MA.size=${s};document.querySelectorAll('.maopt .sz').forEach(b=>b.classList.toggle('on',b===this))">${l}</button>`).join('')}
+   ${showBg?[['white','⬜ Day'],['night','🌌 Night'],['lines','📝 Lines']].map(([b,l])=>`<button class="bgb ${b===M.bg?'on':''}" onclick="maSetBg('${b}',this)">${l}</button>`).join(''):''}
+   ${showMirror?[[1,'✋ Free'],[2,'🦋 Mirror'],[4,'❄️ ×4'],[8,'🌸 Magic ×8']].map(([n,l])=>`<button class="mir ${n===M.mirror?'on':''}" onclick="maMirror(${n},this)">${l}</button>`).join(''):''}</div>
+  <div class="mabar" id="mabar"></div></div></div>`);
+ const cs=document.querySelectorAll('#mastage canvas');M.bgc=cs[0].getContext('2d');M.ctx=cs[1].getContext('2d');M.octx=cs[2].getContext('2d');M.cv=cs[1];maBg(M.bgc,M.W,M.H,M.bg);maGuides();
+ let last=null;const pos=e=>{const r=M.cv.getBoundingClientRect();return[(e.clientX-r.left)*M.W/r.width,(e.clientY-r.top)*M.H/r.height]};
+ M.cv.onpointerdown=e=>{e.preventDefault();const p=pos(e);maUndoPush();if(M.tool==='sticker'){maSticker(p);return}if(M.tool==='fill'){maFill(p);return}try{M.cv.setPointerCapture(e.pointerId)}catch(_){}last=p;maSeg(p,[p[0]+.1,p[1]+.1]);M.marks++;
+  if(M.tool==='sparkle'||M.tool==='rainbow')tone(600+Math.random()*500,.04,'sine',.025)};
+ M.cv.onpointermove=e=>{if(!last)return;e.preventDefault();const ev=e.getCoalescedEvents?e.getCoalescedEvents():[e];for(const x of (ev.length?ev:[e])){const p=pos(x);maSeg(last,p);last=p}M.marks+=.05};
+ M.cv.onpointerup=M.cv.onpointercancel=()=>{if(last&&M.kind==='trace')maTraceLive();last=null};
+ if(M.kind==='trace')maTraceInit();else if(M.kind==='color')maColorInit();else maStudioInit()}
+function maTool(t){MA.tool=t;document.querySelectorAll('.matools button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));const s=document.getElementById('mastk');if(s)s.style.display=t==='sticker'?'flex':'none';tone(520,.05)}
+function maCol(c,b){MA.color=c;if(MA.tool==='erase'||MA.tool==='sticker'||(MA.tool==='rainbow'&&c!=='rainbow'))maTool(MA.kind==='color'?'fill':'pen');document.querySelectorAll('.macols button').forEach(x=>x.classList.toggle('on',x===b));tone(660,.04)}
+function maSetBg(b,el){MA.bg=b;maBg(MA.bgc,MA.W,MA.H,b);document.querySelectorAll('.maopt .bgb').forEach(x=>x.classList.toggle('on',x===el));if(b==='night'&&MA.tool==='pen')maTool('neon')}
+function maMirror(n,el){MA.mirror=n;document.querySelectorAll('.maopt .mir').forEach(x=>x.classList.toggle('on',x===el));maGuides()}
+function maGuides(){const M=MA;if(M.kind!=='studio')return;const o=M.octx;o.clearRect(0,0,M.W,M.H);if(M.mirror<2)return;o.save();o.strokeStyle=M.bg==='night'?'#ffffff40':'#b9a8ff80';o.lineWidth=3;o.setLineDash([12,12]);o.beginPath();o.moveTo(M.W/2,0);o.lineTo(M.W/2,M.H);if(M.mirror>=4){o.moveTo(0,M.H/2);o.lineTo(M.W,M.H/2)}if(M.mirror>=8){o.moveTo(0,0);o.lineTo(M.W,M.H);o.moveTo(M.W,0);o.lineTo(0,M.H)}o.stroke();o.restore()}
+// ---------- Magic Studio ----------
+const MA_PROMPTS=['Draw a rainbow rocket 🚀🌈','Make a glowing night sky 🌌','Draw your happy family 👨‍👩‍👧','Draw a dancing dragon 🐉','Design a magic butterfly 🦋 (try 🦋 Mirror!)','Draw a jeepney of the future 🚌✨','Make a snowflake with ❄️ ×4','Draw a flower garden 🌸','Draw your dream house 🏡','Draw a robot friend 🤖','Draw the sea and fish 🐟','Make a sparkly crown 👑','Draw a mango tree 🥭🌳','Make a magic mandala with 🌸 ×8','Draw yourself as a superhero 🦸'];
+function maStudioInit(){const M=MA;M.prompt=M.prompt||pick(MA_PROMPTS);document.getElementById('maprompt').innerHTML=`<span>🎯 ${esc(M.prompt)}</span>${M.L.special!=='studio'?`<button class="btn sec sm" onclick="MA.prompt=pick(MA_PROMPTS);maStudioInit()">🎲 New idea</button>`:''}`;
+ document.getElementById('mabar').innerHTML=`<button class="btn green" onclick="maSave()">💾 Save to my Gallery</button>`;try{say(M.prompt.replace(/[^\w !.,'×]/g,''),.9,null,'en')}catch(e){}}
+// ---------- Coloring Book ----------
+const MA_PAGES={sun:(o,W)=>{o.beginPath();o.arc(W/2,W/2,150,0,7);o.stroke();for(let k=0;k<12;k++){const a=k*Math.PI/6;o.beginPath();o.moveTo(W/2+Math.cos(a)*190,W/2+Math.sin(a)*190);o.lineTo(W/2+Math.cos(a)*300,W/2+Math.sin(a)*300);o.stroke()}o.beginPath();o.arc(W/2-50,W/2-30,18,0,7);o.stroke();o.beginPath();o.arc(W/2+50,W/2-30,18,0,7);o.stroke();o.beginPath();o.arc(W/2,W/2+20,70,.2*Math.PI,.8*Math.PI);o.stroke()},
+ house:(o)=>{o.strokeRect(190,370,420,330);o.beginPath();o.moveTo(150,380);o.lineTo(400,150);o.lineTo(650,380);o.closePath();o.stroke();o.strokeRect(355,520,90,180);o.strokeRect(230,440,90,80);o.strokeRect(480,440,90,80);o.beginPath();o.moveTo(275,440);o.lineTo(275,520);o.moveTo(525,440);o.lineTo(525,520);o.stroke();o.beginPath();o.arc(640,130,60,0,7);o.stroke();o.beginPath();o.moveTo(40,700);o.lineTo(760,700);o.stroke()},
+ fish:(o)=>{o.beginPath();o.ellipse(370,400,230,150,0,0,7);o.stroke();o.beginPath();o.moveTo(590,400);o.lineTo(740,280);o.lineTo(740,520);o.closePath();o.stroke();o.beginPath();o.arc(250,360,28,0,7);o.stroke();o.beginPath();o.moveTo(330,260);o.quadraticCurveTo(400,170,470,270);o.stroke();o.beginPath();o.arc(370,410,60,-1.2,1.2);o.stroke();[[120,180],[90,110],[150,70]].forEach(([x,y],i)=>{o.beginPath();o.arc(x,y,14+i*6,0,7);o.stroke()})},
+ flower:(o)=>{for(let k=0;k<6;k++){const a=k*Math.PI/3;o.beginPath();o.arc(400+Math.cos(a)*110,300+Math.sin(a)*110,75,0,7);o.stroke()}o.beginPath();o.arc(400,300,70,0,7);o.fillStyle='#fff';o.fill();o.stroke();o.beginPath();o.moveTo(400,450);o.lineTo(400,760);o.stroke();o.beginPath();o.ellipse(330,600,70,30,-.5,0,7);o.stroke();o.beginPath();o.ellipse(470,660,70,30,.5,0,7);o.stroke()},
+ butterfly:(o)=>{[[260,280,140,110,-.4],[540,280,140,110,.4],[290,520,100,90,.4],[510,520,100,90,-.4]].forEach(([x,y,a,b,r])=>{o.beginPath();o.ellipse(x,y,a,b,r,0,7);o.stroke()});o.beginPath();o.ellipse(400,400,34,190,0,0,7);o.fillStyle='#fff';o.fill();o.stroke();o.beginPath();o.moveTo(385,220);o.quadraticCurveTo(330,120,300,110);o.moveTo(415,220);o.quadraticCurveTo(470,120,500,110);o.stroke();[[260,280],[540,280]].forEach(([x,y])=>{o.beginPath();o.arc(x,y,40,0,7);o.stroke()})},
+ car:(o)=>{o.beginPath();o.moveTo(90,520);o.lineTo(90,400);o.lineTo(220,400);o.lineTo(300,280);o.lineTo(560,280);o.lineTo(650,400);o.lineTo(720,400);o.lineTo(720,520);o.closePath();o.stroke();o.strokeRect(320,310,110,90);o.strokeRect(450,310,100,90);[[230,540],[580,540]].forEach(([x,y])=>{o.beginPath();o.arc(x,y,70,0,7);o.fillStyle='#fff';o.fill();o.stroke();o.beginPath();o.arc(x,y,25,0,7);o.stroke()});o.beginPath();o.moveTo(30,620);o.lineTo(770,620);o.stroke()},
+ tree:(o)=>{o.strokeRect(350,470,100,260);[[400,260,140],[270,370,110],[530,370,110],[400,420,110]].forEach(([x,y,r])=>{o.beginPath();o.arc(x,y,r,0,7);o.stroke()});[[330,300],[470,330],[300,420],[500,430],[400,200]].forEach(([x,y])=>{o.beginPath();o.arc(x,y,22,0,7);o.stroke()});o.beginPath();o.moveTo(40,730);o.lineTo(760,730);o.stroke()},
+ rocket:(o)=>{o.beginPath();o.moveTo(400,80);o.quadraticCurveTo(540,220,520,560);o.lineTo(280,560);o.quadraticCurveTo(260,220,400,80);o.stroke();o.beginPath();o.arc(400,300,60,0,7);o.stroke();o.beginPath();o.moveTo(280,450);o.lineTo(180,620);o.lineTo(285,560);o.moveTo(520,450);o.lineTo(620,620);o.lineTo(515,560);o.stroke();o.beginPath();o.moveTo(320,560);o.lineTo(400,720);o.lineTo(480,560);o.stroke();[[120,140],[660,180],[650,640],[120,500]].forEach(([x,y])=>{o.beginPath();for(let k=0;k<10;k++){const r=k%2?14:34,a=k*Math.PI/5-Math.PI/2;o.lineTo(x+Math.cos(a)*r,y+Math.sin(a)*r)}o.closePath();o.stroke()})}};
+const MA_PAGE_NAMES={sun:'☀️ Happy Sun',house:'🏠 House',fish:'🐟 Fish',flower:'🌸 Flower',butterfly:'🦋 Butterfly',car:'🚗 Car',tree:'🌳 Tree',rocket:'🚀 Rocket'};
+function maColorInit(){const M=MA;M.page=M.page||M.pages[0];const o=M.octx;o.clearRect(0,0,M.W,M.H);o.save();o.lineWidth=12;o.lineCap='round';o.lineJoin='round';o.strokeStyle='#26215c';MA_PAGES[M.page](o,M.W);o.restore();
+ // fill-safe: paint the white areas of the drawing (filled shapes inside the outline layer) transparent again
+ const id=o.getImageData(0,0,M.W,M.H),d=id.data;for(let i=0;i<d.length;i+=4)if(d[i]>200&&d[i+1]>200&&d[i+2]>200)d[i+3]=0;o.putImageData(id,0,0);
+ document.getElementById('maprompt').innerHTML=`<span>🖍️ Tap a space with 🪣 Fill — it never goes over the lines!</span><div style="display:flex;gap:5px;flex-wrap:wrap;justify-content:center;width:100%">${M.pages.map(k=>`<button class="btn ${k===M.page?'':'sec'} sm" onclick="MA.ctx.clearRect(0,0,MA.W,MA.H);MA.undo=[];MA.marks=0;MA.page='${k}';maColorInit()">${MA_PAGE_NAMES[k]}</button>`).join('')}</div>`;
+ document.getElementById('mabar').innerHTML=`<button class="btn green" onclick="maSave()">💾 Save to my Gallery</button>`;M.prompt='Coloring: '+MA_PAGE_NAMES[M.page].slice(2).trim()}
+// ---------- Write & Trace ----------
+const MA_WRITE={
+ 101:[['ABC','ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('')],['123','1 2 3 4 5 6 7 8 9 10'.split(' ')],['Shapes ○','○ △ □ ♡ ☆'.split(' ')]],
+ 102:[['abc','abcdefghijklmnopqrstuvwxyz'.split('')],['My name',null],['Words','cat dog sun hat pig bus mom dad ball fish'.split(' ')],['1–20','11 12 13 14 15 16 17 18 19 20'.split(' ')]],
+ 1:[['Sight words','the a is are I see can my we go look said you he she they'.split(' ')],['Sentences',['I see a cat.','The pig is big.','We can run.','My dog is red.','I like mango.','The sun is hot.','They are happy.']],['My name',null],['Numbers','20 30 40 50 100'.split(' ')]]};
+function maWriteSets(){const g=maGrade();const S=MA_WRITE[g===101?101:g===102?102:1];return S.map(([n,a])=>[n,a||[(P.name||'Ana').trim().split(/\s+/)[0]]])}
+function maTraceInit(){const M=MA;M.sets=maWriteSets();M.si=M.si||0;M.wi=M.wi||0;maTraceDraw()}
+function maTraceDraw(){const M=MA;const set=M.sets[M.si];const item=set[1][M.wi%set[1].length];M.item=item;const o=M.octx,W=M.W,H=M.H;o.clearRect(0,0,W,H);
+ const fam='"Andika","Comic Sans MS","Comic Neue","Segoe Print","Chalkboard SE",sans-serif';let fs=H*.62;o.font=`700 ${fs}px ${fam}`;while(o.measureText(item).width>W*.9&&fs>40){fs-=6;o.font=`700 ${fs}px ${fam}`}
+ o.textAlign='center';o.textBaseline='alphabetic';const base=H*.76;o.fillStyle='#e9eef8';o.fillText(item,W/2,base);o.setLineDash([10,12]);o.lineWidth=4;o.strokeStyle='#7f93c3';o.strokeText(item,W/2,base);o.setLineDash([]);
+ // mask for checking
+ const mk=document.createElement('canvas');mk.width=W;mk.height=H;const m=mk.getContext('2d');m.font=o.font;m.textAlign='center';m.fillStyle='#000';m.fillText(item,W/2,base);M.core=m.getImageData(0,0,W,H).data;m.lineWidth=Math.max(26,fs*.16);m.lineJoin='round';m.strokeStyle='#000';m.strokeText(item,W/2,base);M.band=m.getImageData(0,0,W,H).data;
+ document.getElementById('maprompt').innerHTML=`<div style="display:flex;gap:5px;flex-wrap:wrap;justify-content:center;width:100%">${M.sets.map((s,i)=>`<button class="btn ${i===M.si?'':'sec'} sm" onclick="MA.si=${i};MA.wi=0;MA.ctx.clearRect(0,0,MA.W,MA.H);MA.undo=[];maTraceDraw()">${esc(s[0])}</button>`).join('')}</div>
+  <span>✏️ Trace with your finger, pen or mouse: <b style="font-size:24px">${esc(item)}</b></span><button class="btn blue sm" onclick="say(MA.item.replace('○','circle').replace('△','triangle').replace('□','square').replace('♡','heart').replace('☆','star'),.8,null,'en')">🔊</button>`;
+ document.getElementById('mabar').innerHTML=`<button class="btn sec" onclick="maTraceMove(-1)">◀ Back</button><button class="btn green" onclick="maTraceCheck()">✅ Check my writing</button><button class="btn sec" onclick="maTraceMove(1)">Next ▶</button><div id="matr" style="width:100%"></div>`;
+ try{say(item.replace('○','circle').replace('△','triangle').replace('□','square').replace('♡','heart').replace('☆','star'),.8,null,'en')}catch(e){}}
+function maTraceMove(d){const M=MA;const n=M.sets[M.si][1].length;M.wi=(M.wi+d+n)%n;M.ctx.clearRect(0,0,M.W,M.H);M.undo=[];M.marks=0;maTraceDraw()}
+function maTraceScore(){const M=MA,W=M.W,H=M.H,C=6;const ink=M.ctx.getImageData(0,0,W,H).data;const gw=Math.ceil(W/C),gh=Math.ceil(H/C);const core=new Uint8Array(gw*gh),band=new Uint8Array(gw*gh),inkc=new Uint8Array(gw*gh);
+ for(let y=0;y<H;y+=2)for(let x=0;x<W;x+=2){const i=(y*W+x)*4,k=Math.floor(y/C)*gw+Math.floor(x/C);if(M.core[i+3]>100)core[k]=1;if(M.band[i+3]>100)band[k]=1;if(ink[i+3]>60)inkc[k]=1}
+ let cN=0,cHit=0,iN=0,iOff=0;for(let y=0;y<gh;y++)for(let x=0;x<gw;x++){const k=y*gw+x;if(core[k]){cN++;let hit=0;for(let dy=-2;dy<=2&&!hit;dy++)for(let dx=-2;dx<=2;dx++){const yy=y+dy,xx=x+dx;if(yy>=0&&xx>=0&&yy<gh&&xx<gw&&inkc[yy*gw+xx]){hit=1;break}}cHit+=hit}if(inkc[k]){iN++;if(!band[k])iOff++}}
+ return{cov:cN?cHit/cN:0,off:iN?iOff/iN:1,ink:iN}}
+function maTraceLive(){}
+function maTraceCheck(){const M=MA;const s=maTraceScore();const box=document.getElementById('matr');if(s.ink<8){box.innerHTML='<p style="font-size:18px">✏️ Trace the gray letters first!</p>';return}
+ const stars=s.cov>=.7&&s.off<.35?3:s.cov>=.45&&s.off<.55?2:s.cov>=.25?1:0;
+ box.innerHTML=`<div class="mastars">${'⭐'.repeat(stars)}${'☆'.repeat(3-stars)}</div><p style="font-size:18px;text-align:center;margin:2px 0">${stars===3?'Perfect writing! 🎉':stars===2?'Great job! Stay inside the dotted lines. 👍':stars===1?'Good try! Trace ALL the gray parts. 💪':'Try again — follow the dotted lines slowly. 🐢'}</p>`;
+ if(stars){confetti(stars*10);SFX.win&&stars===3&&SFX.win();M.marks+=stars*3;P.yk.trace=P.yk.trace||{};P.yk.trace[M.item]=Math.max(P.yk.trace[M.item]||0,stars);M.done=(M.done||0)+1;
+  if(M.done>=3&&!M.rew){M.rew=1;const st=ySt(M.L.id);st.done=true;st.stars=Math.max(st.stars||0,stars);st.plays=(st.plays||0)+1;gain({soldiers:3,gold:8,xp:5});P.yk.warriors+=3;save();toast('🏅 3 traced! +3 💂 +8 🪙')}else save();
+  if(stars>=2)setTimeout(()=>{try{if(MA&&MA.kind==='trace'&&document.getElementById('matr')===box)maTraceMove(1)}catch(e){}},2200)}
+ else{tone(220,.15)}}
+// ---------- save to gallery (same rewards as the old studio: up to 3 per day) ----------
+function maSave(){const M=MA;if(M.marks<5){toast('🎨 Draw a little more first!');return}const s=document.createElement('canvas');s.width=s.height=260;const x=s.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,260,260);
+ const sc=Math.min(260/M.W,260/M.H),w=M.W*sc,h=M.H*sc,ox=(260-w)/2,oy=(260-h)/2;const cs=document.querySelectorAll('#mastage canvas');x.drawImage(cs[0],ox,oy,w,h);x.drawImage(cs[1],ox,oy,w,h);if(M.kind==='color')x.drawImage(cs[2],ox,oy,w,h);
+ let d;try{d=s.toDataURL('image/jpeg',.75)}catch(e){d=null}maReward(M.L,d,M.prompt||M.L.name)}
+function maReward(L,d,label){const G=P.yk.gallery=P.yk.gallery||[];if(d){G.push({d,p:label,t:todayStr()});while(G.length>12)G.shift()}
+ const t=todayStr();P.yk.artDay=P.yk.artDay&&P.yk.artDay.t===t?P.yk.artDay:{t,n:0};const rew=P.yk.artDay.n<3;let n=0;if(rew){P.yk.artDay.n++;n=6;gain({soldiers:n,gold:10,xp:5});P.yk.warriors+=n}
+ const st=ySt(L.id);st.done=true;st.stars=3;st.plays=(st.plays||0)+1;try{save()}catch(e){}confetti(40);SFX.win&&SFX.win();
+ modal(`<div class="kid center"><div style="font-size:70px">🖼️✨</div><h2>Beautiful art!</h2>${d?`<img src="${d}" style="width:210px;border-radius:18px;border:5px solid #d9c7ff">`:''}<p style="font-size:18px">${rew?`<b>+${n} 💂 warriors</b> came to see your art!`:'Saved! (Art rewards: 3 per day)'}</p><p class="muted">Show it to a grown-up! 👨‍👩‍👧</p>
+  <button class="btn" onclick="closeModal();startSpecial('${L.id}')">🎨 Make another</button> <button class="btn sec" onclick="go('gallery')">🖼️ Gallery</button> <button class="btn sec" onclick="go('young')">🏰 Castle</button></div>`)}
+// ---------- Pixel Art ----------
+const PX_COL={r:'#ff1744',o:'#ff9100',y:'#ffd600',g:'#00c853',b:'#2979ff',p:'#d500f9',k:'#212121',n:'#8d5a3c',w:'#ffffff',s:'#ffb4c8'};
+const PX_PICS={'❤️ Heart':['............','..rr....rr..','.rrrr..rrrr.','rrrrrrrrrrrr','rrrrrrrrrrrr','rrrrrrrrrrrr','.rrrrrrrrrr.','..rrrrrrrr..','...rrrrrr...','....rrrr....','.....rr.....','............'],
+ '😀 Smiley':['....yyyy....','..yyyyyyyy..','.yyyyyyyyyy.','.yykyyyykyy.','yyykyyyykyyy','yyyyyyyyyyyy','yyyyyyyyyyyy','yykyyyyyykyy','.yykyyyykyy.','.yyykkkkyyy.','..yyyyyyyy..','....yyyy....'],
+ '🌳 Tree':['....gggg....','..gggggggg..','.gggggggggg.','gggggggggggg','gggggggggggg','.gggggggggg.','..gggggggg..','.....nn.....','.....nn.....','.....nn.....','....nnnn....','............'],
+ '🏠 House':['.....rr.....','....rrrr....','...rrrrrr...','..rrrrrrrr..','.rrrrrrrrrr.','rrrrrrrrrrrr','.oooooooooo.','.obboooobbo.','.obboooobbo.','.oooonnoooo.','.oooonnoooo.','.oooonnoooo.'],
+ '🐟 Fish':['............','............','...bbbb....b','..bbbbbb..bb','.bkbbbbbbbbb','bbbbbbbbbbb.','bbbbbbbbbbb.','.bbbbbbbbbbb','..bbbbbb..bb','...bbbb....b','............','............'],
+ '⭐ Star':['.....yy.....','.....yy.....','....yyyy....','yyyyyyyyyyyy','.yyyyyyyyyy.','..yyyyyyyy..','...yyyyyy...','..yyyyyyyy..','..yyy..yyy..','.yyy....yyy.','.yy......yy.','............']};
+let PX=null;
+function pxStart(L){closeModal();YL=null;window.__act={k:'tr',n:L.name};PX={L,n:12,col:'r',cells:Array(144).fill('.'),pic:Object.keys(PX_PICS)[0],copy:true,drag:false};pxDraw()}
+function pxDraw(){const X=PX;const pic=PX_PICS[X.pic];const g=maGrade();
+ screen(`<div class="kid ma">${ytop()}<div class="card kcard"><div class="mahead"><button class="btn sec sm" onclick="go('young')">◀</button><b>${X.L.e} ${esc(X.L.name)}</b><button class="btn sec sm" onclick="PX.cells.fill('.');pxDraw()">🗑️</button><button class="btn sec sm" onclick="go('gallery')">🖼️</button></div>
+  <div class="maopt"><button class="${X.copy?'on':''}" onclick="PX.copy=true;pxDraw()">🧩 Copy the picture</button><button class="${!X.copy?'on':''}" onclick="PX.copy=false;pxDraw()">🎨 Free pixel art</button></div>
+  ${X.copy?`<div class="prompt" style="gap:12px"><div class="pxt" style="grid-template-columns:repeat(12,1fr)">${pic.join('').split('').map(c=>`<div style="background:${c==='.'?'#fff':PX_COL[c]}"></div>`).join('')}</div><div style="text-align:left">Make the same picture!<br><div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:4px">${Object.keys(PX_PICS).map(k=>`<button class="btn ${k===X.pic?'':'sec'} sm" onclick="PX.pic='${k}';PX.cells.fill('.');pxDraw()">${k}</button>`).join('')}</div><div id="pxpct" style="margin-top:4px;font-weight:900"></div></div></div>`:`<div class="prompt">🎨 Tap or drag to color the squares. Make anything you like!</div>`}
+  <div class="pxg" id="pxg" style="grid-template-columns:repeat(12,1fr);width:min(100%,calc(100vh - 360px),520px)">${X.cells.map((c,i)=>`<div data-i="${i}" style="background:${c==='.'?'#fff':PX_COL[c]}"></div>`).join('')}</div>
+  <div class="macols">${Object.entries(PX_COL).map(([k,c])=>`<button style="background:${c}" class="${k===X.col?'on':''}" onclick="PX.col='${k}';document.querySelectorAll('.macols button').forEach(b=>b.classList.toggle('on',b===this))"></button>`).join('')}<button style="background:#fff;font-size:18px" class="${X.col==='.'?'on':''}" title="eraser" onclick="PX.col='.';document.querySelectorAll('.macols button').forEach(b=>b.classList.toggle('on',b===this))">🧽</button></div>
+  <div class="mabar"><button class="btn green" onclick="pxSave()">💾 Save to my Gallery</button></div></div></div>`);
+ const G=document.getElementById('pxg');const paint=e=>{const el=document.elementFromPoint(e.clientX,e.clientY);if(!el||el.parentNode!==G)return;const i=+el.dataset.i;if(PX.cells[i]===PX.col)return;PX.cells[i]=PX.col;el.style.background=PX.col==='.'?'#fff':PX_COL[PX.col];tone(500+(i%12)*40,.04,'square',.02);pxCheck()};
+ G.onpointerdown=e=>{e.preventDefault();PX.drag=true;try{G.setPointerCapture(e.pointerId)}catch(_){}paint(e)};G.onpointermove=e=>{if(PX.drag){e.preventDefault();paint(e)}};G.onpointerup=G.onpointercancel=()=>{PX.drag=false};pxCheck()}
+function pxCheck(){const X=PX;if(!X.copy)return;const t=PX_PICS[X.pic].join('');let ok=0;for(let i=0;i<144;i++)if(X.cells[i]===t[i])ok++;const pct=Math.round(ok*100/144);const el=document.getElementById('pxpct');if(el)el.innerHTML=`Match: ${pct}% ${pct===100?'🎉':''}`;
+ if(pct===100&&!X.won){X.won=true;confetti(40);SFX.win&&SFX.win();say('Perfect! You made it!',1,null,'en');setTimeout(()=>pxSave(true),900)}if(pct<100)X.won=false}
+function pxSave(auto){const X=PX;if(X.cells.filter(c=>c!=='.').length<5){toast('🎨 Color some squares first!');return}const s=document.createElement('canvas');s.width=s.height=264;const x=s.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,264,264);X.cells.forEach((c,i)=>{if(c!=='.'){x.fillStyle=PX_COL[c];x.fillRect((i%12)*22,Math.floor(i/12)*22,22,22)}});
+ let d;try{d=s.toDataURL('image/png')}catch(e){d=null}maReward(X.L,d,X.copy?'Pixel art: '+X.pic.slice(2).trim():'My pixel art')}
+// ---------- lessons for Kinder 1, Kinder 2 and Grade 1 ----------
+const MA_NEW=[
+ {id:'ak1',band:101,special:'mcolor',e:'🖍️',name:'Coloring Book',sub:'Magic fill never crosses the lines',pages:['sun','fish','house','flower']},
+ {id:'ak2',band:101,special:'mtrace',e:'✏️',name:'Trace ABC & 123',sub:'Write on the screen with your finger'},
+ {id:'ak3',band:101,special:'mneon',e:'🌌',name:'Neon Night Art',sub:'Glow brushes on a night sky'},
+ {id:'ak4',band:102,special:'mtrace',e:'✏️',name:'Write abc & My Name',sub:'Small letters, words and your name'},
+ {id:'ak5',band:102,special:'mpixel',e:'🟥',name:'Pixel Art',sub:'Tap squares to make pictures'},
+ {id:'ak6',band:102,special:'mcolor',e:'🖍️',name:'Coloring Book 2',sub:'Butterfly, rocket, car and more',pages:['butterfly','rocket','car','tree','flower','house']},
+ {id:'ak7',band:1,special:'mtrace',e:'✏️',name:'Write Words & Sentences',sub:'the · is · are · I see a cat.'},
+ {id:'ak8',band:1,special:'mpixel',e:'🟦',name:'Pixel Art Challenge',sub:'Copy the picture square by square'},
+ {id:'ak9',band:1,special:'mstudio',e:'🎨',name:'Magic Studio',sub:'Rainbow, neon, sparkle and ×8 magic mirror'},
+ {id:'ak10',band:1,special:'mkaleido',e:'🌸',name:'Mandala Maker',sub:'One line becomes 8 — make a mandala'}];
+MA_NEW.forEach(x=>{const L=Object.assign({land:x.band===1?'create':'studio',chain:x.id},x);YART.push(L);if(x.band===101)BAND_K1.add(x.id);else if(x.band===102)BAND_K2.add(x.id);const r=ROADS.find(r=>r.k==='art');if(r&&!r.list.includes(L))r.list.includes(L)||0;LVM[x.id]={L,road:r}});
+// modern names for the old studio lessons
+(function(){const n={a1:['✨','Magic Studio','Rainbow, sparkle, neon, stickers & undo'],a2:['🎯','Draw Challenge','A fun idea to draw — with magic brushes'],a3:['🦋','Mirror & Magic Art','Draw one side — get 2, 4 or 8!']};for(const k in n){const L=YART.find(x=>x.id===k);if(L){L.e=n[k][0];L.name=n[k][1];L.sub=n[k][2]}}})();
+{const _s=startSpecial;startSpecial=function(id){const L=LVL(id);const sp=L&&L.special;
+  if(sp==='studio')return maStart({L,kind:'studio',prompt:'Draw anything you like! ✨'});
+  if(sp==='prompt')return maStart({L,kind:'studio',prompt:L.prompt||null});
+  if(sp==='mirror')return maStart({L,kind:'studio',mirror:2,tool:'rainbow',prompt:'Draw on one side — it appears on the other side too! 🦋 Try ×4 and ×8!'});
+  if(sp==='mstudio')return maStart({L,kind:'studio'});
+  if(sp==='mneon')return maStart({L,kind:'studio',bg:'night',tool:'neon',color:'#00e5ff',prompt:'Make a glowing night picture 🌌 — fireworks, stars or a neon city!'});
+  if(sp==='mkaleido')return maStart({L,kind:'studio',bg:'night',mirror:8,tool:'rainbow',size:10,prompt:'Draw short lines and curves — they turn into a mandala 🌸'});
+  if(sp==='mcolor')return maStart({L,kind:'color',tool:'fill',color:'#ff1744',pages:L.pages,tools:['fill','pen','crayon','sparkle','sticker','erase']});
+  if(sp==='mtrace')return maStart({L,kind:'trace',W:1000,H:520,bg:'lines',tool:'pen',color:'#2962ff',size:16,tools:['pen','rainbow','neon','crayon','erase']});
+  if(sp==='mpixel')return pxStart(L);
+  return _s.apply(this,arguments)}}
+// the old drawing screen opens the new studio too (Draw Challenge "New idea" etc.)
+{const _a=startArt;startArt=function(id,prompt){const L=LVL(id);if(L&&['studio','prompt','mirror'].includes(L.special)){if(prompt)return maStart({L,kind:'studio',prompt});return startSpecial(id)}return _a.apply(this,arguments)}}
 
 // ---------- boot ----------
 load();
