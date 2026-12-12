@@ -1039,7 +1039,7 @@ function scrTitle(){P=null;const profs=Object.entries(STORE.profiles).filter(([i
    <div class="crests">${CRESTS.map(c=>`<button class="${c===newCrest?'on':''}" onclick="newCrest='${c}';document.querySelectorAll('.crests button').forEach(b=>b.classList.toggle('on',b.textContent==='${c}'))">${c}</button>`).join('')}</div>
    <div class="center" style="margin-top:14px"><button class="btn" onclick="createProfile()">🏰 Found my Kingdom</button></div>
    ${MEMONLY?'<p class="muted center">Note: this browser is not allowing saving, so progress lasts only while this page is open.</p>':''}
-  </div><p class="center acr">${ED.foot}</p><p class="center" style="color:#9fb0d8;font-size:12px;margin:2px 0 0">TUDLO v11.22 · 11 Dec 2026 · 👂 Which Word? left-to-right checks</p>`)}
+  </div><p class="center acr">${ED.foot}</p><p class="center" style="color:#9fb0d8;font-size:12px;margin:2px 0 0">TUDLO v11.32 · 12 Dec 2026 · 💪 Power-up subjects</p>`)}
 function createProfile(){const n=($('#pname').value||'').trim();if(!n){$('#pname').focus();toast('✍️ Type your name first, Commander!');return}
   const id='p'+Date.now();STORE.profiles[id]=newProfile(n,newCrest);STORE.current=id;P=STORE.profiles[id];if(newMode!=='g6'){P.young=true;P.yk.grade=newGrade;P.intro=true;P.assess={done:true,skipped:true,res:{}};save();scrYoung();return}save();scrKingdom()}
 function pickProfile(id){STORE.current=id;P=STORE.profiles[id];migrate();save();P.young?scrYoung():scrKingdom()}
@@ -9569,7 +9569,7 @@ function mapxLayout(){const kid=document.querySelector('#app > .kid');if(!kid||k
    <button onclick="${par?par.getAttribute('onclick').replace(/"/g,'&quot;'):'grownGate(grownSettings)'}"><span>👨‍👩‍👧</span>Parents</button>`;kid.appendChild(nav)}
 function mapxLevels(card){const box=card.querySelector('.lv6')&&card.querySelector('.lv6').parentNode;if(!box)return;const groups=[...box.querySelectorAll(':scope > .lv6')];
   const info=groups.map(gp=>{const sp=[...gp.querySelectorAll('h3 > span')];const n=(sp[0]||{}).textContent||'';const title=(sp[1]||{}).textContent||'';const m=((sp[2]||{}).textContent||'').match(/(\d+)\/(\d+)/);
-    return{gp,n,title,lk:gp.classList.contains('lk'),adv:gp.classList.contains('adv'),done:!!(m&&+m[1]===+m[2]&&+m[2]>0)}});
+    return{gp,n,title,lk:gp.classList.contains('lk'),adv:gp.classList.contains('adv'),done:!!(m&&+m[1]===+m[2]&&+m[2]>0)||/✅/.test((gp.querySelector('h3')||{}).textContent||'')}});
   let cur=info.find(x=>!x.lk&&!x.adv&&!x.done)||info.filter(x=>!x.lk&&!x.adv).pop()||info[0];if(!cur)return;
   // lessons of the open level as 2-column tiles
   const toGrid=gp=>{const ws=[...gp.querySelectorAll(':scope > .nwrap')];if(!ws.length||gp.querySelector('.lgrid'))return;const lg=document.createElement('div');lg.className='lgrid';ws[0].before(lg);ws.forEach(w=>lg.appendChild(w))};
@@ -11965,10 +11965,10 @@ lxLab({id:'mix3',e:'🎛️',n:'Word Mixer: _at',g:[102,1],s:'Reading',re:/word 
  act(s,a,v){s[a]=v;const w=s.o+s.r;(isReal(w)?s.real:s.silly)[w]=1;try{say(w,.8,null,'en')}catch(e){}},
  out:s=>`<div class="lbsm" style="font-size:18px;font-weight:900">_ ${s.r}</div>${mixShow(s.o,s.r)}<div class="lbsm">Real: ${Object.keys(s.real).join(', ')} · Silly: ${Object.keys(s.silly).join(', ')||'—'}</div>`,goal:s=>Object.keys(s.real).length>=5&&Object.keys(s.silly).length>=2});
 const VSW=['p_t','b_g','h_t','t_n','m_d','b_t','f_n','l_g'];
-lxLab({id:'vswap',e:'🔁',n:'Vowel Swap: p_t',g:[102,1],s:'Reading',re:/vowel|short a|short e|short i|short o|short u|cvc|phonic/i,goalTxt:'Try all 5 vowels in 2 different words',
+lxLab({id:'vswap',e:'🔁',n:'Vowel Swap: p_t · b_g · l_g',g:[102,1],s:'Reading',re:/vowel|short a|short e|short i|short o|short u|cvc|phonic/i,goalTxt:'Try all 5 vowels in 2 different words',
  init:()=>({f:'p_t',v:'a',done:{}}),ctrl:s=>`<div style="width:100%"><b>Word</b></div>`+VSW.map(f=>lbBtn(f.replace('_','_'),'f',f,s.f===f)).join('')+`<div style="width:100%"><b>Vowel</b></div>`+VOW.map(v=>lbBtn(v,'v',v,s.v===v)).join(''),
  act(s,a,v){s[a]=v;const w=s.f.replace('_',s.v);s.done[s.f]=s.done[s.f]||{};s.done[s.f][s.v]=1;try{say(w,.8,null,'en')}catch(e){}},
- out:s=>{const [a,b]=s.f.split('_');const w=a+s.v+b,real=isReal(w);return `<div class="lbbig" style="font-size:72px;font-family:system-ui">${a}<span style="color:#e53935">${s.v}</span>${b} ${real?(MIXE[w]||'✅'):''}</div><div class="lbmid">${real?'A real word!':'A silly word 🙂 — say it anyway!'}</div><div style="font-size:26px;font-weight:900;letter-spacing:3px;margin-top:6px">${VOW.map(v=>{const x=a+v+b;return `<span style="color:${v===s.v?'#e53935':isReal(x)?'#2e9d5b':'#9aa8c2'}">${x}</span>`}).join(' · ')}</div><div class="lbsm">Only the middle sound changes. Green = real words.</div>`},
+ out:s=>{const [a,b]=s.f.split('_');const w=a+s.v+b,real=isReal(w);return `<div class="lbbig" style="font-size:72px;font-family:system-ui">${a}<span style="color:#e53935">${s.v}</span>${b} ${real?(MIXE[w]||'✅'):''}</div><div class="lbmid">${real?'A real word!':'A silly word 🙂 — say it anyway!'}</div><div style="font-size:26px;font-weight:900;letter-spacing:3px;margin-top:6px">${VOW.map(v=>{const x=a+v+b;return `<span style="color:${isReal(x)?'#2e9d5b':'#9aa8c2'};${v===s.v?'border:3px solid #1e63d6;border-radius:10px;padding:0 4px':''}">${x}</span>`}).join(' · ')}</div><div class="lbsm">Only the middle sound changes. <span style="color:#2e9d5b">Green = real word</span> · grey = silly word · the box = your word.</div>`},
  goal:s=>Object.values(s.done).filter(o=>Object.keys(o).length>=5).length>=2});
 lxLab({id:'mix4',e:'🏠',n:'Four-Letter Mixer: _ouse',g:[1,2],s:'Reading',re:/long vowel|magic e|digraph|four.letter|word famil|blend|phonic/i,goalTxt:'Make 6 real words',
  init:()=>({o:'m',r:'ouse',real:{mouse:1}}),ctrl:s=>`<div style="width:100%"><b>Word ending</b></div>`+['ouse','ake','ing','all','ock','ish','ail','ell','ump'].map(r=>lbBtn('_'+r,'r',r,s.r===r)).join('')+`<div style="width:100%"><b>First letter</b></div>`+'m h l r b c s t w f d p j k n y'.split(' ').map(o=>lbBtn(o,'o',o,s.o===o)).join(''),
@@ -12048,7 +12048,7 @@ Object.assign(SAMEAS,{a:[...(SAMEAS.a||[]),'uh','ah','eh','ay','hey'],the:[...(S
 function heartWord(w){const h=HEART[w.toLowerCase()];if(!h)return esc(w);return [...w].map((c,i)=>h.includes(i)?`<span style="position:relative;display:inline-block;color:#e5484d">${esc(c)}<span style="position:absolute;left:50%;top:-.62em;transform:translateX(-50%);font-size:.38em">❤️</span></span>`:esc(c)).join('')}
 (function(){try{const R=GRADES[1].roads.find(r=>r.k==='read');if(!R||LVM.bh1)return;
  const H=(id,e,name,sub,items,o)=>Object.assign(xL(id,'heart','heart','word',e,name,sub,items),{heartL:1},o||{});
- const Ls=[H('bh1','❤️','Heart Words: the · a · is · are','Read them out loud! 🎤',['the','a','is','are']),
+ const Ls=[H('bh1','❤️','Heart Words 1: the · a · is · are · on · in','sentence glue — read them out loud! 🎤',['the','a','is','are','on','in']),
   H('bh2','❤️','Heart Word Phrases: a cat · the sun · we are','little word + picture word 🎤',['a cat','a dog','the sun','the bed','it is','she is','we are','they are','you are','the pig']),
   H('bh3','📗','Is or Are? Read the Sentence','The dog is big. The dogs are big. 🎤',HEART_SENT),
   H('bh4','💖','Heart Words 2: was · said · of · to','Grade 1 tricky words 🎤',['was','said','of','to','do','you','have','they','were','come','some','what']),
@@ -12091,7 +12091,7 @@ lxLab({id:'blend',e:'🧲',n:'Blend & Digraph Mixer: st · sh · ch',g:[102,1,2]
  goal:s=>s.tgt?s.tgtOk>0&&Object.keys(s.real).length+Object.keys(s.silly).length>=3:Object.keys(s.real).length>=6});
 try{LXFIL.blend=['Paghalo ng Kambal-Katinig: st · sh · ch','Bumuo ng 6 na tunay na salita'];FILP_S.push(['Start (blend or team)','Simula (kambal-katinig)'],['Ending','Hulihan']);FILP_S.sort((a,b)=>b[0].length-a[0].length)}catch(e){}
 const COMBO_ON=/^(sh|ch|th|wh|qu|s[cklmnptw]|[bcfgp]l|[bcdfgpt]r|tw)/,COMBO_RI=/(sh|ch|th|ck|ll|ng|nk|ee|ea|ai|oa|ou|oi|oo|ay|nd|nt|st|mp|ft|lk|sk|[aeiou][^aeiou]e)$/;
-function rescueOf(w){const x=String(w||'').toLowerCase();if(!/^[a-z]{3,6}$/.test(x))return null;const m=x.match(COMBO_ON);const on=m?m[1]:x[0];const r=x.slice(on.length);if(!m&&!COMBO_RI.test(r))return null;return{w:x,o:BL_ON.includes(on)?on:x[0],r:BL_ON.includes(on)?r:x.slice(1)}}
+function rescueOf(w){const x=String(w||'').toLowerCase();if(!/^[a-z]{3,6}$/.test(x))return null;const m=x.match(COMBO_ON);const on=m?m[1]:x[0];const r=x.slice(on.length);if(!m&&!COMBO_RI.test(r)&&!/^[^aeiou][aeiou][^aeiou]$/.test(x))return null;return{w:x,o:BL_ON.includes(on)?on:x[0],r:BL_ON.includes(on)?r:x.slice(1)}}
 function rescueGo(w){const p=rescueOf(w);if(!p)return;window.LX_PRESET=p;P.rescue=(P.rescue||0)+1;try{save()}catch(e){}labOpen('blend');
  setTimeout(()=>{try{say(`Let's fix ${p.w}. ${p.o}, ${p.r}. ${p.w}. Tap the start and the ending!`,.85,null,'en')}catch(e){}},300)}
 {const _wd=yWordDone;yWordDone=function(ok){const r=_wd.apply(this,arguments);try{const it=YL.items[YL.i],L=YL.L;if(L.lang==='fil'||(ok&&!it.tries))return r;const p=rescueOf(it.w&&it.w.w);if(!p)return r;
@@ -12145,9 +12145,9 @@ function g1wQ(L,k){const [a,b]=xdGN(),t=a*b;const mul=k%2===0;const [e,s]=pick(m
 // 16. 📖 Reading Level 1 & 2 (back to basics, first on the reading map for K2 and Grade 1).
 //     Level 1: learn the · in · a · is one at a time, then 10 short sentences ("The pig is big.") — touch the word TUDLO says (the word is also shown).
 //     Level 2: + on · it · and · can · I · see, 12 more sentences — touch the word you HEAR (not shown), then pick the matching picture.
-const RL1=[['🐱','The cat is fat.'],['🐷','The pig is big.'],['🐶😠','The dog is mad.'],['🐱🎩','The cat in the hat.'],['🐛☕','A bug is in a cup.'],['☀️','The sun is hot.'],['🐔','A hen is in the pen.'],['🐀📦','The rat is in a box.'],['🎒','The bag is red.'],['🦊','A fox is in the den.']];
+const RL1=[['🐱','The cat sat on a mat.'],['🧔🚐','A man is in the van.'],['🐶','The dog is on a log.'],['🐱','The cat is fat.'],['🐷','The pig is big.'],['🐶😠','The dog is mad.'],['🐱🎩','The cat in the hat.'],['🐛☕','A bug is in a cup.'],['☀️','The sun is hot.'],['🐔','A hen is in the pen.'],['🐀📦','The rat is in a box.'],['🎒','The bag is red.'],['🦊','A fox is in the den.']];
 const RL2=[['👀🐷','I see a big pig.'],['🐱🏃','The cat can run.'],['🐶🛏️','The dog is on the bed.'],['🎩','It is a red hat.'],['🐱🐶','A cat and a dog.'],['☀️','I can see the sun.'],['🐛','The bug is on the rug.'],['🦊','The fox can hop.'],['🐔','Is it a hen?'],['🐷🟤','The pig is in the mud.'],['🐱📦','I see a cat in a box.'],['🐸','A frog can sit on a log.']];
-const RL_W1=['the','in','a','is'],RL_W2=['on','it','and','can','I','see'];
+const RL_W1=['the','in','a','is','on'],RL_W2=['on','it','and','can','I','see'];
 const rlWords=s=>s.replace(/[.?!]/g,'').split(' ');
 function rlTouch(pic,s,target,show,lvl){const P0=pic;if(lvl===1)pic='';const ws=rlWords(s);const idx=ws.findIndex(w=>w.toLowerCase()===target.toLowerCase());
  return{html:`<div class="kq" style="font-size:21px">👆 Touch the word${show?'':' you hear'}${show?`: <b style="font-size:30px;color:#e53935;font-family:system-ui">${target}</b>`:''}</div><div style="font-size:60px;line-height:1.1">${pic}</div>`,
@@ -12248,6 +12248,377 @@ const g1Short=L=>{const v=L&&g1RdLv(L.id);return v>=1&&v<=2?(L.boss?12:10):0};
   const hl=[...w].map((c,x)=>x===i?`<span style="background:#c8f7d4;color:#1d7a3e;border-radius:6px;padding:0 4px">${c}</span>`:c).join('');const snd=(typeof SND!=='undefined'&&SND[w[i]])||w[i];
   q.help={html:`<p class="ktip" style="font-size:20px">That's <b>${esc(t)}</b>. ${rev?'Read from <b>left to right</b>':`Listen to the <b>${pos}</b> sound`}: <b style="font-size:30px;font-family:system-ui">${hl}</b></p>`,
    say:rev?`That's ${t}. Read from left to right. ${[...w].map(c=>SND[c]||c).join(', ')}. ${w}.`:`That's ${t}. Listen to the ${pos} sound. ${snd}. ${w}.`}}}catch(e){}return _ym.apply(this,arguments)}}
+// 22. Grade 1 Reading Level 1 = 5 cards in the Singapore · UK · Finland order (all open, 10 items each, no pictures while decoding):
+//     1 Which Word? first sound (continuous sounds s·m·f·r·n·l first) → 2 Word Chain (any letter changes: sat→mat→map→mop) →
+//     3 Blend & Read (s + at = sat, read out loud) → 4 Heart Words 1 (the · a · is · are · on · in) → 5 Sentence Pointer (The pig is big: touch PIG, IS, THE).
+const SM_CONT=['sat mat fat rat','man fan ran','sun run fun','fin win','map nap lap sap','sip lip rip','sad mad lad','net wet','mop','lit fit'].map(x=>x.split(' ')).filter(f=>f.length>=3);
+function sm1Q2(L,k){return k<3?smQ(L,k,SM_CONT,Math.min(4,3+k),'Only the FIRST sound is different. Stretch it: sss-at!',L.id+'c'):smQ(L,k-3,SM1,k<5?4:5,'Only the FIRST sound is different.')}
+const CHAINS=['sat mat map mop top tap pat pit pin fin','man men ten tin tip tap nap nip lip lap','sun run rug rag bag big pig pin pan fan','hot hop pop pot pat sat sit sip lip lid','fan fin fit fat mat mad sad sap map mop'].map(x=>x.split(' '));
+function chainQ(L,k){if(k===0||!V11.deck[L.id])V11.deck[L.id]=pick(CHAINS);const C=V11.deck[L.id];const w=C[k%C.length],prev=k?C[(k-1)%C.length]:null;
+ const rev=[...w].reverse().join('');const pool=shuffle(C.filter(x=>x!==w&&x!==prev&&x.length===w.length));const ds=[];if(prev)ds.push(prev);if(rev!==w&&isReal(rev)&&!ds.includes(rev))ds.push(rev);
+ pool.sort((a,b)=>[...b].filter((c,i)=>c===w[i]).length-[...a].filter((c,i)=>c===w[i]).length);for(const x of pool){if(ds.length>=3)break;if(!ds.includes(x))ds.push(x)}
+ const diff=prev?[...w].findIndex((c,i)=>prev[i]!==c):-1;const pos=diff===0?'FIRST':diff===w.length-1?'LAST':'MIDDLE';
+ return{sm:1,html:`<div class="kq" style="font-size:21px">🔗 Word Chain — change one letter!</div>${prev?`<div style="font-size:30px;font-weight:900;font-family:system-ui;color:#9aa8c2">${prev} → <span style="color:#e2a400">?</span></div>`:'<div style="font-size:22px;color:#9aa8c2">Start the chain!</div>'}<div style="font-size:44px">🔊</div>`,
+  say:prev?`${prev}. Now change it to: ${w}.`:`Find: ${w}.`,lang:'en',row:true,ch:shuffle([w,...ds]).map(o=>({h:`<span style="font-size:34px;font-weight:900;font-family:system-ui">${o}</span>`,v:o})),a:w,
+  help:{html:`<p class="ktip">💡 ${prev?`Only the <b>${pos}</b> letter changed. Look from left to right!`:'Look at every letter, left to right.'}</p>`,say:prev?`Only the ${pos.toLowerCase()} letter changed.`:'Look at every letter.'},
+  why:prev?`${prev} → <b style="font-size:26px">${[...w].map((c,i)=>i===diff?`<span style="color:#2e9d5b">${c}</span>`:c).join('')}</b> (the ${pos.toLowerCase()} letter changed)`:`<b>${w}</b>`}}
+(function(){try{const R=GRADES[1].roads.find(r=>r.k==='read');if(!R||LVM.smc)return;
+ const s1=LVM.sm1.L;s1.name='Which Word? 1: sat · mat · fat';s1.sub='hear it, find the FIRST sound';s1.gen=k=>sm1Q2(s1,k);
+ const c={id:'smc',e:'🔗',name:'Word Chain: sat → mat → map → mop',sub:'any letter can change — read left to right',grade:1,chain:'smc',land:'start'};c.gen=k=>chainQ(c,k);LVM.smc={L:c,road:R};
+ const b=brL('bcb','start','🧲','Blend & Read: s + at = sat','push the sounds, read it out loud 🎤',['sat','mat','man','fan','sun','run','fin','map','pig','sit','mop','nap'],{chain:'bcb',grade:1});YBRIDGE.push(b);LVM.bcb={L:b,road:R};
+ const i=R.list.findIndex(L=>L.id==='sm1');R.list.splice(i+1,0,c,b);G1_ALSO.add('smc');G1_ALSO.add('bcb');
+ const r1=LVM.rl1.L;r1.name='Sentence Pointer: The pig is big.';r1.sub='touch PIG · IS · THE';
+ GRADES[1].roads=GRADES[1].roads.slice();if(+P.yk.grade===1)setGrade(1)}catch(e){console.warn('g1l1',e)}})();
+// Sentence Pointer: only sentences (3 touches each), no separate word intro
+{const _q=rl1Q;rl1Q=function(L,k){return _q(L,k+4)}}
+// Level 1 of Grade 1 Reading is exactly these 5 cards; the other lessons fill Levels 2–6 in road order.
+const G1_L1=['sm1','smc','bcb','bh1','rl1'];
+{const _g=lv6Groups;lv6Groups=function(road){try{if(+P.yk.grade===1&&road&&road.k==='read'){const first=G1_L1.map(id=>road.list.find(L=>L.id===id)).filter(Boolean);
+  if(first.length===5){const rest=road.list.filter(L=>!G1_L1.includes(L.id)),N=rest.length,G=[first];for(let q=0;q<5;q++)G.push(rest.slice(Math.round(q*N/5),Math.round((q+1)*N/5)));return G}}}catch(e){}return _g.apply(this,arguments)}}
+try{const r1=LVM.rl1&&LVM.rl1.L;if(r1)r1.gen=k=>rl1Q(r1,k)}catch(e){}
+// 23. Grade 1 Reading in order of difficulty (6 levels, each ends with a castle/boss where there is one).
+//     Level 1 is all open; in Levels 2–6 the first lesson opens when the level before is finished, then one lesson opens after another.
+const G1_LV=[
+ ['sm1','smc','bcb','bh1','rl1'],                                   // 1 Hear, spot & blend: sat · mat · map, the · a · is
+ ['bc1','r1','r2','r3','bc2','r7','bc3','r4','sm2'],                // 2 Short a · e · i words + middle sound
+ ['bc4','r5','bc5','r6','sm3','gml1','w1','bh2','bc6'],             // 3 Short o · u, last sound, missing letter, Sight Words 1 → Word Builder Castle
+ ['rl2','bh3','bs1','gfs','w2','s1','s2','r8','bs3','bs4'],         // 4 First sentences & stories → Goblin, Sentence Castles
+ ['sm4','r9','r10','r11','r12','s3','w3','w4','r13'],               // 5 Blends & sh · ch · th · ck · ng, rhymes → Troll
+ ['bh4','gsw','gsw2','gfb','grm','gws','w7','spd','bh5','spe','w5'] // 6 Tricky words (was · said · they), question words, grammar, longer words → Garden Guardian
+];
+const G1_ORDER=G1_LV.flat();
+function g1Reorder(list){const pos=id=>{const i=G1_ORDER.indexOf(id);return i<0?999:i};return list.slice().sort((a,b)=>pos(a.id)-pos(b.id))}
+{const _sg=setGrade;setGrade=function(g){const r=_sg.apply(this,arguments);try{if(g===1){const R=ROADS.find(x=>x.k==='read');if(R)R.list=g1Reorder(R.list)}}catch(e){}return r}}
+try{if(+P.yk.grade===1)setGrade(1)}catch(e){}
+{const _g=lv6Groups;lv6Groups=function(road){try{if(+P.yk.grade===1&&road&&road.k==='read'){const by={};road.list.forEach(L=>by[L.id]=L);
+  const G=G1_LV.map(ids=>ids.map(id=>by[id]).filter(Boolean));const extra=road.list.filter(L=>!G1_ORDER.includes(L.id));if(extra.length)G[5]=G[5].concat(extra);return G}}catch(e){}return _g.apply(this,arguments)}}
+{const _yo=yOpen;yOpen=function(list,i){try{if(+P.yk.grade===1&&list&&list[i]){const R=ROADS.find(x=>x.k==='read');if(R&&list===R.list){const G=lv6Groups(R);const g=G.findIndex(a=>a.includes(list[i]));
+  if(g===0)return true;if(g>0){const p=G[g].indexOf(list[i]);return p===0?G[g-1].every(lvDone):lvDone(G[g][p-1])}}}}catch(e){}return _yo.apply(this,arguments)}}
+// 24. Lab missions inside the Grade 1 reading levels (the TUDLO Lab stays open for free play too).
+//     A 🧪 lab card opens the lab; it counts as done when the child finishes the lab mission. Level 2 starts with Word Mixer _at,
+//     Level 3 with Vowel Swap, Level 5 with Blend & Digraph Mixer; Level 5 also gets Magic e (cap → cape).
+function labLesson(id,lab,e,name,sub){const L={id,e,name,sub,grade:1,special:'lab',lab,chain:id,land:'start'};return L}
+{const _ss=startSpecial;startSpecial=function(id){const L=LVL(id);if(L&&L.special==='lab'){window.__labLesson=id;closeModal();labOpen(L.lab);try{say(L.sayIt||'Lab time! Finish the mission.',.9,null,'en')}catch(e){}return}return _ss.apply(this,arguments)}}
+{const _lc=labClose;labClose=function(){const id=window.__labLesson;let ok=false;try{ok=!!(id&&LX&&LX.cur&&LX.st&&LX.cur.goal(LX.st))}catch(e){}window.__labLesson=null;const r=_lc.apply(this,arguments);
+  try{if(id){if(ok){const st=ySt(id);if(!st.done){st.done=true;st.stars=3;save();toast('🧪 Lab card done! ⭐⭐⭐')}}else toast('🧪 Finish the lab mission to complete this card.');if(document.querySelector('#app > .kid.mapx'))scrYoung()}}catch(e){}return r}}
+const SM_MAGIC=['cap cape','pin pine','hop hope','cut cute','kit kite','tap tape','rid ride','not note','man mane','dim dime','can cane','tub tube','mad made','bit bite','rob robe','fin fine'].map(x=>x.split(' '));
+function magicQ(L,k){if(k===0||!V11.deck[L.id])V11.deck[L.id]=shuffle(SM_MAGIC.slice());const d=V11.deck[L.id];const [a,b]=d[k%d.length];const o=d[(k+3)%d.length];const w=Math.random()<.5?a:b;
+ const opts=shuffle([a,b,Math.random()<.5?o[0]:o[1]]);return{sm:1,html:`<div class="kq" style="font-size:21px">✨ Magic e! Which word did TUDLO say?</div><div style="font-size:44px">🔊</div>`,say:w,lang:'en',row:true,
+  ch:opts.map(x=>({h:`<span style="font-size:34px;font-weight:900;font-family:system-ui">${x}</span>`,v:x})),a:w,
+  help:{html:`<p class="ktip">💡 The magic <b>e</b> at the end is silent, but it makes the vowel say its NAME: c<b>a</b>p → c<b>a</b>p<b style="color:#7b61ff">e</b>.</p>`,say:'The magic e makes the vowel say its name. cap, cape.'},
+  why:`${a} → ${b.slice(0,-1)}<b style="color:#7b61ff">e</b> · TUDLO said <b>${w}</b>`}}
+(function(){try{const R=GRADES[1].roads.find(r=>r.k==='read');if(!R||LVM.lxg2)return;
+ const Ls=[labLesson('lxg2','mix3','🎛️','🧪 Lab: Word Mixer _at','make real & silly -at words'),labLesson('lxg3','vswap','🔁','🧪 Lab: Vowel Swap p_t','change only the middle sound'),
+  labLesson('lxg5','blend','🧲','🧪 Lab: Blend & Digraph Mixer','st · sh · ch + endings')];
+ const m={id:'sm5',e:'✨',name:'Magic e: cap → cape',sub:'the silent e makes the vowel say its name',grade:1,chain:'sm5',land:'start'};m.gen=k=>magicQ(m,k);
+ [...Ls,m].forEach(L=>{R.list.push(L);LVM[L.id]={L,road:R};G1_ALSO.add(L.id)});
+ G1_LV[1].unshift('lxg2');G1_LV[2].unshift('lxg3');G1_LV[4].unshift('lxg5');const t=G1_LV[4].indexOf('r13');G1_LV[4].splice(t,0,'sm5');G1_ORDER.length=0;G1_ORDER.push(...G1_LV.flat());
+ if(+P.yk.grade===1)setGrade(1)}catch(e){console.warn('lablessons',e)}})();
+// banner: the Skill Map pill sits under ◀ Home instead of on top of it
+(function(){const st=document.createElement('style');st.textContent='.mxban>button:not(.kg-pill){grid-row:1!important;align-self:start}.mxban{row-gap:8px!important}.mxban .kg-pill{grid-column:3!important;grid-row:2!important;justify-self:end;white-space:nowrap;margin-top:0;font-size:11.5px;padding:5px 9px;position:relative;z-index:1}.mxban>button:not(.kg-pill){justify-self:end;padding:4px 10px!important}';document.head.appendChild(st)})();
+// 25. 🔤 Sound Lab button in the Reading level bar (right side, away from a left hand resting on the screen).
+//     Opens only the sound labs that fit that level; each opens over the lesson map and ✔ Back returns to it.
+//     The full TUDLO Lab (all subjects) stays under Practice & games.
+const SLAB_G1={1:['mix3','bab','voice'],2:['mix3','vswap','bab'],3:['vswap','mix3','voice'],4:['voice','mix3','vswap'],5:['blend','mix4','vswap'],6:['voice','blend','mix4']};
+const SLAB_READ=['bab','mix3','vswap','blend','mix4','voice','abc','words'];
+function soundLabIds(lv){const g=+P.yk.grade;let ids=g===1&&SLAB_G1[lv]?SLAB_G1[lv].slice():SLAB_READ.slice();const ok=id=>{const x=LBS.find(l=>l.id===id);return x&&(x.g.includes(g)||g===1)};
+ ids=ids.filter(ok);if(g===1&&SLAB_G1[lv])return ids;SLAB_READ.forEach(id=>{if(!ids.includes(id)&&ok(id)&&(LBS.find(l=>l.id===id)||{}).g.includes(g))ids.push(id)});return ids}
+function soundLab(lv){const ids=soundLabIds(lv);const done=P.labs||{};const fil=LX&&LX.lang==='fil';
+ modal(`<div class="kid"><div style="display:flex;align-items:center;gap:8px"><h2 style="margin:0;flex:1">🔤 Sound Lab${lv?` · Level ${lv}`:''}</h2><button class="btn sec sm" onclick="closeModal()">✕</button></div>
+  <p class="muted" style="margin:4px 0 10px">Mix sounds, build words, try silly ones! Nothing here is graded. The first one fits this level best.</p>
+  <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px">${ids.map((id,i)=>{const x=LBS.find(l=>l.id===id);const nm=fil&&LXFIL[id]?LXFIL[id][0]:x.n;
+   return `<button class="btn ${i===0?'green':'sec'}" style="display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px;min-height:96px;white-space:normal" onclick="closeModal();labOpen('${id}')"><span style="font-size:34px">${x.e}</span><b style="font-size:14px;line-height:1.2">${esc(nm)}</b>${i===0?'<small>⭐ Best for this level</small>':''}${done[id]?'<small>✅ mission done</small>':''}</button>`}).join('')}</div></div>`)}
+{const _s=scrYoung;scrYoung=function(){const r=_s.apply(this,arguments);try{const g=+P.yk.grade;if(P.yk.tab==='read'&&(g===102||(g>=1&&g<=3))){
+  document.querySelectorAll('#app .lv6:not(.lk) h3').forEach(h=>{if(h.querySelector('.slabb'))return;const m=(h.querySelector('.lvn')||{}).textContent||'';const lv=+((m.match(/\d+/)||[0])[0]);
+   h.insertAdjacentHTML('beforeend',`<button class="slabb" onclick="event.stopPropagation();soundLab(${lv})" style="margin-left:8px;flex:0 0 auto;background:#7b61ff;color:#fff;border:0;border-radius:999px;padding:5px 11px;font-weight:900;font-size:13px;cursor:pointer;box-shadow:0 2px 0 #5a43d6">🔤 Sound Lab</button>`)})}}catch(e){}return r}}
+// 26. 📊 Daily Training & subject report + ✅ Today's checklist with reminders.
+//     P.dlog[day].tr = {activity: seconds} for TRAINING (Brain Lab, Mental Math, Mini-games, TUDLO Lab, Sound Lab, Left & Right…)
+//     P.dlog[day].sb = {subject: seconds} for lessons; P.dlog[day].lv = {subject: [lessons finished today, level now]}
+//     Time only counts while the screen is on and the child touched it in the last 90 seconds.
+window.__act=null;let __lastIn=Date.now();['pointerdown','keydown','touchstart'].forEach(ev=>document.addEventListener(ev,()=>{__lastIn=Date.now()},true));
+document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('.mxapp');if(b){const c=b.cloneNode(true);c.querySelectorAll('.ic,.nw').forEach(z=>z.remove());const n=c.textContent.trim()||'Training';window.__act={k:'tr',n:n.slice(0,24)}}}catch(x){}},true);
+function trName(id){return id&&/^(bab|mix3|vswap|blend|mix4|voice|abc|words)$/.test(id)?'Sound Lab':'TUDLO Lab'}
+{const _lo=labOpen;labOpen=function(id){window.__actPrev=window.__act;window.__act={k:'tr',n:trName(id)};return _lo.apply(this,arguments)}}
+{const _lc=labClose;labClose=function(){const r=_lc.apply(this,arguments);window.__act=window.__actPrev&&window.__actPrev.k==='sb'?window.__actPrev:null;return r}}
+{const _st=startLevel;startLevel=function(id){try{const L=LVL(id);if(L&&L.special!=='lab'){const R=(ROADS||[]).find(r=>r.list.includes(L))||(LVM[id]&&LVM[id].road);window.__act={k:'sb',n:R?(R.name||R.k):'Lessons'}}}catch(e){}return _st.apply(this,arguments)}}
+{const _sy=scrYoung;scrYoung=function(){if(!document.querySelector('.lxov,#lxwrap'))window.__act=null;return _sy.apply(this,arguments)}}
+setInterval(()=>{try{if(!P||!P.young||document.visibilityState!=='visible'||Date.now()-__lastIn>90e3||!window.__act)return;const x=dlDay(),a=window.__act,o=a.k==='tr'?(x.tr=x.tr||{}):(x.sb=x.sb||{});o[a.n]=(o[a.n]||0)+10}catch(e){}},10e3);
+{const _el=endLesson;endLesson=function(){try{if(P&&P.young&&YL&&YL.L){const R=(ROADS||[]).find(r=>r.list.includes(YL.L));if(R){const x=dlDay();x.lv=x.lv||{};const nm=R.name||R.k;const v=x.lv[nm]=x.lv[nm]||[0,1];v[0]++;try{v[1]=roadInfo(R).lvl}catch(e){}}}}catch(e){}return _el.apply(this,arguments)}}
+const TR_GOAL=()=>+(P.trGoal||10), SB_GOAL=()=>+(P.sbGoal||3);
+function trMin(d){const t=((P.dlog||{})[d||todayStr()]||{}).tr||{};return Math.round(Object.values(t).reduce((a,b)=>a+b,0)/60)}
+function sbToday(){const x=((P.dlog||{})[todayStr()]||{}).lv||{};return x}
+function ckState(){const tm=trMin(),lv=sbToday(),subs=Object.keys(lv).length;return{tm,subs,trOk:tm>=TR_GOAL(),sbOk:subs>=SB_GOAL(),all:tm>=TR_GOAL()&&subs>=SB_GOAL(),lv}}
+function ckHtml(){const c=ckState();const roads=(typeof ROADS!=='undefined'?ROADS:[]).filter(r=>r.list&&r.list.length);
+  const chips=roads.map(r=>{const v=c.lv[r.name||r.k];return `<span style="display:inline-block;margin:2px;padding:3px 8px;border-radius:999px;font-size:12px;font-weight:800;background:${v?'#d8f5e1':'#f1f3f7'};color:${v?'#1d7a3e':'#6b7a90'}">${v?'✅':'○'} ${esc(r.name||r.k)}${v?' ×'+v[0]:''}</span>`}).join('');
+  return `<div id="ckcard" class="v-h mxwhite" style="background:#fff;border-radius:18px;padding:10px 12px;margin:10px 0;border:3px solid ${c.all?'#34c27a':'#f2c14e'}">
+   <div style="font-weight:900;font-size:16px">✅ Today's checklist ${c.all?'<span style="color:#1d7a3e">— all done! 🎉</span>':''}</div>
+   <div style="margin:6px 0;font-weight:800">${c.trOk?'✅':'⬜'} 🧠 Training ${c.tm}/${TR_GOAL()} min <small class="muted">(Brain Lab, Mental Math, Sound Lab, games)</small></div>
+   <div style="margin:6px 0;font-weight:800">${c.sbOk?'✅':'⬜'} 📚 Lessons in ${Math.min(c.subs,SB_GOAL())}/${SB_GOAL()} subjects</div><div>${chips}</div></div>`}
+function ckReward(){try{const c=ckState(),d=todayStr();if(c.all&&P.ckDay!==d){P.ckDay=d;gain({gold:10,xp:20});save();toast('✅ Today\'s checklist done! +10 🪙')}}catch(e){}}
+{const _mh=mxHomeHtml;mxHomeHtml=function(){let h=_mh.apply(this,arguments);try{ckReward();const c=ckState();const hr=new Date().getHours();
+  const nag=!c.all&&hr>=15?`<div class="v-h" style="background:#fff3c4;border:2px solid #f2a516;border-radius:14px;padding:8px 10px;margin:8px 0;font-weight:800;color:#7a4b00">⏰ ${esc(P.name)}, ${!c.trOk&&!c.sbOk?`do ${TR_GOAL()-c.tm} more minutes of Training and finish lessons in ${SB_GOAL()-Math.min(c.subs,SB_GOAL())} more subject${SB_GOAL()-c.subs===1?'':'s'}`:!c.trOk?`only ${TR_GOAL()-c.tm} more minutes of Training`:`finish a lesson in ${SB_GOAL()-c.subs} more subject${SB_GOAL()-c.subs===1?'':'s'}`} today! 💪</div>`:'';
+  h=h.replace('</div></div>\n   ',`</div>${nag}${ckHtml()}</div>\n   `);if(!/id="ckcard"/.test(h))h=nag+ckHtml()+h}catch(e){}return h}}
+// the phone reminder now names the checklist too
+{const _rp=remPush;remPush=function(){try{const R=remPlan();if(window.AndroidReminder&&AndroidReminder.set){AndroidReminder.set(JSON.stringify({on:!!R.on,times:R.times,days:R.days,title:`⏰ TUDLO time, ${P.name}!`,text:`Today: ${TR_GOAL()} min Training (Brain Lab, Mental Math, Sound Lab) + a lesson in ${SB_GOAL()} subjects. Tap to start!`}));return}}catch(e){}return _rp.apply(this,arguments)}}
+// grown-ups: daily report gets Training minutes and subject levels per day
+function dlBreak(d){const x=(P.dlog||{})[d]||{};const tr=x.tr||{},sb=x.sb||{},lv=x.lv||{};const m=o=>Math.round(Object.values(o).reduce((a,b)=>a+b,0)/60);return{tr,sb,lv,trm:m(tr),sbm:m(sb)}}
+function dlBreakHtml(){const T=todayStr(),b=dlBreak(T);const row=(o,lab)=>Object.keys(o).sort((a,c)=>o[c]-o[a]).map(k=>`<tr><td>${esc(k)}</td><td>${Math.max(1,Math.round(o[k]/60))} min</td>${lab?`<td>${(b.lv[k]||[0])[0]} lesson${(b.lv[k]||[0])[0]===1?'':'s'} · Level ${(b.lv[k]||[0,'–'])[1]}</td>`:''}</tr>`).join('');
+  const subs=Object.keys(Object.assign({},b.sb,b.lv));const sbo={};subs.forEach(k=>sbo[k]=b.sb[k]||0);
+  const days=[];for(let i=6;i>=0;i--){const d=todayStr(Date.now()-i*864e5);const z=dlBreak(d);days.push(`<tr><td>${new Date(d+'T00:00').toLocaleDateString('en-PH',{weekday:'short',month:'short',day:'numeric'})}</td><td>${z.trm}</td><td>${z.sbm}</td><td style="font-size:12px">${Object.keys(z.lv).map(k=>`${esc(k)} ${z.lv[k][0]}✓ L${z.lv[k][1]}`).join(' · ')||'—'}</td></tr>`)}
+  return `<h3 style="margin:12px 0 4px">🧠 Training today — ${b.trm} min <small class="muted">(goal ${TR_GOAL()})</small></h3>${Object.keys(b.tr).length?`<table class="dltab"><tr><th>Training</th><th>Time</th></tr>${row(b.tr)}</table>`:'<p class="muted">No training yet today (Brain Lab, Mental Math, Sound Lab, TUDLO Lab, games).</p>'}
+   <h3 style="margin:12px 0 4px">📚 Subjects today — ${b.sbm} min</h3>${subs.length?`<table class="dltab"><tr><th>Subject</th><th>Time</th><th>Done today · level now</th></tr>${row(sbo,1)}</table>`:'<p class="muted">No lessons yet today.</p>'}
+   <h3 style="margin:12px 0 4px">🗓️ Last 7 days</h3><table class="dltab"><tr><th>Day</th><th>Training min</th><th>Lesson min</th><th>Lessons done · level</th></tr>${days.join('')}</table>
+   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;align-items:center"><small class="muted">Daily goal:</small>
+    <select onchange="P.trGoal=+this.value;save();remPush()">${[5,10,15,20,30].map(v=>`<option ${v===TR_GOAL()?'selected':''} value="${v}">${v} min Training</option>`).join('')}</select>
+    <select onchange="P.sbGoal=+this.value;save()">${[1,2,3,4,5,7].map(v=>`<option ${v===SB_GOAL()?'selected':''} value="${v}">lessons in ${v} subject${v>1?'s':''}</option>`).join('')}</select></div>`}
+{const _dr=dailyReport;dailyReport=function(){const r=_dr.apply(this,arguments);try{const k=document.querySelector('#mbox .kid');const h=k&&[...k.querySelectorAll('h3')].find(x=>/Last 30 days/.test(x.textContent));if(h&&!document.getElementById('dlbrk')){h.insertAdjacentHTML('beforebegin',`<div id="dlbrk">${dlBreakHtml()}</div>`)}}catch(e){}return r}}
+// parent app: last 7 days of training minutes + lessons/levels per subject
+{const _ms=makeSummary;makeSummary=function(){const o=_ms.apply(this,arguments);try{const t=[];for(let i=6;i>=0;i--){const d=todayStr(Date.now()-i*864e5);const z=dlBreak(d);t.push([d.slice(5),z.trm,z.sbm,Object.keys(z.lv).map(k=>[k,z.lv[k][0],z.lv[k][1]])])}o.td=t;o.tg=[TR_GOAL(),SB_GOAL()]}catch(e){}return o}}
+// 27. 🧩 Word Maker — on every reading level bar (next to 🔤 Sound Lab). The child taps letters into a tray; TUDLO sounds them out,
+//     says if the mix is a real word, and shows words you can make from your letters and words that need just one more letter.
+//     The letters match the level (Level 1: s a t p i n m f r … Level 5–6: + sh ch th ck ee).
+const WM_DICT=(()=>{const S=new Set();const add=w=>{w=String(w||'').toLowerCase();if(/^[a-z]{2,6}$/.test(w))S.add(w)};
+ [REALW,REAL4,REALB].forEach(z=>z.forEach(add));SW_K2.concat(SW_G1).forEach(add);Object.keys(MIXE||{}).forEach(add);
+ [SM1,SM2,SM3,SM4,CHAINS,SM_MAGIC].forEach(L=>L.forEach(f=>f.forEach(add)));['ok','ma','pa'].forEach(w=>S.delete(w));return [...S]})();
+const WM_EMO=Object.assign({},Object.fromEntries(RW2.concat(RW3)),MIXE||{});
+const WM_SETS={1:'s a t p i n m f r',2:'s a t p i n m f r e d g o c b h',3:'s a t p i n m f r e d g o c b h u l k w j',4:'a b c d e f g h i j k l m n o p r s t u v w y',
+ 5:'a b c d e f g h i j k l m n o p r s t u v w y sh ch th ck',6:'a b c d e f g h i j k l m n o p r s t u v w x y z sh ch th ck ee'};
+const wmCount=w=>{const c={};for(const ch of w)c[ch]=(c[ch]||0)+1;return c};
+function wmFrom(tray){const have=wmCount(tray.join(''));const n=tray.join('').length;const make=[],close=[];
+ WM_DICT.forEach(w=>{const need=wmCount(w);let miss=0,missL='';for(const k in need){const d=need[k]-(have[k]||0);if(d>0){miss+=d;missL=k}}
+  if(miss===0&&w.length>=2)make.push(w);else if(miss===1&&w.length===n+1&&n>=2)close.push([w,missL])});
+ make.sort((a,b)=>b.length-a.length||a.localeCompare(b));return{make:make.slice(0,14),close:close.slice(0,10)}}
+function wmSay(tray){try{const w=tray.join('');const snd=tray.map(t=>(typeof SND!=='undefined'&&SND[t])||t).join(', ');say(`${snd}. ${w}`,.8,null,'en')}catch(e){}}
+lxLab({id:'wmake',e:'🧩',n:'Word Maker: mix letters, make words',g:[102,1,2,3],s:'Reading',re:/word|phonic|spell|read|blend|cvc/i,goalTxt:'Make 5 real words',
+ init:()=>{const lv=window.WM_LV||((+P.yk.grade===1)?1:+P.yk.grade>=2&&+P.yk.grade<100?4:1);window.WM_LV=null;const set=(WM_SETS[lv]||WM_SETS[4]).split(' ');
+  const st=['s','a','t'];return{lv,set,tray:st,found:{sat:1}}},
+ ctrl:s=>`<div style="width:100%"><b>Tap letters</b> <small class="muted">— Level ${s.lv} letters</small></div>`+s.set.map(l=>lbBtn(l,'add',l,false)).join('')+
+  `<div style="width:100%;margin-top:6px"></div>`+lbBtn('⌫ Back','del',1,false)+lbBtn('🔀 Mix','mix',1,false)+lbBtn('🧹 Clear','clr',1,false)+lbBtn('🔊 Say it','say',1,false),
+ act(s,a,v){if(a==='add'&&s.tray.length<6)s.tray.push(v);else if(a==='del')s.tray.pop();else if(a==='clr')s.tray=[];else if(a==='mix')s.tray=shuffle(s.tray.slice());
+  else if(a==='use'){s.tray=String(v).match(/sh|ch|th|ck|ee|[a-z]/g)}
+  const w=s.tray.join('');if(w.length>=2&&WM_DICT.includes(w))s.found[w]=1;if(a!=='clr'&&s.tray.length)wmSay(s.tray)},
+ out:s=>{const w=s.tray.join('');const real=w.length>=2&&WM_DICT.includes(w)||w==='a'||w==='i';const R=wmFrom(s.tray);
+  const chip=(x,miss)=>`<button onclick="LX.do('use','${x}')" style="margin:3px;border:2px solid ${miss?'#f2c14e':'#9fe1cb'};background:${miss?'#fff8e1':'#e9faf2'};border-radius:12px;padding:4px 9px;font-weight:900;font-size:18px;font-family:system-ui;cursor:pointer">${WM_EMO[x]||''} ${miss?x.replace(miss,`<span style="color:#e53935;text-decoration:underline">${miss}</span>`):x}</button>`;
+  return `<div class="lbbig" style="font-size:${w.length>4?52:66}px;font-family:system-ui;letter-spacing:4px;min-height:80px">${s.tray.length?s.tray.map((t,i)=>`<span style="display:inline-block;background:#fff;border:3px solid ${real?'#34c27a':'#c9ced8'};border-radius:12px;padding:0 8px;margin:2px">${t}</span>`).join(''):'<span class="muted" style="font-size:22px">tap letters ↓</span>'} ${real&&WM_EMO[w]?WM_EMO[w]:''}</div>
+   <div class="lbmid">${!w?'':real?`✅ <b>${w}</b> is a real word!`:'🙂 A silly word — tap 🔀 Mix or try the words below!'}</div>
+   ${R.make.length?`<div class="lbsm"><b>🧩 Words from your letters:</b><br>${R.make.map(x=>chip(x)).join('')}</div>`:''}
+   ${R.close.length?`<div class="lbsm"><b>➕ Add one letter:</b><br>${R.close.map(([x,m])=>chip(x,m)).join('')}</div>`:''}
+   ${w.length>=2?(()=>{const C=WM_DICT.filter(x=>x.length===w.length&&x!==w&&[...x].filter((c,i)=>c!==w[i]).length===1).slice(0,12);return C.length?`<div class="lbsm"><b>🔁 Change one letter:</b><br>${C.map(x=>{const i=[...x].findIndex((c,j)=>c!==w[j]);return chip(x,null).replace('> '+x+'<','> '+x.slice(0,i)+'<span style="color:#7b61ff;text-decoration:underline">'+x[i]+'</span>'+x.slice(i+1)+'<')}).join('')}</div>`:''})():''}
+   <div class="lbsm">Real words you made: ${Object.keys(s.found).join(', ')||'—'}</div>`},
+ goal:s=>Object.keys(s.found).length>=5});
+try{LXFIL.wmake=['Gumawa ng Salita: paghaluin ang mga titik','Gumawa ng 5 tunay na salita'];FILP_S.push(['Tap letters','Pindutin ang mga titik'],['Words from your letters:','Mga salita mula sa iyong mga titik:'],['Add one letter:','Magdagdag ng isang titik:']);FILP_S.sort((a,b)=>b[0].length-a[0].length)}catch(e){}
+function wordMaker(lv){window.WM_LV=lv||null;labOpen('wmake')}
+{const _s=scrYoung;scrYoung=function(){const r=_s.apply(this,arguments);try{document.querySelectorAll('#app .lv6:not(.lk) h3 .slabb').forEach(b=>{if(b.nextElementSibling&&b.nextElementSibling.classList.contains('wmb'))return;
+  const lv=+(((b.closest('h3').querySelector('.lvn')||{}).textContent||'').match(/\d+/)||[1])[0];
+  b.insertAdjacentHTML('afterend',`<button class="wmb" onclick="event.stopPropagation();wordMaker(${lv})" style="margin-left:6px;flex:0 0 auto;background:#0ea5e9;color:#fff;border:0;border-radius:999px;padding:5px 11px;font-weight:900;font-size:13px;cursor:pointer;box-shadow:0 2px 0 #0369a1">🧩 Word Maker</button>`)})}catch(e){}return r}}
+// 28. 📊 Instant daily progress boxes on Home (like a dashboard): total, Training, lessons, subjects, streak, stars.
+//     Tap any box → 📊 Today's progress (no grown-up gate): minutes per Training activity and per subject, levels.
+function kpiHtml(){const T=todayStr(),b=dlBreak(T),c=ckState(),goal=tmGoal(),tot=Math.round(tmToday());const run=typeof studyRun==='function'?studyRun():0;let stars=0;for(const k in (P.yk.st||{}))stars+=(P.yk.st[k].stars||0);
+ const box=(bg,ic,big,sub,ok)=>`<button class="kpi" onclick="todayQuick()" style="background:${bg}">${ok?'<span class="kok">✓</span>':''}<span class="ki">${ic}</span><b>${big}</b><small>${sub}</small></button>`;
+ return `<div class="kpis">${box('linear-gradient(135deg,#34c27a,#1f9d5c)','⏱️',`${tot}<i>/${goal}</i>`,'minutes today',tot>=goal)}${box('linear-gradient(135deg,#8b6cff,#6a4fe0)','🧠',`${c.tm}<i>/${TR_GOAL()}</i>`,'Training min',c.trOk)}
+  ${box('linear-gradient(135deg,#4f8df7,#2f6fe0)','📚',`${b.sbm}`,'lesson min',false)}${box('linear-gradient(135deg,#0ea5a4,#0b7f7e)','✅',`${c.subs}<i>/${SB_GOAL()}</i>`,'subjects done',c.sbOk)}
+  ${box('linear-gradient(135deg,#f39a3d,#de6b16)','🔥',`${run}`,`day${run===1?'':'s'} in a row`,false)}${box('linear-gradient(135deg,#f5c435,#d9a00f)','⭐',`${stars}`,'stars',false)}</div>`}
+(function(){const st=document.createElement('style');st.textContent=`.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:6px}
+.kpi{position:relative;border:0;border-radius:16px;padding:8px 4px 7px;color:#fff;text-align:center;cursor:pointer;box-shadow:0 3px 0 rgba(0,0,0,.18);font-family:inherit}
+.kpi .ki{display:block;font-size:18px;line-height:1}.kpi b{display:block;font-size:24px;line-height:1.1;font-weight:900}.kpi b i{font-style:normal;font-size:13px;opacity:.85}
+.kpi small{display:block;font-size:11px;font-weight:800;opacity:.95}.kpi .kok{position:absolute;top:4px;right:6px;background:#fff;color:#1d9d5c;border-radius:50%;width:18px;height:18px;font-size:12px;font-weight:900;line-height:18px}
+@media(min-width:700px){.kpis{grid-template-columns:repeat(6,1fr)}}`;document.head.appendChild(st)})();
+{const _mh=mxHomeHtml;mxHomeHtml=function(){let h=_mh.apply(this,arguments);try{h=h.replace(/<div class="mxstats2">[\s\S]*?lessons today<\/div><\/div>/,kpiHtml())}catch(e){}return h}}
+function todayQuick(){const T=todayStr(),b=dlBreak(T),c=ckState();const roads=(typeof ROADS!=='undefined'?ROADS:[]).filter(r=>r.list&&r.list.length);
+ const bar=(n,max,col)=>`<div style="background:#eef1f6;border-radius:8px;height:10px;overflow:hidden;margin-top:3px"><b style="display:block;height:100%;width:${Math.min(100,Math.round(n*100/Math.max(1,max)))}%;background:${col}"></b></div>`;
+ const trK=Object.keys(b.tr).sort((x,y)=>b.tr[y]-b.tr[x]);const trMax=Math.max(60,...trK.map(k=>b.tr[k]));
+ const sbRows=roads.map(r=>{const n=r.name||r.k;const sec=b.sb[n]||0,lv=b.lv[n];let L='';try{L=roadInfo(r).lvl}catch(e){}return `<div style="margin:7px 0"><div style="display:flex;gap:6px;font-weight:800"><span style="flex:1">${r.e||'📘'} ${esc(n)}</span><span>${Math.round(sec/60)} min · ${lv?lv[0]+' lesson'+(lv[0]>1?'s':'')+' ✅':'—'} · Level ${L}</span></div>${bar(sec,1200,lv?'#34c27a':'#c9ced8')}</div>`}).join('');
+ modal(`<div class="kid"><div style="display:flex;align-items:center;gap:8px"><h2 style="margin:0;flex:1">📊 Today's progress</h2><button class="btn sec sm" onclick="closeModal()">✕</button></div>${kpiHtml().replace(/onclick="todayQuick\(\)"/g,'')}
+  <h3 style="margin:14px 0 4px">🧠 Training — ${c.tm}/${TR_GOAL()} min ${c.trOk?'✅':''}</h3>${trK.length?trK.map(k=>`<div style="margin:6px 0"><div style="display:flex;font-weight:800"><span style="flex:1">${esc(k)}</span><span>${Math.max(1,Math.round(b.tr[k]/60))} min</span></div>${bar(b.tr[k],trMax,'#8b6cff')}</div>`).join(''):'<p class="muted">No Training yet. Try 🧠 Brain Lab, 🧮 Mental Math or 🔤 Sound Lab!</p>'}
+  <h3 style="margin:14px 0 4px">📚 Subjects — ${c.subs}/${SB_GOAL()} done ${c.sbOk?'✅':''}</h3>${sbRows}</div>`)}
+// total minutes today is never less than Training + lesson time
+{const _k=kpiHtml;kpiHtml=function(){const T=todayStr(),b=dlBreak(T);const real=Math.round(tmToday());const fix=Math.max(real,b.trm+b.sbm);let h=_k.apply(this,arguments);if(fix>real)h=h.replace(new RegExp(`<b>${real}<i>/`),`<b>${fix}<i>/`).replace(/(⏱️<\/span><b>\d+<i>\/(\d+)<\/i><\/b><small>minutes today<\/small>)/,m=>m);
+ if(fix>=tmGoal())h=h.replace(/(<button class="kpi" onclick="todayQuick\(\)" style="background:linear-gradient\(135deg,#34c27a,#1f9d5c\)">)(?!<span class="kok">)/,'$1<span class="kok">✓</span>');return h}}
+
+// 29. 📅 Modern month calendar in the grown-ups daily report: weekday header, heat colours by minutes, today ring,
+//     ◀ ▶ month switch, month totals, tap a day for its breakdown (Training · lessons · levels).
+let DLCAL_YM=null;
+function dlCalHtml(){const now=new Date();const ym=DLCAL_YM||todayStr().slice(0,7);const [Y,M]=ym.split('-').map(Number);const first=new Date(Y,M-1,1),days=new Date(Y,M,0).getDate();const T=todayStr(),g=tmGoal();
+ let act=0,mins=0,goal=0,trm=0;const cells=[];for(let i=0;i<first.getDay();i++)cells.push('<div class="dc e"></div>');
+ for(let d=1;d<=days;d++){const k=`${ym}-${String(d).padStart(2,'0')}`;const fut=k>T;const m=Math.round(Math.max(dlMin(k),(()=>{const z=dlBreak(k);return z.trm+z.sbm})()));const a=dlActive(k)||m>0;
+  if(a){act++;mins+=m;if(m>=g)goal++;trm+=dlBreak(k).trm}
+  const lvl=fut?'f':!a?(k<T?'x':'n'):m>=g?'4':m>=g*.66?'3':m>=g*.33?'2':'1';
+  cells.push(`<button class="dc l${lvl}${k===T?' td':''}" ${fut?'disabled':''} onclick="dlDayPop('${k}')" title="${k}: ${m} min"><span>${d}</span>${a?`<i>${m}′</i>`:''}</button>`)}
+ const prevOk=Object.keys(P.dlog||{}).some(k=>k<ym+'-01'),nextOk=ym<T.slice(0,7);
+ const mName=first.toLocaleDateString('en-PH',{month:'long',year:'numeric'});
+ return `<div class="dcal"><div class="dch"><button ${prevOk?'':'disabled'} onclick="dlCalMove(-1)">‹</button><b>${mName}</b><button ${nextOk?'':'disabled'} onclick="dlCalMove(1)">›</button></div>
+  <div class="dcs"><div><b>${act}</b><small>days active</small></div><div><b>${goal}</b><small>goal days</small></div><div><b>${mins}</b><small>minutes</small></div><div><b>${trm}</b><small>Training min</small></div></div>
+  <div class="dcg">${['S','M','T','W','T','F','S'].map(x=>`<div class="dw">${x}</div>`).join('')}${cells.join('')}</div>
+  <div class="dcl"><span><i class="l4"></i>Goal reached</span><span><i class="l2"></i>Some practice</span><span><i class="lx"></i>Missed</span><span><i class="td0"></i>Today</span></div><div id="dcpop"></div></div>`}
+function dlCalMove(n){const [Y,M]=(DLCAL_YM||todayStr().slice(0,7)).split('-').map(Number);const d=new Date(Y,M-1+n,1);DLCAL_YM=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;const c=document.querySelector('.dcal');if(c)c.outerHTML=dlCalHtml()}
+function dlDayPop(k){const z=dlBreak(k),x=(P.dlog||{})[k]||{};const el=document.getElementById('dcpop');if(!el)return;document.querySelectorAll('.dc.sel').forEach(c=>c.classList.remove('sel'));const b=[...document.querySelectorAll('.dc')].find(c=>c.getAttribute('onclick')===`dlDayPop('${k}')`);if(b)b.classList.add('sel');
+ el.innerHTML=`<div class="dcp"><b>${new Date(k+'T00:00').toLocaleDateString('en-PH',{weekday:'long',month:'long',day:'numeric'})}</b>
+  <div class="dcpr"><span>⏱️ ${Math.round(Math.max(dlMin(k),z.trm+z.sbm))} min</span><span>🧠 Training ${z.trm} min</span><span>📚 Lessons ${z.sbm} min · ${x.l||0} done</span><span>🎯 ${x.q?Math.round((x.ok||0)*100/x.q)+'% first try':'—'}</span></div>
+  ${Object.keys(z.tr).length?`<div class="dcpt">🧠 ${Object.keys(z.tr).map(n=>`${esc(n)} ${Math.max(1,Math.round(z.tr[n]/60))}′`).join(' · ')}</div>`:''}
+  ${Object.keys(z.lv).length?`<div class="dcpt">📚 ${Object.keys(z.lv).map(n=>`${esc(n)}: ${z.lv[n][0]} lesson${z.lv[n][0]>1?'s':''}, Level ${z.lv[n][1]}`).join(' · ')}</div>`:''}</div>`}
+(function(){const st=document.createElement('style');st.textContent=`.dcal{background:#fff;border:1px solid #e6e9f0;border-radius:18px;padding:12px;margin:8px 0;box-shadow:0 2px 10px rgba(30,40,70,.06);font-family:system-ui,-apple-system,'Segoe UI',sans-serif}
+.dch{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}.dch b{font-size:17px;color:#1f2a44}.dch button{width:34px;height:34px;border-radius:10px;border:1px solid #e1e5ee;background:#f7f8fb;font-size:20px;font-weight:700;color:#3b4a6b;cursor:pointer}.dch button:disabled{opacity:.3}
+.dcs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px}.dcs div{background:#f5f7fb;border-radius:12px;padding:6px 2px;text-align:center}.dcs b{display:block;font-size:19px;color:#1f2a44}.dcs small{font-size:10.5px;color:#6b7690;font-weight:600}
+.dcg{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}.dw{text-align:center;font-size:11px;font-weight:700;color:#8a94ab;padding-bottom:2px}
+.dc{aspect-ratio:1/1;border:0;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;font-family:inherit;padding:0;transition:transform .1s}.dc:active{transform:scale(.94)}
+.dc span{font-size:13px;font-weight:700}.dc i{font-style:normal;font-size:9.5px;font-weight:700;opacity:.85}.dc.e{visibility:hidden}
+.dc.lf{background:#fafbfd;color:#c3c9d6;cursor:default}.dc.ln{background:#f3f5f9;color:#7b859c}.dc.lx{background:#fdecec;color:#c0392b}
+.dc.l1{background:#e3f6ea;color:#1f6b3b}.dc.l2{background:#bfe9cf;color:#1a5c33}.dc.l3{background:#7fd39b;color:#0f4424}.dc.l4{background:#1f9d5c;color:#fff}
+.dc.td{box-shadow:0 0 0 2.5px #2f6fe0 inset}.dc.sel{outline:3px solid #f2a516;outline-offset:1px}
+.dcl{display:flex;flex-wrap:wrap;gap:10px;margin-top:9px;font-size:11.5px;color:#6b7690;font-weight:600}.dcl i{display:inline-block;width:12px;height:12px;border-radius:4px;vertical-align:-2px;margin-right:4px}
+.dcl .l4{background:#1f9d5c}.dcl .l2{background:#bfe9cf}.dcl .lx{background:#fdecec;border:1px solid #f3b4b4}.dcl .td0{box-shadow:0 0 0 2px #2f6fe0 inset;background:#fff}
+.dcp{margin-top:10px;background:#f7f9fd;border:1px solid #e3e8f2;border-radius:14px;padding:10px;font-size:13px;color:#2b3550}.dcpr{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.dcpr span{background:#fff;border:1px solid #e3e8f2;border-radius:999px;padding:3px 9px;font-weight:700}.dcpt{margin-top:4px;color:#4b5875}`;document.head.appendChild(st)})();
+{const _dr=dailyReport;dailyReport=function(){DLCAL_YM=null;const r=_dr.apply(this,arguments);try{const k=document.querySelector('#mbox .kid');const h=k&&[...k.querySelectorAll('h3')].find(x=>/Last 30 days/.test(x.textContent));
+  if(h){const cal=h.nextElementSibling,leg=cal&&cal.nextElementSibling;if(cal&&cal.classList.contains('dlcal')){cal.remove();if(leg&&leg.tagName==='SMALL')leg.remove()}h.textContent='📅 Calendar';h.insertAdjacentHTML('afterend',dlCalHtml());dlDayPop(todayStr())}}catch(e){console.warn('cal',e)}return r}}
+// 30. 🌟 Child-friendly "My Day" summary (tap any 📊 box on Home): cheering message read aloud, progress ring, goal cards,
+//     badges earned today, this week as stars (never red for kids), and "Go!" buttons to the next subject.
+function myDayState(){const T=todayStr(),b=dlBreak(T),c=ckState(),goal=tmGoal();const tot=Math.max(Math.round(tmToday()),b.trm+b.sbm);const x=(P.dlog||{})[T]||{};const acc=x.q?Math.round((x.ok||0)*100/x.q):null;const run=typeof studyRun==='function'?studyRun():0;
+ const parts=[Math.min(1,tot/goal),Math.min(1,c.tm/TR_GOAL()),Math.min(1,c.subs/SB_GOAL())];const pct=Math.round(parts.reduce((a,v)=>a+v,0)/3*100);return{T,b,c,goal,tot,acc,run,pct}}
+function myDayMsg(s){const n=esc(P.name);const leftT=Math.max(0,TR_GOAL()-s.c.tm),leftS=Math.max(0,SB_GOAL()-s.c.subs),leftM=Math.max(0,s.goal-s.tot);
+ if(s.pct>=100)return[`🏆 WOW, ${n}! You finished ALL of today's goals!`,`Wow ${P.name}! You finished all of today's goals! You are a TUDLO champion!`];
+ if(s.pct>=66)return[`⭐ Almost there, ${n}! ${leftT?`Just ${leftT} more Training minute${leftT>1?'s':''}`:leftS?`Just ${leftS} more subject${leftS>1?'s':''}`:`Just ${leftM} more minute${leftM>1?'s':''}`} and you did it!`,`Almost there, ${P.name}! You can do it!`];
+ if(s.pct>=33)return[`💪 Great job, ${n}! You are halfway — keep going!`,`Great job ${P.name}! Keep going!`];
+ if(s.pct>0)return[`🌱 Nice start, ${n}! Every minute makes your brain stronger.`,`Nice start ${P.name}! Every minute makes your brain stronger.`];
+ return[`☀️ Hello ${n}! Let's start with 5 fun minutes today!`,`Hello ${P.name}! Let's start with five fun minutes today!`]}
+function ring(p,col,label,sub){const r=46,C=2*Math.PI*r,o=C*(1-Math.min(1,p));return `<svg viewBox="0 0 120 120" width="132" height="132"><circle cx="60" cy="60" r="${r}" fill="none" stroke="#eef1f6" stroke-width="13"/><circle cx="60" cy="60" r="${r}" fill="none" stroke="${col}" stroke-width="13" stroke-linecap="round" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${o.toFixed(1)}" transform="rotate(-90 60 60)"/><text x="60" y="58" text-anchor="middle" font-size="26" font-weight="900" fill="#1f2a44" font-family="system-ui">${label}</text><text x="60" y="78" text-anchor="middle" font-size="11" font-weight="700" fill="#6b7690" font-family="system-ui">${sub}</text></svg>`}
+function todayQuick(){const s=myDayState(),[msg,spk]=myDayMsg(s);const roads=(typeof ROADS!=='undefined'?ROADS:[]).filter(r=>r.list&&r.list.length);
+ const goalCard=(ic,title,have,need,unit,col,tip)=>{const ok=have>=need;return `<div style="background:${ok?'#e9faf0':'#fff'};border:2px solid ${ok?'#7fd39b':'#e6e9f0'};border-radius:16px;padding:9px 11px;margin:7px 0">
+   <div style="display:flex;align-items:center;gap:8px;font-weight:900;font-size:15px"><span style="font-size:24px">${ok?'✅':ic}</span><span style="flex:1">${title}</span><span style="color:${ok?'#1d9d5c':'#3b4a6b'}">${have}/${need} ${unit}</span></div>
+   <div style="background:#eef1f6;border-radius:8px;height:12px;overflow:hidden;margin-top:6px"><b style="display:block;height:100%;width:${Math.min(100,Math.round(have*100/need))}%;background:${col};border-radius:8px"></b></div>
+   <div style="font-size:12.5px;color:#5a6780;margin-top:4px;font-weight:700">${ok?'🎉 Done! Super!':tip}</div></div>`};
+ const B=[];if(s.tot>=s.goal)B.push(['⏱️','Time Champ']);if(s.c.trOk)B.push(['🧠','Brain Builder']);if(s.c.sbOk)B.push(['📚','Subject Explorer']);if(s.run>=3)B.push(['🔥',`${s.run}-Day Streak`]);if(s.acc!=null&&s.acc>=80)B.push(['🎯','Sharp Shooter']);if((((P.dlog||{})[s.T]||{}).l||0)>=5)B.push(['🚀','5 Lessons']);
+ const wk=[];for(let i=6;i>=0;i--){const d=todayStr(Date.now()-i*864e5);const m=Math.max(dlMin(d),(()=>{const z=dlBreak(d);return z.trm+z.sbm})());const day=new Date(d+'T00:00').toLocaleDateString('en-PH',{weekday:'short'}).slice(0,2);
+  wk.push(`<div style="text-align:center;flex:1"><div style="font-size:24px;line-height:1.2">${m>=s.goal?'⭐':m>0?'🙂':d===s.T?'🌱':'⚪'}</div><small style="font-weight:800;color:${d===s.T?'#2f6fe0':'#6b7690'}">${d===s.T?'Today':day}</small></div>`)}
+ const next=roads.find(r=>!s.c.lv[r.name||r.k]);
+ modal(`<div class="kid" style="font-family:system-ui,-apple-system,'Segoe UI',sans-serif"><div style="display:flex;align-items:center;gap:8px"><h2 style="margin:0;flex:1">🌟 ${esc(P.name)}'s Day</h2><button class="btn sec sm" onclick="say(${JSON.stringify(spk).replace(/"/g,'&quot;')},.95)">🔊</button><button class="btn sec sm" onclick="closeModal()">✕</button></div>
+  <div style="display:flex;align-items:center;gap:10px;margin:8px 0;background:linear-gradient(135deg,#fff8e1,#ffeccc);border-radius:18px;padding:8px 10px">${ring(s.pct/100,s.pct>=100?'#1f9d5c':'#f2a516',s.pct+'%','of today')}<div style="flex:1;font-weight:900;font-size:16px;color:#5b3a00;line-height:1.35">${msg}</div></div>
+  ${goalCard('⏱️','Learning time',s.tot,s.goal,'min','linear-gradient(90deg,#34c27a,#1f9d5c)',`${Math.max(0,s.goal-s.tot)} more minutes to go — you've got this!`)}
+  ${goalCard('🧠','Training',s.c.tm,TR_GOAL(),'min','linear-gradient(90deg,#8b6cff,#6a4fe0)','Try 🧠 Brain Lab, 🧮 Mental Math or 🔤 Sound Lab!')}
+  ${goalCard('📚','Subjects',s.c.subs,SB_GOAL(),'done','linear-gradient(90deg,#4f8df7,#2f6fe0)',next?`Next: one lesson in ${next.e||''} ${esc(next.name||next.k)}!`:'Pick any subject!')}
+  ${next&&!s.c.sbOk?`<button class="btn green" style="width:100%;margin:4px 0" onclick="closeModal();MXV='subj';P.yk.tab='${next.k}';save();scrYoung()">▶ Go to ${next.e||''} ${esc(next.name||next.k)}</button>`:''}
+  <h3 style="margin:12px 0 6px">🏅 Badges today</h3>${B.length?`<div style="display:flex;flex-wrap:wrap;gap:8px">${B.map(([e,t])=>`<div style="background:#fff;border:2px solid #f2c14e;border-radius:14px;padding:6px 10px;text-align:center;min-width:78px"><div style="font-size:28px">${e}</div><small style="font-weight:900">${t}</small></div>`).join('')}</div>`:'<p class="muted" style="margin:0">Finish a goal to win your first badge today! 🏅</p>'}
+  <h3 style="margin:12px 0 6px">📅 My week</h3><div style="display:flex;background:#f7f9fd;border-radius:14px;padding:8px 4px">${wk.join('')}</div><small class="muted">⭐ goal reached · 🙂 practiced · ⚪ rest day</small>
+  ${s.b.trm||s.b.sbm?`<h3 style="margin:12px 0 6px">⏱️ What I did today</h3><div style="display:flex;flex-wrap:wrap;gap:6px">${Object.keys(s.b.tr).map(k=>`<span style="background:#f1ecff;border-radius:999px;padding:4px 10px;font-weight:800;font-size:13px">🧠 ${esc(k)} ${Math.max(1,Math.round(s.b.tr[k]/60))}′</span>`).join('')}${Object.keys(s.b.lv).map(k=>`<span style="background:#e7f0ff;border-radius:999px;padding:4px 10px;font-weight:800;font-size:13px">📚 ${esc(k)} ${s.b.lv[k][0]} lesson${s.b.lv[k][0]>1?'s':''} · Level ${s.b.lv[k][1]}</span>`).join('')}</div>`:''}</div>`);
+ try{say(spk,.95)}catch(e){};if(s.pct>=100)try{SFX.win&&SFX.win()}catch(e){}}
+// monthly archive: + Training minutes and the level reached per subject that month; today's subject rows show the real level
+{const _dr=dailyReport;dailyReport=function(){const r=_dr.apply(this,arguments);try{const k=document.querySelector('#mbox .kid');const h=k&&[...k.querySelectorAll('h3')].find(x=>/Archive by month/.test(x.textContent));const t=h&&h.nextElementSibling;
+  if(t&&t.tagName==='TABLE'){const M={};Object.keys(P.dlog||{}).forEach(d=>{const z=dlBreak(d);const m=M[d.slice(0,7)]=M[d.slice(0,7)]||{tr:0,lv:{}};m.tr+=z.trm;for(const s in z.lv)m.lv[s]=Math.max(m.lv[s]||0,+z.lv[s][1]||0)});
+   const rows=t.querySelectorAll('tr');rows[0].insertAdjacentHTML('beforeend','<th>Training</th><th>Levels reached</th>');const keys=Object.keys(M).sort().reverse();
+   rows.forEach((tr,i)=>{if(!i)return;const m=M[keys[i-1]]||{tr:0,lv:{}};tr.insertAdjacentHTML('beforeend',`<td>${m.tr}</td><td style="font-size:12px">${Object.keys(m.lv).map(s=>`${esc(s)} L${m.lv[s]}`).join(' · ')||'—'}</td>`)});
+   h.insertAdjacentHTML('afterend','<small class="muted" style="display:block;margin:-2px 0 4px">Minutes = all learning time · Training = Brain Lab, Mental Math, Sound Lab, labs, games</small>')}
+  const sb=k&&[...k.querySelectorAll('#dlbrk tr')];if(sb)sb.forEach(tr=>{const c=tr.children;if(c.length===3&&/Level –/.test(c[2].textContent)){const R=(ROADS||[]).find(r=>(r.name||r.k)===c[0].textContent);if(R)try{c[2].textContent=`not finished yet · Level ${roadInfo(R).lvl}`}catch(e){}}})}catch(e){console.warn('arch',e)}return r}}
+// monthly archive as phone-friendly month cards (the table stays for printing on a laptop)
+{const _dr=dailyReport;dailyReport=function(){const r=_dr.apply(this,arguments);try{const k=document.querySelector('#mbox .kid');const h=k&&[...k.querySelectorAll('h3')].find(x=>/Archive by month/.test(x.textContent));let t=h&&h.nextElementSibling;while(t&&t.tagName!=='TABLE')t=t.nextElementSibling;
+  if(t){const cards=[...t.querySelectorAll('tr')].slice(1).map(tr=>{const c=[...tr.children].map(x=>x.innerHTML);return `<div class="mcard"><div class="mh"><b>${c[0]}</b><span>${c[1]} days</span></div>
+    <div class="mg"><div><b>${c[2]}</b><small>minutes</small></div><div><b>${c[5]||0}</b><small>Training</small></div><div><b>${c[3]}</b><small>lessons</small></div><div><b>${c[4]}</b><small>correct</small></div></div>
+    ${c[6]&&c[6]!=='—'?`<div class="ml">🏅 Levels reached: ${c[6]}</div>`:''}</div>`}).join('');
+   t.insertAdjacentHTML('afterend',`<div class="mcards">${cards}</div>`);t.style.display='none'}}catch(e){}return r}}
+(function(){const st=document.createElement('style');st.textContent=`.mcard{background:#fff;border:1px solid #e6e9f0;border-radius:16px;padding:10px 12px;margin:8px 0;box-shadow:0 2px 8px rgba(30,40,70,.05);font-family:system-ui,-apple-system,'Segoe UI',sans-serif}
+.mcard .mh{display:flex;justify-content:space-between;align-items:center;font-size:16px;color:#1f2a44}.mcard .mh span{background:#e9faf0;color:#1d7a3e;border-radius:999px;padding:2px 10px;font-weight:800;font-size:12.5px}
+.mcard .mg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}.mcard .mg div{background:#f5f7fb;border-radius:10px;text-align:center;padding:5px 2px}.mcard .mg b{display:block;font-size:17px;color:#1f2a44}.mcard .mg small{font-size:10.5px;color:#6b7690;font-weight:700}
+.mcard .ml{margin-top:7px;font-size:12.5px;color:#4b5875;font-weight:700}`;document.head.appendChild(st)})();
+// 31. 📈 Progress Report — This Week · This Month · Subjects. For parents AND children: score + friendly title, trend arrows vs
+//     the period before, a stacked minutes chart (Training / lessons), insights, and a status card per subject (level, mastery stars,
+//     minutes, lessons). Open it from Home (📈 button under the boxes), My Day, and the grown-ups daily report. 🖨️ prints / saves as PDF.
+function prDay(d){const x=(P.dlog||{})[d]||{},z=dlBreak(d);return{d,tot:Math.round(Math.max(dlMin(d),z.trm+z.sbm)),tr:z.trm,sb:z.sbm,l:x.l||0,q:x.q||0,ok:x.ok||0,lv:z.lv,sbs:z.sb}}
+function prRange(a,b){const D=[];for(let i=b-1;i>=a;i--)D.push(prDay(todayStr(Date.now()-i*864e5)));return D}
+function prSum(D){const s={days:D.length,act:0,goal:0,tot:0,tr:0,l:0,q:0,ok:0};D.forEach(x=>{if(x.tot>0||x.l>0){s.act++}if(x.tot>=tmGoal())s.goal++;s.tot+=x.tot;s.tr+=x.tr;s.l+=x.l;s.q+=x.q;s.ok+=x.ok});s.acc=s.q?Math.round(s.ok*100/s.q):null;return s}
+function prScore(s){const cons=s.act/s.days,mins=Math.min(1,s.tot/(tmGoal()*s.days)),acc=s.acc==null?0.6:s.acc/100;return Math.round((cons*.4+mins*.3+acc*.3)*100)}
+function prBadge(sc){return sc>=90?['🏆','Superstar','#1f9d5c']:sc>=75?['🌟','Excellent','#2f8f5b']:sc>=60?['👍','Very good','#2f6fe0']:sc>=40?['💪','Good effort','#d98a0b']:sc>=1?['🌱','Getting started','#b7791f']:['☀️','Ready to begin','#6b7690']}
+function prTrend(a,b,unit){if(b==null||a==null)return'';const d=a-b;if(!b&&!a)return'';if(d===0)return `<em class="tr0">= same</em>`;return `<em class="${d>0?'tru':'trd'}">${d>0?'▲':'▼'} ${Math.abs(d)}${unit||''}</em>`}
+function prChart(D){const W=330,H=120,n=D.length,bw=Math.max(4,Math.floor((W-10)/n)-3),max=Math.max(tmGoal(),...D.map(x=>x.tot),5),y=v=>H-18-(v/max)*(H-30);const g=tmGoal();
+ const bars=D.map((x,i)=>{const X=8+i*((W-10)/n);const yt=y(x.tr),ys=y(x.tr+Math.max(0,x.tot-x.tr));const lab=n<=7?new Date(x.d+'T00:00').toLocaleDateString('en-PH',{weekday:'short'}).slice(0,2):(+x.d.slice(8)%5===0||i===n-1?+x.d.slice(8):'');
+  return `<rect x="${X}" y="${ys}" width="${bw}" height="${Math.max(0,yt-ys)}" rx="3" fill="#4f8df7"/><rect x="${X}" y="${yt}" width="${bw}" height="${Math.max(0,H-18-yt)}" rx="3" fill="#8b6cff"/>${x.tot>=g?`<text x="${X+bw/2}" y="${ys-3}" font-size="9" text-anchor="middle">⭐</text>`:''}<text x="${X+bw/2}" y="${H-5}" font-size="9" fill="#8a94ab" text-anchor="middle" font-family="system-ui">${lab}</text>`}).join('');
+ return `<svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block"><line x1="4" x2="${W-2}" y1="${y(g)}" y2="${y(g)}" stroke="#f2a516" stroke-dasharray="4 3" stroke-width="1.2"/><text x="${W-4}" y="${y(g)-3}" font-size="9" fill="#c27c0e" text-anchor="end" font-family="system-ui">goal ${g} min</text>${bars}</svg>
+  <div class="prleg"><span><i style="background:#8b6cff"></i>Training</span><span><i style="background:#4f8df7"></i>Lessons</span><span>⭐ goal reached</span></div>`}
+function prSubjects(D){const roads=(typeof ROADS!=='undefined'?ROADS:[]).filter(r=>r.list&&r.list.length);const st=P.yk.st||{};
+ return roads.map((r,i)=>{const n=r.name||r.k,c=subjCol(r.k,i);let info={lvl:1,done:0,n:r.list.length,pct:0};try{info=roadInfo(r)}catch(e){}
+  const done=r.list.filter(L=>st[L.id]&&st[L.id].done);const avg=done.length?done.reduce((a,L)=>a+(st[L.id].stars||0),0)/done.length:0;
+  const min=Math.round(D.reduce((a,x)=>a+((x.sbs||{})[n]||0),0)/60),les=D.reduce((a,x)=>a+((x.lv[n]||[0])[0]||0),0);
+  const status=!done.length&&!les?['🚀','Not started','#6b7690','#f1f3f7']:!les?['💤','Not practiced lately','#b45309','#fff4e0']:avg>=2.6?['⭐','Excellent','#1d7a3e','#e3f6ea']:avg>=2?['👍','Good','#1e58c7','#e7f0ff']:['🌱','Keep practicing','#b7791f','#fff8e1'];
+  const stars=avg?'⭐'.repeat(Math.round(avg))+'☆'.repeat(3-Math.round(avg)):'☆☆☆';
+  return `<div class="prsub"><div class="prsh" style="background:linear-gradient(135deg,${c[0]},${c[1]})"><span class="pre">${r.e||'📘'}</span><b>${esc(n)}</b><span class="prlv">Level ${info.lvl}/6</span></div>
+   <div class="prsb"><div class="prbar"><b style="width:${info.pct}%;background:linear-gradient(90deg,${c[0]},${c[1]})"></b></div><div class="prrow"><span>${info.done}/${info.n} lessons</span><span>${info.pct}%</span></div>
+   <div class="prkv"><div><b>${stars}</b><small>mastery</small></div><div><b>${min}</b><small>min</small></div><div><b>${les}</b><small>lessons</small></div></div>
+   <span class="prst" style="color:${status[2]};background:${status[3]}">${status[0]} ${status[1]}</span></div></div>`}).join('')}
+function prInsights(D,S,S0){const out=[];const best=D.slice().sort((a,b)=>b.tot-a.tot)[0];if(best&&best.tot)out.push(`🏅 Best day: <b>${new Date(best.d+'T00:00').toLocaleDateString('en-PH',{weekday:'long',month:'short',day:'numeric'})}</b> — ${best.tot} minutes`);
+ if(S0&&S.tot>S0.tot)out.push(`📈 ${S.tot-S0.tot} more minutes than the period before — great growth!`);else if(S0&&S0.tot&&S.tot<S0.tot)out.push(`📉 ${S0.tot-S.tot} fewer minutes than before — a short daily routine helps.`);
+ const subs={};D.forEach(x=>{for(const k in x.lv)subs[k]=(subs[k]||0)+x.lv[k][0]});const ks=Object.keys(subs).sort((a,b)=>subs[b]-subs[a]);if(ks[0])out.push(`💪 Most practiced: <b>${esc(ks[0])}</b> (${subs[ks[0]]} lessons)`);
+ const roads=(typeof ROADS!=='undefined'?ROADS:[]).filter(r=>r.list&&r.list.length);const miss=roads.filter(r=>!subs[r.name||r.k]).map(r=>(r.e||'')+' '+esc(r.name||r.k));if(miss.length&&miss.length<roads.length)out.push(`🎯 Try next: ${miss.slice(0,3).join(', ')}`);
+ if(S.tr<S.days*TR_GOAL()*.5)out.push(`🧠 Add a little Training (Brain Lab, Mental Math, Sound Lab) — ${TR_GOAL()} minutes a day builds fast thinking.`);
+ if(S.acc!=null&&S.acc>=85)out.push(`🎯 ${S.acc}% right on the first try — very careful work!`);else if(S.acc!=null&&S.acc<65)out.push(`🔍 ${S.acc}% right first try — reading each question slowly will help.`);
+ return out}
+function progRep(tab){tab=tab||'week';const isW=tab==='week';const N=isW?7:30;const D=prRange(0,N),D0=prRange(N,2*N),S=prSum(D),S0=prSum(D0);const sc=prScore(S),bd=prBadge(sc);
+ const rng=`${new Date(D[0].d+'T00:00').toLocaleDateString('en-PH',{month:'short',day:'numeric'})} – ${new Date(D[N-1].d+'T00:00').toLocaleDateString('en-PH',{month:'short',day:'numeric',year:'numeric'})}`;
+ const tabs=[['week','📅 This Week'],['month','🗓️ This Month'],['subj','📚 Subjects']].map(([k,t])=>`<button class="${k===tab?'on':''}" onclick="progRep('${k}')">${t}</button>`).join('');
+ const kpi=(ic,v,lab,tr)=>`<div class="prk"><span>${ic}</span><b>${v}</b><small>${lab}</small>${tr||''}</div>`;
+ let body='';
+ if(tab==='subj'){const SD=prRange(0,30);body=`<p class="prsubt">Level progress, mastery stars from finished lessons, and the last 30 days of practice.</p><div class="prsubs">${prSubjects(SD)}</div>`}
+ else{const ins=prInsights(D,S,S0);body=`<div class="prhero" style="border-color:${bd[2]}"><div class="prsc" style="background:${bd[2]}"><b>${sc}</b><small>/100</small></div><div style="flex:1"><div class="prbt">${bd[0]} ${bd[1]} ${isW?'week':'month'}!</div><div class="prbs">${esc(P.name)} practiced <b>${S.act} of ${N} days</b> and reached the goal on <b>${S.goal}</b>.</div></div></div>
+   <div class="prks">${kpi('📆',`${S.act}/${N}`,'days active',prTrend(S.act,S0.act,''))}${kpi('⏱️',S.tot,'minutes',prTrend(S.tot,S0.tot,''))}${kpi('🧠',S.tr,'Training min',prTrend(S.tr,S0.tr,''))}${kpi('✅',S.l,'lessons',prTrend(S.l,S0.l,''))}${kpi('🎯',S.acc==null?'—':S.acc+'%','right 1st try',S.acc!=null&&S0.acc!=null?prTrend(S.acc,S0.acc,'%'):'')}${kpi('🔥',typeof studyRun==='function'?studyRun():0,'day streak','')}</div>
+   <div class="prcard"><div class="prct">Minutes per day</div>${prChart(D)}</div>
+   ${ins.length?`<div class="prcard"><div class="prct">💡 Highlights</div>${ins.map(t=>`<div class="prin">${t}</div>`).join('')}</div>`:''}
+   <div class="prcard"><div class="prct">📚 Subjects at a glance</div>${(typeof ROADS!=='undefined'?ROADS:[]).filter(r=>r.list&&r.list.length).map((r,i)=>{const c=subjCol(r.k,i);let info={lvl:1,pct:0};try{info=roadInfo(r)}catch(e){};const les=D.reduce((a,x)=>a+((x.lv[r.name||r.k]||[0])[0]||0),0);
+     return `<div class="prgl"><span style="width:118px">${r.e||'📘'} ${esc(r.name||r.k)}</span><div class="prbar" style="flex:1"><b style="width:${info.pct}%;background:linear-gradient(90deg,${c[0]},${c[1]})"></b></div><span class="prgr">L${info.lvl} · ${les}✓</span></div>`}).join('')}<div class="prsubt" style="margin-top:6px">L = level now · ✓ = lessons finished this ${isW?'week':'month'}</div></div>`}
+ modal(`<div class="kid prw"><div class="prtop"><div style="flex:1"><div class="prttl">📈 Progress Report</div><div class="prsubt">${esc(P.name)} · ${esc(GRADE_NAMES[P.yk.grade]||('Grade '+P.yk.grade))} · ${tab==='subj'?'all subjects':rng}</div></div>
+  <button class="btn sec sm noprint" onclick="window.print()">🖨️</button><button class="btn sec sm noprint" onclick="closeModal()">✕</button></div><div class="prtabs noprint">${tabs}</div>${body}
+  <div class="prft">TUDLO · Guiding Every Student Toward Success · ${todayStr()}</div></div>`)}
+(function(){const st=document.createElement('style');st.textContent=`.prw{font-family:system-ui,-apple-system,'Segoe UI',sans-serif;color:#1f2a44}.prtop{display:flex;gap:6px;align-items:center}.prttl{font-size:21px;font-weight:900}.prsubt{font-size:12.5px;color:#6b7690;font-weight:600}
+.prtabs{display:flex;gap:6px;margin:10px 0;background:#eef1f6;padding:4px;border-radius:14px}.prtabs button{flex:1;border:0;background:transparent;border-radius:10px;padding:8px 4px;font-weight:800;font-size:13px;color:#4b5875;cursor:pointer;font-family:inherit}.prtabs button.on{background:#fff;color:#1f2a44;box-shadow:0 2px 6px rgba(30,40,70,.12)}
+.prhero{display:flex;gap:12px;align-items:center;background:#fff;border:2px solid;border-radius:18px;padding:12px;margin-bottom:10px}.prsc{width:74px;height:74px;border-radius:50%;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;flex:0 0 auto}.prsc b{font-size:28px;line-height:1}.prsc small{font-size:11px;opacity:.9;font-weight:700}
+.prbt{font-size:18px;font-weight:900}.prbs{font-size:13.5px;color:#4b5875;margin-top:3px}
+.prks{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:10px}.prk{background:#fff;border:1px solid #e6e9f0;border-radius:14px;padding:8px 4px;text-align:center;position:relative}.prk span{font-size:16px}.prk b{display:block;font-size:20px;font-weight:900}.prk small{display:block;font-size:10.5px;color:#6b7690;font-weight:700}
+.prk em{display:block;font-style:normal;font-size:10.5px;font-weight:800;margin-top:2px}.tru{color:#1d9d5c}.trd{color:#d14343}.tr0{color:#8a94ab}
+.prcard{background:#fff;border:1px solid #e6e9f0;border-radius:16px;padding:10px 12px;margin-bottom:10px}.prct{font-weight:900;font-size:14.5px;margin-bottom:6px}.prleg{display:flex;gap:12px;font-size:11px;color:#6b7690;font-weight:700;margin-top:4px}.prleg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+.prin{font-size:13.5px;padding:6px 0;border-top:1px solid #f0f2f6}.prin:first-of-type{border-top:0}
+.prgl{display:flex;align-items:center;gap:8px;margin:7px 0;font-size:13px;font-weight:800}.prgr{min-width:56px;text-align:right;color:#4b5875}
+.prbar{background:#eef1f6;border-radius:8px;height:10px;overflow:hidden}.prbar b{display:block;height:100%;border-radius:8px}
+.prsubs{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}.prsub{background:#fff;border:1px solid #e6e9f0;border-radius:16px;overflow:hidden}
+.prsh{display:flex;align-items:center;gap:8px;color:#fff;padding:9px 11px}.prsh .pre{font-size:22px}.prsh b{flex:1;font-size:15px}.prlv{background:rgba(255,255,255,.25);border-radius:999px;padding:2px 9px;font-size:12px;font-weight:900}
+.prsb{padding:9px 11px}.prrow{display:flex;justify-content:space-between;font-size:12px;color:#6b7690;font-weight:700;margin-top:4px}.prkv{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin:8px 0}.prkv div{background:#f5f7fb;border-radius:10px;text-align:center;padding:5px 2px}.prkv b{display:block;font-size:14px}.prkv small{font-size:10.5px;color:#6b7690;font-weight:700}
+.prst{display:inline-block;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:900}.prft{text-align:center;font-size:11px;color:#9aa3b8;margin-top:8px}
+@media print{body *{visibility:hidden}#mbox,#mbox *{visibility:visible}#mbox{position:absolute;left:0;top:0;width:100%;max-height:none!important;overflow:visible!important}.noprint{display:none!important}}`;document.head.appendChild(st)})();
+// entry points: Home (under the progress boxes), My Day, and the grown-ups daily report
+{const _mh=mxHomeHtml;mxHomeHtml=function(){let h=_mh.apply(this,arguments);try{h=h.replace('stars</small></button></div>','stars</small></button></div><button class="btn" onclick="progRep(\'week\')" style="width:100%;margin-top:7px;background:linear-gradient(135deg,#1f2a44,#3b4a6b);color:#fff;box-shadow:0 3px 0 #0f1626">📈 My Progress Report — week · month · subjects</button>')}catch(e){}return h}}
+{const _tq=todayQuick;todayQuick=function(){const r=_tq.apply(this,arguments);try{const k=document.querySelector('#mbox .kid');if(k)k.insertAdjacentHTML('beforeend',`<button class="btn" style="width:100%;margin-top:10px;background:#1f2a44;color:#fff" onclick="progRep('week')">📈 See my Progress Report</button>`)}catch(e){}return r}}
+{const _dr=dailyReport;dailyReport=function(){const r=_dr.apply(this,arguments);try{const h=document.querySelector('#mbox .kid h2');if(h)h.insertAdjacentHTML('afterend',`<button class="btn" style="width:100%;margin:6px 0;background:linear-gradient(135deg,#1f2a44,#3b4a6b);color:#fff" onclick="progRep('week')">📈 Open the Progress Report (week · month · subjects)</button>`)}catch(e){}return r}}
+// 32. 💪 Power-up subjects: TUDLO finds the weakest and the next-weak subject (low level progress, low stars, not practiced lately)
+//     and gently reminds the child every day — "It's not that hard! One small lesson a day makes it easy." — with a 1-tap
+//     "Do 1 small lesson" button. A lesson in a power-up subject today = +5 🪙 and the 🦁 Brave Learner badge.
+function subjStats(){const roads=(typeof ROADS!=='undefined'?ROADS:[]).filter(r=>r.list&&r.list.length);const st=P.yk.st||{};const T=Date.now();
+ return roads.map((r,i)=>{const n=r.name||r.k;let info={lvl:1,done:0,n:r.list.length,pct:0};try{info=roadInfo(r)}catch(e){}
+  const done=r.list.filter(L=>st[L.id]&&st[L.id].done);const avg=done.length?done.reduce((a,L)=>a+(st[L.id].stars||0),0)/done.length:0;
+  let last=99,min=0;for(let d=0;d<14;d++){const z=(P.dlog||{})[todayStr(T-d*864e5)]||{};if(z.lv&&z.lv[n]&&last===99)last=d;min+=((z.sb||{})[n]||0)/60}
+  const score=info.pct*0.5+(avg/3*100)*0.3+Math.max(0,100-last*12)*0.2;return{r,i,n,info,avg,last,min:Math.round(min),score,done:done.length}})}
+function powerSubjects(){const S=subjStats();if(S.length<2)return[];const tot=S.reduce((a,x)=>a+x.done,0);if(!tot)return[];return S.slice().sort((a,b)=>a.score-b.score).slice(0,2)}
+function nextLessonOf(r){try{const G=lv6Groups(r).flat().filter(L=>L&&!L.synthetic);const st=P.yk.st||{};return G.find(L=>!(st[L.id]&&st[L.id].done)&&yOpen(r.list,r.list.indexOf(L)))||null}catch(e){return null}}
+const PW_MSG=[n=>`${n} is not that hard! Do one small lesson every day and it gets easier and easier. 🌱`,n=>`Little by little, ${n} becomes your strong subject. Just 5 minutes today! 💪`,
+ n=>`Champions practice the hard parts. One small ${n} task today — you can do it! 🦁`,n=>`Every small exercise in ${n} makes your brain stronger. Try one now! ⭐`,n=>`Don't worry about ${n} — small steps every day win big! 🚀`];
+function pwMsg(n){const d=new Date().getDate();return PW_MSG[(d+n.length)%PW_MSG.length](n)}
+function pwStart(k){const r=(ROADS||[]).find(x=>x.k===k);if(!r)return;const L=nextLessonOf(r);closeModal();if(L){P.pwPick=k;save();startLevel(L.id)}else{MXV='subj';P.yk.tab=k;save();scrYoung()}}
+function pwHtml(compact){const W=powerSubjects();if(!W.length)return'';const today=((P.dlog||{})[todayStr()]||{}).lv||{};
+ const card=(x,rank)=>{const c=subjCol(x.r.k,x.i),did=!!today[x.n];return `<div style="display:flex;gap:10px;align-items:center;background:#fff;border-radius:14px;padding:8px 10px;margin:6px 0;border:2px solid ${did?'#7fd39b':c[0]}">
+   <div style="width:44px;height:44px;border-radius:12px;background:linear-gradient(135deg,${c[0]},${c[1]});display:flex;align-items:center;justify-content:center;font-size:24px;flex:0 0 auto">${x.r.e||'📘'}</div>
+   <div style="flex:1;min-width:0"><div style="font-weight:900;font-size:15px">${esc(x.n)} <small style="font-weight:800;color:${rank?'#b7791f':'#c2410c'}">${rank?'· needs practice':'· weakest'}</small></div>
+    <div style="font-size:12.5px;color:#4b5875;font-weight:700;line-height:1.3">${did?'✅ Done today — you are getting stronger! 🎉':esc(pwMsg(x.n))}</div></div>
+   ${did?'':`<button class="btn green sm" style="flex:0 0 auto" onclick="pwStart('${x.r.k}')">▶ 5 min</button>`}</div>`};
+ return `<div id="pwcard" class="v-h mxwhite" style="background:linear-gradient(135deg,#fff7ed,#fff1f2);border-radius:18px;padding:10px 12px;margin:10px 0;border:2px solid #fdba74">
+  <div style="font-weight:900;font-size:16px">💪 Power-up subjects <small style="font-weight:700;color:#6b7690">— a small task each day</small></div>${W.map(card).join('')}
+  ${compact?'':`<div style="font-size:12px;color:#7c4a03;font-weight:800;margin-top:4px">🦁 Finish a lesson here today = +5 🪙 and the Brave Learner badge!</div>`}</div>`}
+{const _mh=mxHomeHtml;mxHomeHtml=function(){let h=_mh.apply(this,arguments);try{const p=pwHtml();if(p)h=h.replace('<div id="ckcard"',p+'<div id="ckcard"');if(p&&!/id="pwcard"/.test(h))h+=p;
+  const W=powerSubjects();if(W.length&&P.pwSaid!==todayStr()&&!(((P.dlog||{})[todayStr()]||{}).lv||{})[W[0].n]){P.pwSaid=todayStr();save();setTimeout(()=>{try{say(pwMsg(W[0].n).replace(/[^\w\s.,!'’-]/g,''),.95)}catch(e){}},1500)}}catch(e){}return h}}
+// reward + badge when a lesson in a power-up subject is finished
+{const _el=endLesson;endLesson=function(){let pre=null;try{const W=powerSubjects().map(x=>x.n);const R=YL&&YL.L&&(ROADS||[]).find(r=>r.list.includes(YL.L));if(R&&W.includes(R.name||R.k))pre=R.name||R.k}catch(e){}
+  const r=_el.apply(this,arguments);try{if(pre&&P.pwWin!==todayStr()+pre){P.pwWin=todayStr()+pre;P.pwDays=(P.pwDays||0)+1;gain({gold:5,xp:10});save();setTimeout(()=>toast(`🦁 Brave Learner! You practiced ${pre} — +5 🪙`),900)}}catch(e){}return r}}
+// My Day: power-up card + badge; 3 PM reminder names the weakest subject; Progress Report marks power-up subjects
+{const _tq=todayQuick;todayQuick=function(){const r=_tq.apply(this,arguments);try{const k=document.querySelector('#mbox .kid');const h=k&&[...k.querySelectorAll('h3')].find(x=>/Badges today/.test(x.textContent));const p=pwHtml(1);if(h&&p)h.insertAdjacentHTML('beforebegin',p);
+  const today=((P.dlog||{})[todayStr()]||{}).lv||{};const W=powerSubjects();if(h&&W.some(x=>today[x.n])){const row=h.nextElementSibling;const bd=`<div style="background:#fff;border:2px solid #f2c14e;border-radius:14px;padding:6px 10px;text-align:center;min-width:78px"><div style="font-size:28px">🦁</div><small style="font-weight:900">Brave Learner</small></div>`;if(row&&row.tagName==='DIV')row.insertAdjacentHTML('afterbegin',bd);else if(row)row.outerHTML=`<div style="display:flex;flex-wrap:wrap;gap:8px">${bd}</div>`}}catch(e){}return r}}
+{const _pr=prSubjects;prSubjects=function(D){let h=_pr.apply(this,arguments);try{powerSubjects().forEach((x,i)=>{h=h.replace(`<b>${esc(x.n)}</b><span class="prlv">`,`<b>${esc(x.n)} <small style="background:#fff;color:#c2410c;border-radius:999px;padding:1px 7px;font-size:10.5px">💪 power-up</small></b><span class="prlv">`)})}catch(e){}return h}}
+{const _pi=prInsights;prInsights=function(D,S,S0){const o=_pi.apply(this,arguments);try{const W=powerSubjects();if(W.length)o.push(`💪 Power-up subject${W.length>1?'s':''}: <b>${W.map(x=>esc(x.n)).join('</b> and <b>')}</b> — not hard with a small task every day. 5 minutes a day makes a big difference!`)}catch(e){}return o}}
+{const _rp=remPush;remPush=function(){try{const W=powerSubjects();const R=remPlan();if(W.length&&window.AndroidReminder&&AndroidReminder.set){AndroidReminder.set(JSON.stringify({on:!!R.on,times:R.times,days:R.days,title:`⏰ TUDLO time, ${P.name}!`,text:`Today: ${TR_GOAL()} min Training + a lesson in ${SB_GOAL()} subjects. Power-up: one small ${W[0].n} lesson — it's not that hard! 💪`}));return}}catch(e){}return _rp.apply(this,arguments)}}
+// the day's power-up picks stay the same all day (so a finished one shows ✅ instead of being replaced)
+{const _ps=powerSubjects;powerSubjects=function(){const d=todayStr();try{if(P.pwToday&&P.pwToday.d===d){const S=subjStats();const L=P.pwToday.n.map(n=>S.find(x=>x.n===n)).filter(Boolean);if(L.length)return L}}catch(e){}
+ const L=_ps.apply(this,arguments);if(L.length){P.pwToday={d,n:L.map(x=>x.n)};try{save()}catch(e){}}return L}}
 
 // ---------- boot ----------
 load();
